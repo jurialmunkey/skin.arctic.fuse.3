@@ -335,7 +335,7 @@
                     <include content="Info_Meta_Object">
                         <param name="icon">flags/$VAR[Color_Directory]/ratings/ends.png</param>
                         <param name="label">$INFO[$PARAM[container]$PARAM[listitem].EndTimeResume,$LOCALIZE[31600] ,]</param>
-                        <param name="visible">[[String.IsEqual($PARAM[container]$PARAM[listitem].DBType,movie) + !Skin.HasSetting(Ratings.Movies.DisableEndTime)] | [String.IsEqual($PARAM[container]$PARAM[listitem].DBType,episode) + !Skin.HasSetting(Ratings.Episodes.DisableEndTime)] | String.IsEqual($PARAM[container]$PARAM[listitem].DBType,video)] + !String.IsEqual($PARAM[container]$PARAM[listitem].Property(tmdb_type),person) + !String.IsEmpty($PARAM[container]$PARAM[listitem].EndTimeResume)</param>
+                        <param name="visible">[[String.IsEqual($PARAM[container]$PARAM[listitem].DBType,movie) + !Skin.HasSetting(Ratings.Movies.DisableEndTime)] | [String.IsEqual($PARAM[container]$PARAM[listitem].DBType,episode) + !Skin.HasSetting(Ratings.Episodes.DisableEndTime)]] +!String.IsEqual($PARAM[container]$PARAM[listitem].Property(tmdb_type),person) + !String.IsEmpty($PARAM[container]$PARAM[listitem].EndTimeResume)</param>
                     </include>
                     <include content="Info_Meta_Object">
                         <param name="icon">flags/$VAR[Color_Directory]/ratings/ends.png</param>
@@ -735,7 +735,7 @@
         <definition>
             <control type="group">
                 <visible>$PARAM[visible]</visible>
-                <visible>[$PARAM[player] + !VideoPlayer.Content(livetv)] | [!$PARAM[player] + [String.IsEqual($PARAM[dbtype],movie) | String.IsEqual($PARAM[dbtype],tvshow) | String.IsEqual($PARAM[dbtype],season) | String.IsEqual($PARAM[dbtype],set) | String.IsEqual($PARAM[dbtype],episode) | String.IsEqual($PARAM[dbtype],video)]]</visible>
+                <visible>[$PARAM[player] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]] | [!$PARAM[player] + [String.IsEqual($PARAM[dbtype],movie) | String.IsEqual($PARAM[dbtype],tvshow) | String.IsEqual($PARAM[dbtype],season) | String.IsEqual($PARAM[dbtype],set) | String.IsEqual($PARAM[dbtype],episode)]]</visible>
                 <left>$PARAM[left]</left>
                 <height>80</height>
                 <control type="grouplist">
@@ -757,7 +757,7 @@
                     </include>
                     <include content="Info_Line_VideoQuality_Resolution" condition="Skin.String(InfoTags.Style)">
                         <param name="colordiffuse">$PARAM[colordiffuse]</param>
-                        <param name="playable">[$PARAM[player] | String.IsEqual($PARAM[dbtype],movie) | String.IsEqual($PARAM[dbtype],episode) | String.IsEqual($PARAM[dbtype],video)]</param>
+                        <param name="playable">[$PARAM[player] | String.IsEqual($PARAM[dbtype],movie) | String.IsEqual($PARAM[dbtype],episode)]</param>
                         <param name="is_8k">[Integer.IsGreater($PARAM[source].VideoResolution,2160) | String.IsEqual($PARAM[source].VideoResolution,8K)]</param>
                         <param name="is_4k">[Integer.IsGreater($PARAM[source].VideoResolution,1080) | String.IsEqual($PARAM[source].VideoResolution,4K)]</param>
                         <param name="is_fd">[Integer.IsGreater($PARAM[source].VideoResolution,720)]</param>
@@ -1288,12 +1288,12 @@
             </include>
         </control>
 
-        <!-- Video / Channel -->
+        <!-- Channel -->
         <control type="group">
             <height>$PARAM[height]</height>
             <visible>$PARAM[visible]</visible>
             <visible>![$PARAM[override]]</visible>
-            <visible>String.IsEqual($PARAM[container]$PARAM[listitem].DBType,video) | !String.IsEmpty($PARAM[container]$PARAM[listitem].ChannelNumberLabel)</visible>
+            <visible>!String.IsEmpty($PARAM[container]$PARAM[listitem].ChannelNumberLabel)</visible>
             <include content="Info_Plot_TextBox">
                 <param name="label">$INFO[$PARAM[container]$PARAM[listitem].Plot,, ]$INFO[$PARAM[container]$PARAM[listitem].Property(Album_Description),, ]$INFO[$PARAM[container]$PARAM[listitem].Property(Artist_Description),, ]$INFO[$PARAM[container]$PARAM[listitem].AddonDescription,, ]</param>
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
@@ -1324,7 +1324,7 @@
         <control type="group">
             <height>240</height>
             <visible>$PARAM[visible]</visible>
-            <visible>![String.IsEqual($PARAM[container]$PARAM[listitem].DBType,movie) | String.IsEqual($PARAM[container]$PARAM[listitem].DBType,tvshow) | String.IsEqual($PARAM[container]$PARAM[listitem].DBType,season) | String.IsEqual($PARAM[container]$PARAM[listitem].DBType,episode) | String.IsEqual($PARAM[container]$PARAM[listitem].DBType,video) | !String.IsEmpty($PARAM[container]$PARAM[listitem].ChannelNumberLabel)]</visible>
+            <visible>![String.IsEqual($PARAM[container]$PARAM[listitem].DBType,movie) | String.IsEqual($PARAM[container]$PARAM[listitem].DBType,tvshow) | String.IsEqual($PARAM[container]$PARAM[listitem].DBType,season) | String.IsEqual($PARAM[container]$PARAM[listitem].DBType,episode) | !String.IsEmpty($PARAM[container]$PARAM[listitem].ChannelNumberLabel)]</visible>
             <include content="Info_Plot_Other_Content">
                 <param name="visible">![$PARAM[song_fallback]]</param>
                 <param name="description">$INFO[$PARAM[container]$PARAM[listitem].Plot,, ]$INFO[$PARAM[container]$PARAM[listitem].Property(Album_Description),, ]$INFO[$PARAM[container]$PARAM[listitem].Property(Artist_Description),, ]$INFO[$PARAM[container]$PARAM[listitem].AddonDescription,, ]</param>
