@@ -2,8 +2,14 @@
 <window type="dialog" id="1147">
 
     <defaultcontrol always="true">6007</defaultcontrol>
+    <!-- Runs after the open animation is queued, so a switch from another stream dialog still skips it -->
+    <onload>ClearProperty(OSD.StreamSwitch,home)</onload>
 
     <controls>
+
+        <include content="OSD_CloseOnMouseOver">
+            <param name="right">960</param>
+        </include>
 
         <control type="group">
             <include>OSD_HideControls</include>
@@ -11,33 +17,34 @@
             <right>view_pad</right>
 
             <visible>!Window.IsActive(DialogPlayerProcessInfo.xml)</visible>
-            <visible>!Window.IsVisible(DialogSlider.xml)</visible>
 
             <control type="group">
                 <include content="OSD_Stream_Selector">
                     <param name="id">6207</param>
                     <param name="buttonid">6007</param>
-                    <param name="scrollbarid">6307</param>
                     <param name="stream_type">subtitle</param>
                     <param name="header">$LOCALIZE[287]</param>
-                    <param name="nibpos">180</param>
-                    <param name="width">640</param>
                     <param name="method">set_player_subtitle</param>
-                    <param name="enabled">VideoPlayer.SubtitlesEnabled</param>
+                    <param name="slider">SubtitleDelay</param>
+                    <param name="slider_value">Player.SubtitleDelay</param>
+                    <param name="slider_header">$LOCALIZE[22006]</param>
+                    <param name="enabled">[VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled]</param>
                     <param name="toggle">true</param>
-                    <param name="label_right">240</param>
-                    <param name="icon">special://skin/extras/icons/quote.png</param>
+                    <param name="download">true</param>
                 </include>
             </control>
 
-            <include content="OSD_CustomDialog_GroupList">
-                <param name="onclick">ActivateWindow(osdsubtitlesettings)</param>
-                <param name="onup">SetFocus(6207)</param>
-                <param name="icon">special://skin/extras/icons/quote.png</param>
-                <param name="label">$VAR[Label_OSD_SubtitlesLanguage]</param>
-                <param name="iconoffset_condition">[VideoPlayer.SubtitlesEnabled + !String.IsEmpty(VideoPlayer.SubtitlesLanguage)]</param>
-                <param name="button_7">true</param>
-            </include>
+            <control type="group">
+                <visible>!$EXP[Exp_OSD_SliderVisible]</visible>
+                <include content="OSD_CustomDialog_GroupList">
+                    <param name="onclick">ActivateWindow(osdsubtitlesettings)</param>
+                    <param name="onup">SetFocus(6207)</param>
+                    <param name="icon">special://skin/extras/icons/quote.png</param>
+                    <param name="label">$VAR[Label_OSD_SubtitlesLanguage]</param>
+                    <param name="iconoffset_condition">[VideoPlayer.SubtitlesEnabled + !String.IsEmpty(VideoPlayer.SubtitlesLanguage)]</param>
+                    <param name="button_7">true</param>
+                </include>
+            </control>
         </control>
 
     </controls>

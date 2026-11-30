@@ -82,7 +82,6 @@
                             <top>-5</top>
                             <include condition="!Skin.HasSetting(Footer.DisableStudio) + $PARAM[include_studio]">Furniture_Studio</include>
                             <include condition="!Skin.HasSetting(Footer.DisableNowPlaying)">Furniture_Player</include>
-                            <include condition="Skin.HasSetting(Footer.EnableCodecs)">Furniture_Codecs</include>
                         </control>
                     </control>
                 </control>
@@ -141,7 +140,6 @@
             <itemgap>20</itemgap>
             <include>Furniture_SlidesOver</include>
             <visible>!Player.HasMedia | Skin.HasSetting(Footer.DisableNowPlaying)</visible>
-            <visible>String.IsEmpty(ListItem.VideoCodec) | !Skin.HasSetting(Footer.EnableCodecs)</visible>
             <control type="image">
                 <width>300</width>
                 <height>80</height>
@@ -150,64 +148,6 @@
                 <centertop>50%</centertop>
             </control>
         </control>
-    </include>
-    <include name="Furniture_Codecs">
-        <param name="colordiffuse">white</param>
-        <param name="infolabel_videoresolution">ListItem.VideoResolution</param>
-        <param name="infolabel_videoaspect">ListItem.VideoAspect</param>
-        <param name="infolabel_videocodec">ListItem.VideoCodec</param>
-        <param name="infolabel_audiocodec">ListItem.AudioCodec</param>
-        <param name="infolabel_audiochannels">ListItem.AudioChannels</param>
-        <param name="align">right</param>
-        <param name="itemgap">20</param>
-        <definition>
-            <control type="grouplist">
-                <visible>!String.IsEmpty($PARAM[infolabel_videoresolution])</visible>
-                <orientation>horizontal</orientation>
-                <align>$PARAM[align]</align>
-                <itemgap>$PARAM[itemgap]</itemgap>
-                <control type="image">
-                    <texture background="true" colordiffuse="$PARAM[colordiffuse]">$INFO[$PARAM[infolabel_videoresolution],flags/color/resolution/,.png]</texture>
-                    <aspectratio>keep</aspectratio>
-                    <height>48</height>
-                    <width>66</width>
-                    <centertop>50%</centertop>
-                    <visible>!String.IsEmpty($PARAM[infolabel_videoresolution])</visible>
-                </control>
-                <control type="image">
-                    <texture background="true" colordiffuse="$PARAM[colordiffuse]">$INFO[$PARAM[infolabel_videoaspect],flags/color/aspectratio/,.png]</texture>
-                    <aspectratio>keep</aspectratio>
-                    <height>48</height>
-                    <width>71</width>
-                    <centertop>50%</centertop>
-                    <visible>!String.IsEmpty($PARAM[infolabel_videoaspect])</visible>
-                </control>
-                <control type="image">
-                    <texture background="true" colordiffuse="$PARAM[colordiffuse]">$INFO[$PARAM[infolabel_videocodec],flags/color/source/,.png]</texture>
-                    <aspectratio>keep</aspectratio>
-                    <height>48</height>
-                    <width>71</width>
-                    <centertop>50%</centertop>
-                    <visible>!String.IsEmpty($PARAM[infolabel_videocodec])</visible>
-                </control>
-                <control type="image">
-                    <texture background="true" colordiffuse="$PARAM[colordiffuse]">$INFO[$PARAM[infolabel_audiocodec],flags/color/audio/,.png]</texture>
-                    <aspectratio>keep</aspectratio>
-                    <height>48</height>
-                    <width>71</width>
-                    <centertop>50%</centertop>
-                    <visible>!String.IsEmpty($PARAM[infolabel_audiocodec])</visible>
-                </control>
-                <control type="image">
-                    <texture background="true" colordiffuse="$PARAM[colordiffuse]">$INFO[$PARAM[infolabel_audiochannels],flags/color/channels/,.png]</texture>
-                    <aspectratio>keep</aspectratio>
-                    <height>48</height>
-                    <width>71</width>
-                    <centertop>50%</centertop>
-                    <visible>!String.IsEmpty($PARAM[infolabel_audiochannels])</visible>
-                </control>
-            </control>
-        </definition>
     </include>
 
     <include name="Furniture_Footer_Left">
@@ -233,31 +173,6 @@
                 <param name="label">$INFO[System.AddonVersion(skin.arctic.fuse.3),arctic.fuse v,]</param>
             </include>
         </control>
-    </include>
-
-    <include name="Furniture_Footer">
-        <include>Furniture_Footer_Left</include>
-        <include>Furniture_Footer_Right</include>
-    </include>
-
-    <include name="Furniture_MainLabel">
-        <param name="id" />
-        <param name="textcolor">main_fg_90</param>
-        <param name="width">auto</param>
-        <param name="visible">true</param>
-        <param name="align">left</param>
-        <definition>
-            <control type="label" id="$PARAM[id]">
-                <label>$PARAM[label]</label>
-                <font>font_midi_bold</font>
-                <textcolor>$PARAM[textcolor]</textcolor>
-                <width max="$PARAM[max]">$PARAM[width]</width>
-                <height>40</height>
-                <centertop>50%</centertop>
-                <visible>$PARAM[visible]</visible>
-                <align>$PARAM[align]</align>
-            </control>
-        </definition>
     </include>
 
     <include name="Furniture_Busy_Spinner">
@@ -449,8 +364,8 @@
 
     <include name="Furniture_Reposition">
         <!-- <animation effect="slide" start="0" end="0,-700" condition="String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Wall) + !$EXP[Exp_InfoDialogs] + [Window.IsMedia | Window.IsVisible(Home) | Window.IsVisible(1101) | Window.IsVisible(1102) | Window.IsVisible(1103) | Window.IsVisible(1104)]">Conditional</animation> -->
-        <animation effect="slide" start="0" end="0,-70" time="300" tween="sine" easing="inout" condition="Window.IsActive(DialogSeekBar.xml) + [Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)] + ![Window.IsVisible(DialogSubtitles.xml) | Window.IsVisible(DialogSettings.xml) | Window.IsVisible(DialogSelect.xml) | Window.IsVisible(DialogPlayerProcessInfo.xml) | Window.IsVisible(FileBrowser.xml) | Window.IsVisible(DialogContextMenu.xml) | Window.IsVisible(DialogSlider.xml) | Window.IsVisible(1193)]">Conditional</animation>
-        <animation effect="slide" start="0" end="0,-80" time="300" tween="sine" easing="inout" condition="[Window.IsVisible(videoosd) | Window.ISVisible(musicosd)] + [Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)] + ![Window.IsVisible(DialogSubtitles.xml) | Window.IsVisible(DialogSettings.xml) | Window.IsVisible(DialogSelect.xml) | Window.IsVisible(DialogPlayerProcessInfo.xml) | Window.IsVisible(FileBrowser.xml) | Window.IsVisible(DialogContextMenu.xml) | Window.IsVisible(DialogSlider.xml) | Window.IsVisible(1193)]">Conditional</animation>
+        <animation effect="slide" start="0" end="0,-70" time="300" tween="sine" easing="inout" condition="Window.IsActive(DialogSeekBar.xml) + [Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)] + ![Window.IsVisible(DialogSubtitles.xml) | Window.IsVisible(DialogSettings.xml) | Window.IsVisible(DialogSelect.xml) | Window.IsVisible(DialogPlayerProcessInfo.xml) | Window.IsVisible(FileBrowser.xml) | Window.IsVisible(DialogContextMenu.xml) | Window.IsVisible(DialogSlider.xml) | Window.IsVisible(1149) | Window.IsVisible(1193)]">Conditional</animation>
+        <animation effect="slide" start="0" end="0,-80" time="300" tween="sine" easing="inout" condition="[Window.IsVisible(videoosd) | Window.ISVisible(musicosd)] + [Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)] + ![Window.IsVisible(DialogSubtitles.xml) | Window.IsVisible(DialogSettings.xml) | Window.IsVisible(DialogSelect.xml) | Window.IsVisible(DialogPlayerProcessInfo.xml) | Window.IsVisible(FileBrowser.xml) | Window.IsVisible(DialogContextMenu.xml) | Window.IsVisible(DialogSlider.xml) | Window.IsVisible(1149) | Window.IsVisible(1193)]">Conditional</animation>
     </include>
 
     <include name="Furniture_Busy_Main">

@@ -1,23 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-    <include name="DialogProcessInfo_Items_PVRObject">
-        <item>
-            <label>$PARAM[label]</label>
-            <label2>$INFO[$PARAM[info]]$PARAM[affix]</label2>
-            <visible>!String.ISEmpty($PARAM[info])</visible>
-            <visible>!String.IsEqual($PARAM[info],$LOCALIZE[13205])</visible>
-            <visible>VideoPlayer.Content(livetv)</visible>
-        </item>
+    <!-- Video, Audio, System and Live TV lists in the stream row style, in one place on the right.
+         Only the focused list shows, and left and right move between them, wrapping at either end -->
+    <include name="DialogProcessInfo_Categories">
+        <include content="DialogProcessInfo_Category">
+            <param name="id">5</param>
+            <param name="items">DialogProcessInfo_Items_Video</param>
+            <param name="onleft">SetFocus($VAR[Action_PlayerProcess_Wrap])</param>
+            <param name="onright">6</param>
+        </include>
+        <include content="DialogProcessInfo_Category">
+            <param name="id">6</param>
+            <param name="items">DialogProcessInfo_Items_Audio</param>
+            <param name="onleft">5</param>
+            <param name="onright">7</param>
+        </include>
+        <include content="DialogProcessInfo_Category">
+            <param name="id">7</param>
+            <param name="items">DialogProcessInfo_Items_System</param>
+            <param name="onleft">6</param>
+            <param name="onright">SetFocus($VAR[Action_PlayerProcess_Wrap])</param>
+        </include>
+        <include content="DialogProcessInfo_Category" condition="VideoPlayer.Content(livetv)">
+            <param name="id">8</param>
+            <param name="items">DialogProcessInfo_Items_LiveTV</param>
+            <param name="onleft">7</param>
+            <param name="onright">5</param>
+        </include>
     </include>
 
-    <include name="DialogProcessInfo_Items_VideoObject">
-        <item>
-            <label>$PARAM[label]</label>
-            <label2>$INFO[$PARAM[info]]$PARAM[affix]</label2>
-            <visible>!String.ISEmpty($PARAM[info])</visible>
-            <visible>!String.IsEqual($PARAM[info],$LOCALIZE[13205])</visible>
-            <visible>!VideoPlayer.Content(livetv)</visible>
-        </item>
+    <!-- One category list. Hidden lists keep hidden focus so left and right can still reach them, and switch without animating -->
+    <include name="DialogProcessInfo_Category">
+        <param name="onleft">noop</param>
+        <param name="onright">noop</param>
+        <definition>
+            <control type="group">
+                <visible allowhiddenfocus="true">Control.HasFocus($PARAM[id])</visible>
+                <include content="OSD_Stream_Row">
+                    <param name="id">$PARAM[id]</param>
+                    <param name="buttonid">noop</param>
+                    <param name="scrollbar">$PARAM[id]1</param>
+                    <param name="visible_animation">false</param>
+                    <param name="onleft">$PARAM[onleft]</param>
+                    <param name="onright">$PARAM[onright]</param>
+                    <onclick>RunScript(script.skinvariables,run_dialog=ok,"heading=$INFO[Container($PARAM[id]).ListItem.Label]","message=$INFO[Container($PARAM[id]).ListItem.Property(hint)]$INFO[Container($PARAM[id]).ListItem.Property(sub),[CR],]")</onclick>
+                    <include>$PARAM[items]</include>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- A process row: the value over its hint and detail, with short codec values as tags on the right.
+         Hidden while its info is empty or unknown -->
+    <include name="DialogProcessInfo_Node">
+        <param name="sub" />
+        <param name="tags" />
+        <definition>
+            <item>
+                <label>$PARAM[value]</label>
+                <icon>special://skin/extras/icons/$PARAM[icon].png</icon>
+                <property name="hint">$PARAM[hint]</property>
+                <property name="sub">$PARAM[sub]</property>
+                <property name="tags">$PARAM[tags]</property>
+                <visible>!String.IsEmpty($PARAM[info])</visible>
+                <visible>!String.IsEqual($PARAM[info],$LOCALIZE[13205])</visible>
+            </item>
+        </definition>
     </include>
 
     <include name="DialogProcessInfo_FileDetails_Items">
@@ -120,97 +168,131 @@
         </content>
     </include>
 
-    <include name="DialogProcessInfo_Items">
+    <include name="DialogProcessInfo_Items_Video">
         <content>
-
-            <!-- Process -->
-            <item>
-                <label>$LOCALIZE[38031]</label>
-                <label2>$INFO[Player.Process(videodar),, $LOCALIZE[31260]]$INFO[Player.Process(videofps),$COMMA , $LOCALIZE[31259]]$INFO[VideoPlayer.VideoBitrate,$COMMA , kb/s]</label2>
-            </item>
-            <item>
-                <label>$LOCALIZE[169]</label>
-                <label2>$INFO[Player.Process(videowidth),,x]$INFO[Player.Process(videoheight),, $LOCALIZE[31261]]</label2>
-            </item>
-            <include content="DialogProcessInfo_Items_VideoObject">
-                <param name="label">$LOCALIZE[31216]</param>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[21870]</param>
+                <param name="info">VideoPlayer.VideoCodec</param>
+                <param name="icon">film</param>
+                <param name="value">[UPPERCASE]$INFO[VideoPlayer.VideoCodec][/UPPERCASE]</param>
+                <param name="sub">$INFO[VideoPlayer.VideoBitrate,, kb/s]</param>
+            </include>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[31878]</param>
                 <param name="info">Player.Process(videodecoder)</param>
-                <param name="affix">$VAR[Label_VideoHWDecoder, (,)]$INFO[Player.Process(amlogic.displaymode)]</param>
+                <param name="icon">gears</param>
+                <param name="value">$INFO[Player.Process(videodecoder)]</param>
+                <param name="sub">$VAR[Label_PlayerProcess_AmlogicDisplayMode]</param>
+                <param name="tags">$VAR[Label_VideoHWDecoder,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]</param>
             </include>
-            <include content="DialogProcessInfo_Items_VideoObject">
-                <param name="label">$LOCALIZE[31217]</param>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[14101]</param>
                 <param name="info">Player.Process(pixformat)</param>
-                <param name="affix">$INFO[Player.Process(amlogic.pixformat), ,]</param>
+                <param name="icon">palette</param>
+                <param name="value">$INFO[Player.Process(pixformat)]$VAR[Label_PlayerProcess_AmlogicPixFormat, ,]</param>
+                <param name="sub">$INFO[Player.Process(deintmethod),$LOCALIZE[16020] ,]</param>
             </include>
-            <include content="DialogProcessInfo_Items_VideoObject">
-                <param name="label">$LOCALIZE[31119]</param>
-                <param name="info">Player.Process(amlogic.eoft_gamut)</param>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[31879]</param>
+                <param name="info">Player.Process(videowidth)</param>
+                <param name="icon">expand</param>
+                <param name="value">$INFO[Player.Process(videowidth),, × ]$INFO[Player.Process(videoheight)]</param>
+                <param name="sub">$VAR[Label_PlayerProcess_AmlogicEOTF]</param>
+                <param name="tags">$VAR[Label_VideoHDRCodec,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]$INFO[Player.Process(videodar),&#x2005;&#x2005;&#x2005;&#x2002;, $LOCALIZE[31260]&#x2000;]$INFO[Player.Process(videofps),&#x2005;&#x2005;&#x2005;&#x2002;, $LOCALIZE[31259]&#x2000;]</param>
             </include>
-            <item>
-                <label>$LOCALIZE[20474]</label>
-                <label2>$VAR[Label_VideoHDRCodec]$INFO[VideoPlayer.VideoCodec, • [UPPERCASE],[/UPPERCASE]]</label2>
-            </item>
-            <item>
-                <label>$LOCALIZE[292]</label>
-                <label2>$VAR[Label_VideoPlayer_AudioChannels]$INFO[VideoPlayer.AudioCodec, • [UPPERCASE],[/UPPERCASE]]</label2>
-            </item>
-            <item>
-                <label>$LOCALIZE[31256] ($LOCALIZE[31117])</label>
-                <label2>$INFO[system.memory(used)] / $INFO[system.memory(total)] • $INFO[System.Memory(used.percent)]</label2>
-            </item>
-            <item>
-                <label>$LOCALIZE[31256] ($LOCALIZE[31258])</label>
-                <label2>$INFO[System.CpuFrequency]$VAR[Label_System_Temp, • ,]$INFO[System.CpuUsage, • ,]</label2>
-            </item>
-            <include content="DialogProcessInfo_Items_VideoObject">
-                <param name="label">$LOCALIZE[16038]</param>
-                <param name="info">Player.Process(deintmethod)</param>
-            </include>
+        </content>
+    </include>
 
-            <!-- PVR -->
-            <include content="DialogProcessInfo_Items_PVRObject">
-                <param name="label">$LOCALIZE[19099]</param>
-                <param name="info">PVR.ActStreamServiceName</param>
+    <include name="DialogProcessInfo_Items_Audio">
+        <content>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[21870]</param>
+                <param name="info">VideoPlayer.AudioCodec</param>
+                <param name="icon">volume</param>
+                <param name="value">[UPPERCASE]$INFO[VideoPlayer.AudioCodec][/UPPERCASE]</param>
+                <param name="tags">$VAR[Label_VideoPlayer_AudioChannels,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]</param>
             </include>
-            <include content="DialogProcessInfo_Items_PVRObject">
-                <param name="label">$LOCALIZE[19101]</param>
-                <param name="info">PVR.ActStreamProviderName</param>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[31878]</param>
+                <param name="info">Player.Process(audiodecoder)</param>
+                <param name="icon">gears</param>
+                <param name="value">$INFO[Player.Process(audiodecoder)]</param>
             </include>
-            <include content="DialogProcessInfo_Items_PVRObject">
-                <param name="label">$LOCALIZE[19010]</param>
-                <param name="info">PVR.ActStreamBer</param>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[21444]</param>
+                <param name="info">Player.Process(audiochannels)</param>
+                <param name="icon">soundwave</param>
+                <param name="value">$INFO[Player.Process(audiochannels)]</param>
             </include>
-            <include content="DialogProcessInfo_Items_PVRObject">
-                <param name="label">$LOCALIZE[19011]</param>
-                <param name="info">PVR.ActStreamUnc</param>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[31879]</param>
+                <param name="info">Player.Process(audiosamplerate)</param>
+                <param name="icon">wave-square</param>
+                <param name="value">$INFO[Player.Process(audiosamplerate),, Hz]</param>
+                <param name="tags">$INFO[Player.Process(audiobitspersample),&#x2005;&#x2005;&#x2005;&#x2002;, bit&#x2000;]</param>
             </include>
-            <include content="DialogProcessInfo_Items_PVRObject">
-                <param name="label">$LOCALIZE[19100]</param>
-                <param name="info">PVR.ActStreamMux</param>
+        </content>
+    </include>
+
+    <include name="DialogProcessInfo_Items_System">
+        <content>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[19029]</param>
+                <param name="info">VideoPlayer.ChannelName</param>
+                <param name="icon">tv</param>
+                <param name="value">$VAR[Label_PlayerProcess_Channel]</param>
             </include>
-            <include content="DialogProcessInfo_Items_PVRObject">
-                <param name="label">$LOCALIZE[19007]</param>
-                <param name="info">PVR.ActStreamStatus</param>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$INFO[Player.FileNameAndPath]</param>
+                <param name="info">Player.FileNameAndPath</param>
+                <param name="icon">file-video</param>
+                <param name="value">$LOCALIZE[561]</param>
             </include>
-            <include content="DialogProcessInfo_Items_PVRObject">
-                <param name="label">$LOCALIZE[19006]</param>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$VAR[Label_PlayerProcess_CPU]</param>
+                <param name="info">System.CpuUsage</param>
+                <param name="icon">microchip</param>
+                <param name="value">$LOCALIZE[31258]</param>
+            </include>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$INFO[System.Memory(used)] / $INFO[System.Memory(total)]</param>
+                <param name="info">System.Memory(total)</param>
+                <param name="icon">memory</param>
+                <param name="value">$LOCALIZE[31117]</param>
+                <param name="sub">$INFO[System.Memory(used.percent)]</param>
+            </include>
+        </content>
+    </include>
+
+    <include name="DialogProcessInfo_Items_LiveTV">
+        <content>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[19006]</param>
                 <param name="info">PVR.ActStreamDevice</param>
+                <param name="icon">satellite-dish</param>
+                <param name="value">$INFO[PVR.ActStreamDevice]</param>
+                <param name="sub">$VAR[Label_PlayerProcess_PVRDevice]</param>
             </include>
-            <include content="DialogProcessInfo_Items_PVRObject">
-                <param name="label">$LOCALIZE[19015]</param>
-                <param name="info">PVR.ActStreamEncryptionName</param>
-            </include>
-            <include content="DialogProcessInfo_Items_PVRObject">
-                <param name="label">$LOCALIZE[19008]</param>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[19008]</param>
                 <param name="info">PVR.ActStreamSignal</param>
+                <param name="icon">signal</param>
+                <param name="value">$INFO[PVR.ActStreamSignal]</param>
+                <param name="sub">$INFO[PVR.ActStreamSNR,$LOCALIZE[19009] ,]</param>
             </include>
-            <include content="DialogProcessInfo_Items_PVRObject">
-                <param name="label">$LOCALIZE[19009]</param>
-                <param name="info">PVR.ActStreamSNR</param>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[19010]</param>
+                <param name="info">PVR.ActStreamBer</param>
+                <param name="icon">triangle-exclamation</param>
+                <param name="value">$INFO[PVR.ActStreamBer]</param>
+                <param name="sub">$INFO[PVR.ActStreamUnc,$LOCALIZE[19011] ,]</param>
             </include>
-            <include content="DialogProcessInfo_Items_PVRObject">
-                <param name="label">$LOCALIZE[19012]</param>
-                <param name="info">PVR.ActStreamClient</param>
+            <include content="DialogProcessInfo_Node">
+                <param name="hint">$LOCALIZE[19099]</param>
+                <param name="info">PVR.ActStreamServiceName</param>
+                <param name="icon">tower-broadcast</param>
+                <param name="value">$INFO[PVR.ActStreamServiceName]</param>
+                <param name="sub">$VAR[Label_PlayerProcess_PVRService]</param>
             </include>
         </content>
     </include>
