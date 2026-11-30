@@ -51,13 +51,26 @@
                                 <top>80</top>
                                 <control type="group">
                                     <include>Size_Grouplist_Pad</include>
-                                    <include content="List_Dialog">
+                                    <!-- Items with shared global flags on the left, the type's own items on the right -->
+                                    <include content="InfoLine_Editor_Column" condition="$PARAM[globals]">
+                                        <param name="id">451</param>
+                                        <param name="rows">InfoLine_Rows_Global_$PARAM[dbtype]</param>
+                                        <left>0</left>
+                                        <width>50%</width>
+                                        <onright>450</onright>
+                                    </include>
+                                    <include content="InfoLine_Editor_Column" condition="$PARAM[globals]">
                                         <param name="id">450</param>
-                                        <param name="itemlayout_include">InfoLine_RowLayout</param>
+                                        <param name="rows">InfoLine_Rows_$PARAM[dbtype]</param>
+                                        <left>50%</left>
+                                        <right>0</right>
+                                        <onleft>451</onleft>
                                         <onright>9000</onright>
-                                        <content>
-                                            <include>InfoLine_Rows_$PARAM[dbtype]</include>
-                                        </content>
+                                    </include>
+                                    <include content="InfoLine_Editor_Column" condition="!$PARAM[globals]">
+                                        <param name="id">450</param>
+                                        <param name="rows">InfoLine_Rows_$PARAM[dbtype]</param>
+                                        <onright>9000</onright>
                                     </include>
                                 </control>
                             </control>
@@ -100,6 +113,20 @@
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=All,reserved=None,room=9,enable_item=)</onclick>
             <onclick>RunScript(script.skinvariables,run_executebuiltin=Dialog.Close(1162,true)||SetProperty(InfoLine.Reopen,true,Home)||ActivateWindow(1162)||SetFocus(9003)||ClearProperty(InfoLine.Reopen,Home))</onclick>
         </include>
+    </include>
+
+    <!-- One list of info line rows. Callers place it and set its navigation -->
+    <include name="InfoLine_Editor_Column">
+        <definition>
+            <include content="List_Dialog">
+                <param name="id">$PARAM[id]</param>
+                <param name="itemlayout_include">InfoLine_RowLayout</param>
+                <nested />
+                <content>
+                    <include>$PARAM[rows]</include>
+                </content>
+            </include>
+        </definition>
     </include>
 
     <include name="InfoLine_RowLayout">
