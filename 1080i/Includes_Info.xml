@@ -400,6 +400,71 @@
         </definition>
     </include>
 
+    <!-- Info line value with a caption under it for the Flag info line style. The caption sits first in a group, then the value
+         follows after the grouplist itemgap and its auto width spaces the items after it. left: extra space before the pair, which the
+         caption is offset by so it starts at the value's left edge. width: the caption group's width, left minus the grouplist itemgap.
+         The caption label keeps its own fixed width so it still draws inside that group. The value and caption are centred on the line as a pair.
+         tint: date, rating or runtime. With colour flags the caption takes that infoline_ colour instead of colordiffuse.
+         min_width: the value's least width, so a caption wider than a short value doesn't run under the next item.
+         caption_top and value_top: offsets from the line's centre. The caption sits above the value; swap the signs to put it below -->
+    <include name="Info_Line_Caption">
+        <param name="left">20</param>
+        <param name="width">10</param>
+        <param name="caption_width">200</param>
+        <param name="min_width">0</param>
+        <param name="caption_top">-11</param>
+        <param name="value_top">7</param>
+        <definition>
+            <control type="group">
+                <width>$PARAM[width]</width>
+                <visible>$PARAM[visible]</visible>
+                <include content="Info_Line_Caption_Label">
+                    <param name="label">$PARAM[caption]</param>
+                    <param name="left">$PARAM[left]</param>
+                    <param name="width">$PARAM[caption_width]</param>
+                    <param name="top">$PARAM[caption_top]</param>
+                    <param name="textcolor">$PARAM[colordiffuse]_90</param>
+                    <param name="visible">!Skin.HasSetting(Ratings.EnableColor)</param>
+                </include>
+                <include content="Info_Line_Caption_Label">
+                    <param name="label">$PARAM[caption]</param>
+                    <param name="left">$PARAM[left]</param>
+                    <param name="width">$PARAM[caption_width]</param>
+                    <param name="top">$PARAM[caption_top]</param>
+                    <param name="textcolor">infoline_$PARAM[tint]</param>
+                    <param name="visible">Skin.HasSetting(Ratings.EnableColor)</param>
+                </include>
+            </control>
+            <control type="label">
+                <label>[B]$PARAM[label][/B]</label>
+                <top>$PARAM[value_top]</top>
+                <height>80</height>
+                <width min="$PARAM[min_width]">auto</width>
+                <aligny>center</aligny>
+                <font>font_mini_bold</font>
+                <textcolor>$PARAM[colordiffuse]_100</textcolor>
+                <visible>$PARAM[visible]</visible>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Caption label for Info_Line_Caption. top: offset from the line's centre -->
+    <include name="Info_Line_Caption_Label">
+        <definition>
+            <control type="label">
+                <label>$PARAM[label]</label>
+                <left>$PARAM[left]</left>
+                <top>$PARAM[top]</top>
+                <height>80</height>
+                <width>$PARAM[width]</width>
+                <aligny>center</aligny>
+                <font>font_itsy_bold_spaced</font>
+                <textcolor>$PARAM[textcolor]</textcolor>
+                <visible>$PARAM[visible]</visible>
+            </control>
+        </definition>
+    </include>
+
     <!-- Info line label drawn as a tag for Info_Line_Tags: wrapped in &#x2002; and &#x2000;, which the _lines font draws as the tag ends -->
     <include name="Info_Line_Tag">
         <param name="left">0</param>
@@ -414,49 +479,6 @@
                 <font>$PARAM[font]</font>
                 <visible>$PARAM[visible]</visible>
             </control>
-        </definition>
-    </include>
-
-    <!-- Single outlined info line tag inside a grouplist. The _lines twin sits in a zero width group, then the text label is pulled back over it by the grouplist itemgap (gap) and its auto width spaces the items after it -->
-    <include name="Info_Line_Tag_Outlined">
-        <param name="font">font_tiny_bold</param>
-        <param name="gap">10</param>
-        <param name="opacity">90</param>
-        <definition>
-            <control type="group">
-                <width>0</width>
-                <visible>$PARAM[visible]</visible>
-                <include content="Info_Line_Tag">
-                    <param name="visible">true</param>
-                    <param name="label">$PARAM[label]</param>
-                    <param name="font">$PARAM[font]_lines</param>
-                    <param name="colordiffuse">$PARAM[colordiffuse]</param>
-                    <param name="opacity">$PARAM[opacity]</param>
-                </include>
-            </control>
-            <include content="Info_Line_Tag">
-                <param name="visible">$PARAM[visible]</param>
-                <param name="label">$PARAM[label]</param>
-                <param name="font">$PARAM[font]</param>
-                <param name="colordiffuse">$PARAM[colordiffuse]</param>
-                <param name="opacity">$PARAM[opacity]</param>
-                <param name="left">-$PARAM[gap]</param>
-            </include>
-        </definition>
-    </include>
-
-    <!-- Info line label drawn as a divider and an outlined tag. Used by the MPAA tag in the Flag info line style -->
-    <include name="Info_Line_Label_Tag">
-        <definition>
-            <include content="Info_Line_Divider">
-                <param name="visible">$PARAM[visible]</param>
-            </include>
-            <include content="Info_Line_Tag_Outlined">
-                <param name="visible">$PARAM[visible]</param>
-                <param name="label">$PARAM[label]</param>
-                <param name="font">font_tiny_bold</param>
-                <param name="colordiffuse">$PARAM[colordiffuse]</param>
-            </include>
         </definition>
     </include>
 
@@ -772,12 +794,19 @@
                         <param name="stereo">$PARAM[stereo]</param>
                         <param name="source">$PARAM[source]</param>
                     </include>
-                    <include content="Info_Line_Labels" condition="!Skin.String(InfoTags.Style,Pill)">
+                    <include content="Info_Line_Labels" condition="Skin.String(InfoTags.Style,Text)">
                         <param name="dbtype">$PARAM[dbtype]</param>
                         <param name="player">$PARAM[player]</param>
                         <param name="colordiffuse">$PARAM[colordiffuse]</param>
                         <param name="source">$PARAM[source]</param>
                         <param name="item">Info_Line_Label</param>
+                    </include>
+                    <include content="Info_Line_Labels" condition="!Skin.String(InfoTags.Style)">
+                        <param name="dbtype">$PARAM[dbtype]</param>
+                        <param name="player">$PARAM[player]</param>
+                        <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                        <param name="source">$PARAM[source]</param>
+                        <param name="item">Info_Line_Caption</param>
                     </include>
                     <include content="Info_Line_Tags" condition="Skin.String(InfoTags.Style,Pill)">
                         <param name="dbtype">$PARAM[dbtype]</param>
@@ -795,12 +824,14 @@
             <include content="Info_Line_StarRating">
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
                 <param name="tags">Skin.String(InfoTags.Style,Pill)</param>
+                <param name="divider">Skin.String(InfoTags.Style,Text)</param>
                 <param name="rating">$PARAM[source].Rating</param>
                 <param name="visible">$PARAM[visible] + !String.IsEmpty($PARAM[source].Rating) + String.IsEmpty($PARAM[source].UserRating)</param>
             </include>
             <include content="Info_Line_StarRating">
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
                 <param name="tags">Skin.String(InfoTags.Style,Pill)</param>
+                <param name="divider">Skin.String(InfoTags.Style,Text)</param>
                 <param name="rating">$PARAM[source].UserRating</param>
                 <param name="visible">$PARAM[visible] + !String.IsEmpty($PARAM[source].UserRating)</param>
             </include>
@@ -812,12 +843,16 @@
             <include content="$PARAM[item]">
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
                 <param name="font">$PARAM[font]</param>
+                <param name="caption">$PARAM[caption]</param>
+                <param name="tint">$PARAM[tint]</param>
                 <param name="visible">$PARAM[visible] + !String.IsEmpty($PARAM[source].Duration) + !Integer.IsEqual($PARAM[source].Duration(h),0)</param>
                 <param name="label">$INFO[$PARAM[source].Duration(h),, $LOCALIZE[31074] ]$INFO[$PARAM[source].Duration(m),, $LOCALIZE[31073]]</param>
             </include>
             <include content="$PARAM[item]">
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
                 <param name="font">$PARAM[font]</param>
+                <param name="caption">$PARAM[caption]</param>
+                <param name="tint">$PARAM[tint]</param>
                 <param name="visible">$PARAM[visible] + !String.IsEmpty($PARAM[source].Duration) + Integer.IsEqual($PARAM[source].Duration(h),0)</param>
                 <param name="label">$INFO[$PARAM[source].Duration(m),, $LOCALIZE[31073]]</param>
             </include>
@@ -895,23 +930,42 @@
         </control>
     </include>
 
-    <!-- tags: draw dark stars on a solid info pill, like the video quality pills, instead of after a divider -->
-    <include name="Info_Line_StarRating">
-        <param name="visible">true</param>
-        <param name="tags">false</param>
+    <!-- Star rating drawn straight on the info line. left: -10 after a divider, 0 when the stars follow a flag directly -->
+    <include name="Info_Line_StarRating_Stars">
         <definition>
-            <include content="Info_Line_Divider" condition="!$PARAM[tags]">
-                <param name="visible">$PARAM[visible]</param>
-            </include>
-            <include content="Info_StarRating" condition="!$PARAM[tags]">
+            <include content="Info_StarRating">
                 <param name="colordiffuse">$PARAM[colordiffuse]_90</param>
                 <param name="rating">$PARAM[rating]</param>
-                <left>-10</left>
+                <left>$PARAM[left]</left>
                 <height>44</height>
                 <width>144</width>
                 <centertop>50%</centertop>
                 <itemgap>-16</itemgap>
                 <visible>$PARAM[visible]</visible>
+            </include>
+        </definition>
+    </include>
+
+    <!-- tags: draw dark stars on a solid info pill, like the video quality pills, instead of after a divider. divider: draw the divider before the stars (Text style) -->
+    <include name="Info_Line_StarRating">
+        <param name="visible">true</param>
+        <param name="tags">false</param>
+        <param name="divider">true</param>
+        <definition>
+            <include content="Info_Line_Divider" condition="!$PARAM[tags] + $PARAM[divider]">
+                <param name="visible">$PARAM[visible]</param>
+            </include>
+            <include content="Info_Line_StarRating_Stars" condition="!$PARAM[tags] + $PARAM[divider]">
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="rating">$PARAM[rating]</param>
+                <param name="visible">$PARAM[visible]</param>
+                <param name="left">-10</param>
+            </include>
+            <include content="Info_Line_StarRating_Stars" condition="!$PARAM[tags] + !$PARAM[divider]">
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="rating">$PARAM[rating]</param>
+                <param name="visible">$PARAM[visible]</param>
+                <param name="left">0</param>
             </include>
             <include content="Info_Line_Pill_Box" condition="$PARAM[tags]">
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
