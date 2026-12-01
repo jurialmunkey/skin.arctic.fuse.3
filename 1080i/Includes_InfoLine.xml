@@ -78,14 +78,6 @@
     </include>
     <include name="Info_Line_Labels">
         <definition>
-            <include content="Info_Line_Caption_MPAA" condition="!Skin.String(InfoTags.Style)">
-                <param name="visible">[false | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],movie)] | [$PARAM[player] + VideoPlayer.Content(movies)]] + !Skin.HasSetting(InfoLine.movie.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],tvshow)]] + !Skin.HasSetting(InfoLine.tvshow.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],season)]] + !Skin.HasSetting(InfoLine.season.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],set)]] + !Skin.HasSetting(InfoLine.set.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],episode)] | [$PARAM[player] + VideoPlayer.Content(episodes)]] + !Skin.HasSetting(InfoLine.episode.DisableMPAA)]] + [!String.IsEmpty($PARAM[source].MPAA)]</param>
-                <param name="colordiffuse">$PARAM[colordiffuse]</param>
-                <param name="source">$PARAM[source]</param>
-                <param name="caption">$LOCALIZE[31943]</param>
-                <param name="tint">rating</param>
-                <param name="min_width">50</param>
-            </include>
             <include content="$PARAM[item]">
                 <param name="visible">[false | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],movie)] | [$PARAM[player] + VideoPlayer.Content(movies)]] + [!Skin.HasSetting(InfoLine.movie.DisablePremiered) + !Skin.HasSetting(InfoLine.movie.EnableYear)]] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],tvshow)]] + [!Skin.HasSetting(InfoLine.tvshow.DisablePremiered) + !Skin.HasSetting(InfoLine.tvshow.EnableYear)]] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],season)]] + [!Skin.HasSetting(InfoLine.season.DisablePremiered) + !Skin.HasSetting(InfoLine.season.EnableYear)]] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],set)]] + [!Skin.HasSetting(InfoLine.set.DisablePremiered) + !Skin.HasSetting(InfoLine.set.EnableYear)]] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],episode)] | [$PARAM[player] + VideoPlayer.Content(episodes)]] + [!Skin.HasSetting(InfoLine.episode.DisablePremiered) + !Skin.HasSetting(InfoLine.episode.EnableYear)]]] + [!String.IsEmpty($PARAM[source].Premiered)]</param>
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
@@ -105,6 +97,14 @@
                 <param name="label">$INFO[$PARAM[source].Year]</param>
                 <param name="caption">$LOCALIZE[562]</param>
                 <param name="tint">date</param>
+            </include>
+            <include content="Info_Line_Caption_MPAA" condition="!Skin.String(InfoTags.Style)">
+                <param name="visible">[false | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],movie)] | [$PARAM[player] + VideoPlayer.Content(movies)]] + !Skin.HasSetting(InfoLine.movie.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],tvshow)]] + !Skin.HasSetting(InfoLine.tvshow.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],season)]] + !Skin.HasSetting(InfoLine.season.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],set)]] + !Skin.HasSetting(InfoLine.set.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],episode)] | [$PARAM[player] + VideoPlayer.Content(episodes)]] + !Skin.HasSetting(InfoLine.episode.DisableMPAA)]] + [!String.IsEmpty($PARAM[source].MPAA)]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="source">$PARAM[source]</param>
+                <param name="caption">$LOCALIZE[31943]</param>
+                <param name="tint">rating</param>
+                <param name="min_width">50</param>
             </include>
             <include content="$PARAM[item]" condition="Skin.String(InfoTags.Style)">
                 <param name="visible">[false | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],movie)] | [$PARAM[player] + VideoPlayer.Content(movies)]] + !Skin.HasSetting(InfoLine.movie.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],tvshow)]] + !Skin.HasSetting(InfoLine.tvshow.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],season)]] + !Skin.HasSetting(InfoLine.season.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],set)]] + !Skin.HasSetting(InfoLine.set.DisableMPAA)] | [[[!$PARAM[player] + String.IsEqual($PARAM[dbtype],episode)] | [$PARAM[player] + VideoPlayer.Content(episodes)]] + !Skin.HasSetting(InfoLine.episode.DisableMPAA)]] + [!String.IsEmpty($PARAM[source].MPAA)]</param>
@@ -405,20 +405,6 @@
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=movie,reserved=Stars,room=7,enable_item=Skin.Reset(InfoLine.movie.DisableStars))</onclick>
         </item>
         <item>
-            <label>$LOCALIZE[20074] [•]</label>
-            <icon>special://skin/extras/icons/certificate.png</icon>
-            <property name="disabled">false</property>
-            <visible>!Skin.HasSetting(InfoLine.movie.DisableMPAA) + !Skin.String(InfoTags.Style)</visible>
-            <onclick>Skin.SetBool(InfoLine.movie.DisableMPAA)</onclick>
-        </item>
-        <item>
-            <label>$LOCALIZE[20074] [•]</label>
-            <icon>special://skin/extras/icons/certificate.png</icon>
-            <property name="disabled">true</property>
-            <visible>![!Skin.HasSetting(InfoLine.movie.DisableMPAA)] + !Skin.String(InfoTags.Style)</visible>
-            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=movie,reserved=MPAA,room=8,enable_item=Skin.Reset(InfoLine.movie.DisableMPAA))</onclick>
-        </item>
-        <item>
             <label>$LOCALIZE[20473] [••]</label>
             <icon>special://skin/extras/icons/calendar-day.png</icon>
             <property name="disabled">false</property>
@@ -447,6 +433,20 @@
             <property name="disabled">true</property>
             <visible>![Skin.HasSetting(InfoLine.movie.EnableYear)]</visible>
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=movie,reserved=Year|Premiered,room=8,enable_item=Skin.SetBool(InfoLine.movie.DisablePremiered)||Skin.SetBool(InfoLine.movie.EnableYear))</onclick>
+        </item>
+        <item>
+            <label>$LOCALIZE[20074] [•]</label>
+            <icon>special://skin/extras/icons/certificate.png</icon>
+            <property name="disabled">false</property>
+            <visible>!Skin.HasSetting(InfoLine.movie.DisableMPAA) + !Skin.String(InfoTags.Style)</visible>
+            <onclick>Skin.SetBool(InfoLine.movie.DisableMPAA)</onclick>
+        </item>
+        <item>
+            <label>$LOCALIZE[20074] [•]</label>
+            <icon>special://skin/extras/icons/certificate.png</icon>
+            <property name="disabled">true</property>
+            <visible>![!Skin.HasSetting(InfoLine.movie.DisableMPAA)] + !Skin.String(InfoTags.Style)</visible>
+            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=movie,reserved=MPAA,room=8,enable_item=Skin.Reset(InfoLine.movie.DisableMPAA))</onclick>
         </item>
         <item>
             <label>$LOCALIZE[20074] [••]</label>
@@ -613,20 +613,6 @@
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=tvshow,reserved=Stars,room=7,enable_item=Skin.Reset(InfoLine.tvshow.DisableStars))</onclick>
         </item>
         <item>
-            <label>$LOCALIZE[20074] [•]</label>
-            <icon>special://skin/extras/icons/certificate.png</icon>
-            <property name="disabled">false</property>
-            <visible>!Skin.HasSetting(InfoLine.tvshow.DisableMPAA) + !Skin.String(InfoTags.Style)</visible>
-            <onclick>Skin.SetBool(InfoLine.tvshow.DisableMPAA)</onclick>
-        </item>
-        <item>
-            <label>$LOCALIZE[20074] [•]</label>
-            <icon>special://skin/extras/icons/certificate.png</icon>
-            <property name="disabled">true</property>
-            <visible>![!Skin.HasSetting(InfoLine.tvshow.DisableMPAA)] + !Skin.String(InfoTags.Style)</visible>
-            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=tvshow,reserved=MPAA,room=8,enable_item=Skin.Reset(InfoLine.tvshow.DisableMPAA))</onclick>
-        </item>
-        <item>
             <label>$LOCALIZE[20473] [••]</label>
             <icon>special://skin/extras/icons/calendar-day.png</icon>
             <property name="disabled">false</property>
@@ -655,6 +641,20 @@
             <property name="disabled">true</property>
             <visible>![Skin.HasSetting(InfoLine.tvshow.EnableYear)]</visible>
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=tvshow,reserved=Year|Premiered,room=8,enable_item=Skin.SetBool(InfoLine.tvshow.DisablePremiered)||Skin.SetBool(InfoLine.tvshow.EnableYear))</onclick>
+        </item>
+        <item>
+            <label>$LOCALIZE[20074] [•]</label>
+            <icon>special://skin/extras/icons/certificate.png</icon>
+            <property name="disabled">false</property>
+            <visible>!Skin.HasSetting(InfoLine.tvshow.DisableMPAA) + !Skin.String(InfoTags.Style)</visible>
+            <onclick>Skin.SetBool(InfoLine.tvshow.DisableMPAA)</onclick>
+        </item>
+        <item>
+            <label>$LOCALIZE[20074] [•]</label>
+            <icon>special://skin/extras/icons/certificate.png</icon>
+            <property name="disabled">true</property>
+            <visible>![!Skin.HasSetting(InfoLine.tvshow.DisableMPAA)] + !Skin.String(InfoTags.Style)</visible>
+            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=tvshow,reserved=MPAA,room=8,enable_item=Skin.Reset(InfoLine.tvshow.DisableMPAA))</onclick>
         </item>
         <item>
             <label>$LOCALIZE[20074] [••]</label>
@@ -792,20 +792,6 @@
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=season,reserved=Stars,room=7,enable_item=Skin.Reset(InfoLine.season.DisableStars))</onclick>
         </item>
         <item>
-            <label>$LOCALIZE[20074] [•]</label>
-            <icon>special://skin/extras/icons/certificate.png</icon>
-            <property name="disabled">false</property>
-            <visible>!Skin.HasSetting(InfoLine.season.DisableMPAA) + !Skin.String(InfoTags.Style)</visible>
-            <onclick>Skin.SetBool(InfoLine.season.DisableMPAA)</onclick>
-        </item>
-        <item>
-            <label>$LOCALIZE[20074] [•]</label>
-            <icon>special://skin/extras/icons/certificate.png</icon>
-            <property name="disabled">true</property>
-            <visible>![!Skin.HasSetting(InfoLine.season.DisableMPAA)] + !Skin.String(InfoTags.Style)</visible>
-            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=season,reserved=MPAA,room=8,enable_item=Skin.Reset(InfoLine.season.DisableMPAA))</onclick>
-        </item>
-        <item>
             <label>$LOCALIZE[20473] [••]</label>
             <icon>special://skin/extras/icons/calendar-day.png</icon>
             <property name="disabled">false</property>
@@ -834,6 +820,20 @@
             <property name="disabled">true</property>
             <visible>![Skin.HasSetting(InfoLine.season.EnableYear)]</visible>
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=season,reserved=Year|Premiered,room=8,enable_item=Skin.SetBool(InfoLine.season.DisablePremiered)||Skin.SetBool(InfoLine.season.EnableYear))</onclick>
+        </item>
+        <item>
+            <label>$LOCALIZE[20074] [•]</label>
+            <icon>special://skin/extras/icons/certificate.png</icon>
+            <property name="disabled">false</property>
+            <visible>!Skin.HasSetting(InfoLine.season.DisableMPAA) + !Skin.String(InfoTags.Style)</visible>
+            <onclick>Skin.SetBool(InfoLine.season.DisableMPAA)</onclick>
+        </item>
+        <item>
+            <label>$LOCALIZE[20074] [•]</label>
+            <icon>special://skin/extras/icons/certificate.png</icon>
+            <property name="disabled">true</property>
+            <visible>![!Skin.HasSetting(InfoLine.season.DisableMPAA)] + !Skin.String(InfoTags.Style)</visible>
+            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=season,reserved=MPAA,room=8,enable_item=Skin.Reset(InfoLine.season.DisableMPAA))</onclick>
         </item>
         <item>
             <label>$LOCALIZE[20074] [••]</label>
@@ -923,20 +923,6 @@
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=set,reserved=Stars,room=7,enable_item=Skin.Reset(InfoLine.set.DisableStars))</onclick>
         </item>
         <item>
-            <label>$LOCALIZE[20074] [•]</label>
-            <icon>special://skin/extras/icons/certificate.png</icon>
-            <property name="disabled">false</property>
-            <visible>!Skin.HasSetting(InfoLine.set.DisableMPAA) + !Skin.String(InfoTags.Style)</visible>
-            <onclick>Skin.SetBool(InfoLine.set.DisableMPAA)</onclick>
-        </item>
-        <item>
-            <label>$LOCALIZE[20074] [•]</label>
-            <icon>special://skin/extras/icons/certificate.png</icon>
-            <property name="disabled">true</property>
-            <visible>![!Skin.HasSetting(InfoLine.set.DisableMPAA)] + !Skin.String(InfoTags.Style)</visible>
-            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=set,reserved=MPAA,room=8,enable_item=Skin.Reset(InfoLine.set.DisableMPAA))</onclick>
-        </item>
-        <item>
             <label>$LOCALIZE[20473] [••]</label>
             <icon>special://skin/extras/icons/calendar-day.png</icon>
             <property name="disabled">false</property>
@@ -965,6 +951,20 @@
             <property name="disabled">true</property>
             <visible>![Skin.HasSetting(InfoLine.set.EnableYear)]</visible>
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=set,reserved=Year|Premiered,room=8,enable_item=Skin.SetBool(InfoLine.set.DisablePremiered)||Skin.SetBool(InfoLine.set.EnableYear))</onclick>
+        </item>
+        <item>
+            <label>$LOCALIZE[20074] [•]</label>
+            <icon>special://skin/extras/icons/certificate.png</icon>
+            <property name="disabled">false</property>
+            <visible>!Skin.HasSetting(InfoLine.set.DisableMPAA) + !Skin.String(InfoTags.Style)</visible>
+            <onclick>Skin.SetBool(InfoLine.set.DisableMPAA)</onclick>
+        </item>
+        <item>
+            <label>$LOCALIZE[20074] [•]</label>
+            <icon>special://skin/extras/icons/certificate.png</icon>
+            <property name="disabled">true</property>
+            <visible>![!Skin.HasSetting(InfoLine.set.DisableMPAA)] + !Skin.String(InfoTags.Style)</visible>
+            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=set,reserved=MPAA,room=8,enable_item=Skin.Reset(InfoLine.set.DisableMPAA))</onclick>
         </item>
         <item>
             <label>$LOCALIZE[20074] [••]</label>
@@ -1237,20 +1237,6 @@
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=episode,reserved=Stars,room=7,enable_item=Skin.Reset(InfoLine.episode.DisableStars))</onclick>
         </item>
         <item>
-            <label>$LOCALIZE[20074] [•]</label>
-            <icon>special://skin/extras/icons/certificate.png</icon>
-            <property name="disabled">false</property>
-            <visible>!Skin.HasSetting(InfoLine.episode.DisableMPAA) + !Skin.String(InfoTags.Style)</visible>
-            <onclick>Skin.SetBool(InfoLine.episode.DisableMPAA)</onclick>
-        </item>
-        <item>
-            <label>$LOCALIZE[20074] [•]</label>
-            <icon>special://skin/extras/icons/certificate.png</icon>
-            <property name="disabled">true</property>
-            <visible>![!Skin.HasSetting(InfoLine.episode.DisableMPAA)] + !Skin.String(InfoTags.Style)</visible>
-            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=episode,reserved=MPAA,room=8,enable_item=Skin.Reset(InfoLine.episode.DisableMPAA))</onclick>
-        </item>
-        <item>
             <label>$LOCALIZE[20473] [••]</label>
             <icon>special://skin/extras/icons/calendar-day.png</icon>
             <property name="disabled">false</property>
@@ -1279,6 +1265,20 @@
             <property name="disabled">true</property>
             <visible>![Skin.HasSetting(InfoLine.episode.EnableYear)]</visible>
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=episode,reserved=Year|Premiered,room=8,enable_item=Skin.SetBool(InfoLine.episode.DisablePremiered)||Skin.SetBool(InfoLine.episode.EnableYear))</onclick>
+        </item>
+        <item>
+            <label>$LOCALIZE[20074] [•]</label>
+            <icon>special://skin/extras/icons/certificate.png</icon>
+            <property name="disabled">false</property>
+            <visible>!Skin.HasSetting(InfoLine.episode.DisableMPAA) + !Skin.String(InfoTags.Style)</visible>
+            <onclick>Skin.SetBool(InfoLine.episode.DisableMPAA)</onclick>
+        </item>
+        <item>
+            <label>$LOCALIZE[20074] [•]</label>
+            <icon>special://skin/extras/icons/certificate.png</icon>
+            <property name="disabled">true</property>
+            <visible>![!Skin.HasSetting(InfoLine.episode.DisableMPAA)] + !Skin.String(InfoTags.Style)</visible>
+            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=episode,reserved=MPAA,room=8,enable_item=Skin.Reset(InfoLine.episode.DisableMPAA))</onclick>
         </item>
         <item>
             <label>$LOCALIZE[20074] [••]</label>
