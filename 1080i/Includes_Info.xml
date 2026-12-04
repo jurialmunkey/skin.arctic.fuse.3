@@ -286,11 +286,12 @@
                 <control type="grouplist">
                     <include>Info_Meta_Grouplist_Definition</include>
 
-                    <!-- Ratings -->
+                    <!-- Ratings. PVR items have no DBType, so they are matched by their channel and use the movie or episode ratings for the type TMDbHelper found.
+                         Their start and end time always shows, so they only use the first three slots -->
                     <include content="skinvariables-ratingsmovies" condition="$PARAM[include_tmdbhelper]">
-                        <param name="visible">String.IsEqual($PARAM[container]$PARAM[listitem].DBType,movie) | $PARAM[override_movie]</param>
+                        <param name="visible">String.IsEqual($PARAM[container]$PARAM[listitem].DBType,movie) | $PARAM[override_movie] | [!String.IsEmpty($PARAM[container]$PARAM[listitem].ChannelName) + String.IsEqual($PARAM[source]($PARAM[source_prefix]DBType),movie)]</param>
                         <param name="list">$PARAM[ratings_id]1</param>
-                        <param name="extra_slots">Skin.HasSetting(Ratings.Movies.DisableEndTime)</param>
+                        <param name="extra_slots">Skin.HasSetting(Ratings.Movies.DisableEndTime) + String.IsEmpty($PARAM[container]$PARAM[listitem].ChannelName)</param>
                         <param name="infolabels">$PARAM[container]$PARAM[listitem]</param>
                         <param name="service">$PARAM[service]</param>
                         <param name="source">$PARAM[source]</param>
@@ -306,9 +307,9 @@
                         <param name="source_prefix">$PARAM[source_prefix]</param>
                     </include>
                     <include content="skinvariables-ratingsepisodes" condition="$PARAM[include_tmdbhelper]">
-                        <param name="visible">String.IsEqual($PARAM[container]$PARAM[listitem].DBType,episode)</param>
+                        <param name="visible">String.IsEqual($PARAM[container]$PARAM[listitem].DBType,episode) | [!String.IsEmpty($PARAM[container]$PARAM[listitem].ChannelName) + [String.IsEqual($PARAM[source]($PARAM[source_prefix]DBType),tvshow) | String.IsEqual($PARAM[source]($PARAM[source_prefix]DBType),episode)]]</param>
                         <param name="list">$PARAM[ratings_id]3</param>
-                        <param name="extra_slots">Skin.HasSetting(Ratings.Episodes.DisableEndTime)</param>
+                        <param name="extra_slots">Skin.HasSetting(Ratings.Episodes.DisableEndTime) + String.IsEmpty($PARAM[container]$PARAM[listitem].ChannelName)</param>
                         <param name="infolabels">$PARAM[container]$PARAM[listitem]</param>
                         <param name="service">$PARAM[service]</param>
                         <param name="source">$PARAM[source]</param>
@@ -491,6 +492,7 @@
                     <param name="font">$PARAM[font]</param>
                     <param name="colordiffuse">$PARAM[colordiffuse]</param>
                     <param name="dbtype">$PARAM[dbtype]</param>
+                    <param name="pvr">$PARAM[pvr]</param>
                     <param name="player">$PARAM[player]</param>
                     <param name="source">$PARAM[source]</param>
                 </include>
@@ -498,6 +500,7 @@
                     <param name="font">$PARAM[font]_lines</param>
                     <param name="colordiffuse">$PARAM[colordiffuse]</param>
                     <param name="dbtype">$PARAM[dbtype]</param>
+                    <param name="pvr">$PARAM[pvr]</param>
                     <param name="player">$PARAM[player]</param>
                     <param name="source">$PARAM[source]</param>
                 </include>
@@ -516,6 +519,7 @@
                     <param name="font">$PARAM[font]</param>
                     <param name="colordiffuse">$PARAM[colordiffuse]</param>
                     <param name="dbtype">$PARAM[dbtype]</param>
+                    <param name="pvr">$PARAM[pvr]</param>
                     <param name="player">$PARAM[player]</param>
                     <param name="source">$PARAM[source]</param>
                 </include>
@@ -740,6 +744,7 @@
         <param name="visible">true</param>
         <param name="listitem">ListItem</param>
         <param name="player">false</param>
+        <param name="preview_pvr">false</param>
         <definition>
             <include content="InfoLine_Content">
                 <param name="left">$PARAM[left]</param>
@@ -749,6 +754,8 @@
                 <param name="source">$PARAM[container]$PARAM[listitem]</param>
                 <param name="dbtype">$PARAM[container]$PARAM[listitem].DBType</param>
                 <param name="stereo">$PARAM[container]$PARAM[listitem].IsStereoscopic + !String.IsEqual($PARAM[container]$PARAM[listitem].StereoscopicMode,mono)</param>
+                <!-- PVR items have no DBType, so they are matched by their channel -->
+                <param name="pvr">[$PARAM[preview_pvr] | !String.IsEmpty($PARAM[container]$PARAM[listitem].ChannelName)]</param>
             </include>
         </definition>
     </include>
@@ -757,7 +764,7 @@
         <definition>
             <control type="group">
                 <visible>$PARAM[visible]</visible>
-                <visible>[$PARAM[player] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]] | [!$PARAM[player] + [String.IsEqual($PARAM[dbtype],movie) | String.IsEqual($PARAM[dbtype],tvshow) | String.IsEqual($PARAM[dbtype],season) | String.IsEqual($PARAM[dbtype],set) | String.IsEqual($PARAM[dbtype],episode)]]</visible>
+                <visible>[$PARAM[player] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes) | VideoPlayer.Content(livetv)]] | [!$PARAM[player] + [String.IsEqual($PARAM[dbtype],movie) | String.IsEqual($PARAM[dbtype],tvshow) | String.IsEqual($PARAM[dbtype],season) | String.IsEqual($PARAM[dbtype],set) | String.IsEqual($PARAM[dbtype],episode) | $PARAM[pvr]]]</visible>
                 <left>$PARAM[left]</left>
                 <height>80</height>
                 <control type="grouplist">
@@ -789,6 +796,7 @@
                     <include content="InfoLine_Badges">
                         <param name="font">font_infotag_bold</param>
                         <param name="dbtype">$PARAM[dbtype]</param>
+                        <param name="pvr">$PARAM[pvr]</param>
                         <param name="player">$PARAM[player]</param>
                         <param name="colordiffuse">$PARAM[colordiffuse]</param>
                         <param name="stereo">$PARAM[stereo]</param>
@@ -796,6 +804,7 @@
                     </include>
                     <include content="Info_Line_Labels" condition="Skin.String(InfoTags.Style,Text)">
                         <param name="dbtype">$PARAM[dbtype]</param>
+                        <param name="pvr">$PARAM[pvr]</param>
                         <param name="player">$PARAM[player]</param>
                         <param name="colordiffuse">$PARAM[colordiffuse]</param>
                         <param name="source">$PARAM[source]</param>
@@ -803,6 +812,7 @@
                     </include>
                     <include content="Info_Line_Labels" condition="!Skin.String(InfoTags.Style)">
                         <param name="dbtype">$PARAM[dbtype]</param>
+                        <param name="pvr">$PARAM[pvr]</param>
                         <param name="player">$PARAM[player]</param>
                         <param name="colordiffuse">$PARAM[colordiffuse]</param>
                         <param name="source">$PARAM[source]</param>
@@ -810,6 +820,7 @@
                     </include>
                     <include content="Info_Line_Tags" condition="Skin.String(InfoTags.Style,Pill)">
                         <param name="dbtype">$PARAM[dbtype]</param>
+                        <param name="pvr">$PARAM[pvr]</param>
                         <param name="player">$PARAM[player]</param>
                         <param name="colordiffuse">$PARAM[colordiffuse]</param>
                         <param name="source">$PARAM[source]</param>
