@@ -120,7 +120,12 @@
                     <control type="button" id="6005">
                         <include>Defs_OSD_Button</include>
                         <onclick>Close</onclick>
-                        <onclick>runscript(script.cu.lrclyrics)</onclick>
+                        <!-- The lyrics add-on chosen in skin settings (LyricScript_Path, as Estuary),
+                             else CU LRC Lyrics as before, else ask which add-on to use. -->
+                        <onclick condition="!String.IsEmpty(Skin.String(LyricScript_Path))">RunScript($INFO[Skin.String(LyricScript_Path)])</onclick>
+                        <onclick condition="String.IsEmpty(Skin.String(LyricScript_Path)) + System.HasAddon(script.cu.lrclyrics)">RunScript(script.cu.lrclyrics)</onclick>
+                        <onclick condition="String.IsEmpty(Skin.String(LyricScript_Path)) + !System.HasAddon(script.cu.lrclyrics)">Skin.SetAddon(LyricScript_Path,xbmc.python.lyrics)</onclick>
+                        <onclick condition="String.IsEmpty(Skin.String(LyricScript_Path)) + !System.HasAddon(script.cu.lrclyrics)">RunScript($INFO[Skin.String(LyricScript_Path)])</onclick>
                         <onfocus>SetProperty(OSDArtistDetails,1,Home)</onfocus>
                     </control>
                     <include content="OSD_Button_Icon_Overlay">
