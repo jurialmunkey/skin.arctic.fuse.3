@@ -376,15 +376,20 @@
         <param name="orientation">horizontal</param>
         <param name="detailed">false</param>
         <param name="itemlayout_include">Layout_Poster</param>
+        <param name="item_w">view_poster_item_w</param>
+        <param name="item_h">view_poster_item_h</param>
+        <param name="itemlayout_w">view_poster_itemlayout_w</param>
+        <param name="itemlayout_h">view_poster_itemlayout_h</param>
         <definition>
             <include content="List_Core">
                 <param name="orientation">$PARAM[orientation]</param>
                 <param name="control">$PARAM[control]</param>
                 <param name="id">$PARAM[id]</param>
-                <param name="item_w">view_poster_item_w</param>
-                <param name="item_h">view_poster_item_h</param>
-                <param name="itemlayout_w">view_poster_itemlayout_w</param>
-                <param name="itemlayout_h">view_poster_itemlayout_h</param>
+                <param name="item_w">$PARAM[item_w]</param>
+                <param name="item_h">$PARAM[item_h]</param>
+                <param name="itemlayout_w">$PARAM[itemlayout_w]</param>
+                <param name="itemlayout_h">$PARAM[itemlayout_h]</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
                 <param name="shadow_colordiffuse">$PARAM[shadow_colordiffuse]</param>
                 <param name="use_label2">$PARAM[use_label2]</param>
@@ -441,6 +446,7 @@
                 <param name="item_h">$PARAM[item_h]</param>
                 <param name="itemlayout_w">$PARAM[itemlayout_w]</param>
                 <param name="itemlayout_h">$PARAM[itemlayout_h]</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
                 <param name="icon">$PARAM[icon]</param>
                 <param name="textcolor">$PARAM[textcolor]</param>
@@ -452,6 +458,26 @@
                 <param name="use_label2">$PARAM[use_label2]</param>
                 <nested />
                 <include>$PARAM[include_movement]</include>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Landscape Wall: the landscape row at the smaller wall size -->
+    <include name="List_Landscape_Wall">
+        <definition>
+            <include content="List_Landscape_Row">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_landscape_wall_item_w</param>
+                <param name="item_h">view_landscape_wall_item_h</param>
+                <param name="itemlayout_w">view_landscape_wall_itemlayout_w</param>
+                <param name="itemlayout_h">view_landscape_wall_itemlayout_h</param>
+                <param name="diffuse">diffuse/landscape_w320_h180.png</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <!-- Kept before nested so it takes priority over the shared wall bottom -->
+                <bottom>view_small_wall_bottom</bottom>
+                <nested />
             </include>
         </definition>
     </include>
@@ -479,11 +505,48 @@
         </definition>
     </include>
 
+    <!-- Poster Wall: the poster row at the smaller wall size -->
+    <include name="List_Poster_Wall">
+        <param name="itemlayout_include">Layout_Poster</param>
+        <definition>
+            <include content="List_Poster_Row">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_poster_wall_item_w</param>
+                <param name="item_h">view_poster_wall_item_h</param>
+                <param name="itemlayout_w">view_poster_wall_itemlayout_w</param>
+                <param name="itemlayout_h">view_poster_wall_itemlayout_h</param>
+                <param name="diffuse">diffuse/poster_w185_h265.png</param>
+                <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <!-- Kept before nested so it takes priority over the shared wall bottom -->
+                <bottom>view_small_wall_bottom</bottom>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Flyer Wall: the poster wall with labels over the artwork -->
+    <include name="List_Flyer_Wall">
+        <definition>
+            <include content="List_Poster_Wall">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="itemlayout_include">Layout_Flyer</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
     <include name="List_Board_Row">
         <param name="item_w">view_board_item_w</param>
         <param name="item_h">view_poster_item_h</param>
         <param name="itemlayout_w">view_board_itemlayout_w</param>
         <param name="itemlayout_h">view_poster_itemlayout_h</param>
+        <param name="diffuse">diffuse/landscape_w560_h310.png</param>
         <param name="orientation">horizontal</param>
         <param name="control">fixedlist</param>
         <definition>
@@ -496,7 +559,8 @@
                 <param name="itemlayout_w">$PARAM[itemlayout_w]</param>
                 <param name="itemlayout_h">$PARAM[itemlayout_h]</param>
                 <param name="itemlayout_include">Layout_Landscape</param>
-                <param name="diffuse">diffuse/landscape_w560_h310.png</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="misc">$PARAM[misc]</param>
                 <param name="generic_size">medium</param>
                 <param name="detailed">true</param>
                 <param name="variation">false</param>
@@ -513,8 +577,31 @@
         </definition>
     </include>
 
+    <!-- Banner Wall: the board row with banner artwork, 2 across and 3 rows -->
+    <include name="List_Banner_Wall">
+        <definition>
+            <include content="List_Board_Row">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_banner_wall_item_w</param>
+                <param name="item_h">view_banner_wall_item_h</param>
+                <param name="itemlayout_w">view_banner_wall_itemlayout_w</param>
+                <param name="itemlayout_h">view_banner_wall_itemlayout_h</param>
+                <param name="diffuse">diffuse/banner_w860_h163.png</param>
+                <param name="icon">$VAR[Image_Banner]</param>
+                <!-- Clear logo only over the fanart fallback, as banners carry their own title -->
+                <param name="misc">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)] + !$EXP[Exp_ListItem_HasBanner]</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <!-- Kept before nested so it takes priority over the shared wall bottom -->
+                <bottom>view_small_wall_bottom</bottom>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
     <include name="List_Circle_Row">
-        <param name="item_w">view_poster_item_h</param>  <!-- Circle matches height but has slightly wider spacing for 5 item -->
+        <param name="item_w">320</param>  <!-- Circle matches height but has slightly wider spacing for 5 item -->
         <param name="item_h">view_poster_item_h</param>
         <param name="itemlayout_w">view_circle_itemlayout_w</param>
         <param name="itemlayout_h">view_poster_itemlayout_h</param>
@@ -537,6 +624,25 @@
                 <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
                 <param name="hidden_button">$PARAM[hidden_button]</param>
                 <include condition="$PARAM[use_movement]">List_Card_Row_Movement</include>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Circle Wall: the circle row at the poster wall height -->
+    <include name="List_Circle_Wall">
+        <definition>
+            <include content="List_Circle_Row">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">260</param>
+                <param name="item_h">view_poster_wall_item_h</param>
+                <param name="itemlayout_w">view_circle_wall_itemlayout_w</param>
+                <param name="itemlayout_h">view_poster_wall_itemlayout_h</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <!-- Kept before nested so it takes priority over the shared wall bottom -->
+                <bottom>view_small_wall_bottom</bottom>
                 <nested />
             </include>
         </definition>
@@ -717,10 +823,31 @@
                 <param name="offset_x">$PARAM[offset_x]</param>
                 <param name="offset_y">$PARAM[offset_y]</param>
                 <param name="variation">$PARAM[variation]</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="itemlayout_include">Layout_Square</param>
                 <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
                 <param name="hidden_button">$PARAM[hidden_button]</param>
                 <include condition="$PARAM[use_movement]">List_Poster_Row_Movement</include>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Square Wall: the square row at the smaller wall size on the poster wall grid -->
+    <include name="List_Square_Wall">
+        <definition>
+            <include content="List_Square_Row">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_square_wall_item_w</param>
+                <param name="item_h">view_square_wall_item_h</param>
+                <param name="itemlayout_w">view_poster_wall_itemlayout_w</param>
+                <param name="itemlayout_h">view_poster_wall_itemlayout_h</param>
+                <param name="diffuse">diffuse/square_w185_h185.png</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <!-- Kept before nested so it takes priority over the shared wall bottom -->
+                <bottom>view_small_wall_bottom</bottom>
                 <nested />
             </include>
         </definition>

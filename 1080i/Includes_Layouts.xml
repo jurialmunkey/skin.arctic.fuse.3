@@ -2777,39 +2777,46 @@
                     <control type="group">
                         <visible>[$PARAM[include_detailed_labels]] + $EXP[Exp_ListItem_HasLowerDetails]</visible>
 
-                        <include content="Object_InfoCircle_Text_Top">
-                            <label>$PARAM[label]</label>
-                            <include condition="$PARAM[selected]">Color_SelectedText</include>
-                            <textcolor>$PARAM[textcolor]_90</textcolor>
-                            <align>left</align>
-                            <selectedcolor>$PARAM[textcolor]_90</selectedcolor>
-                        </include>
+                        <control type="group">
+                            <include content="Object_InfoCircle_Text_Top">
+                                <label>$PARAM[label]</label>
+                                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                                <textcolor>$PARAM[textcolor]_90</textcolor>
+                                <align>left</align>
+                                <selectedcolor>$PARAM[textcolor]_90</selectedcolor>
+                            </include>
 
-                        <include content="Object_InfoCircle_Text_Sub">
-                            <label>$VAR[Label_Landscape_Lower$PARAM[affix]]</label>
-                            <include condition="$PARAM[selected]">Color_SelectedText</include>
-                            <textcolor>$PARAM[textcolor]_70</textcolor>
-                            <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
-                            <align>left</align>
-                        </include>
-                        <include content="Object_InfoCircle_Text_Sub">
-                            <label>$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, - ,]</label>
-                            <include condition="$PARAM[selected]">Color_SelectedText</include>
-                            <textcolor>$PARAM[textcolor]_70</textcolor>
-                            <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
-                            <align>right</align>
-                            <visible>!String.IsEmpty(ListItem.ChannelNumberLabel)</visible>
-                            <visible>ListItem.InProgress</visible>
-                        </include>
-                        <include content="Object_InfoCircle_Text_Sub">
-                            <label>$INFO[ListItem.Date]</label>
-                            <include condition="$PARAM[selected]">Color_SelectedText</include>
-                            <textcolor>$PARAM[textcolor]_70</textcolor>
-                            <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
-                            <align>right</align>
-                            <visible>!String.IsEmpty(ListItem.ChannelNumberLabel)</visible>
-                            <visible>!ListItem.InProgress</visible>
-                        </include>
+
+                        </control>
+                        <control type="group">
+                            <include content="Object_InfoCircle_Text_Sub">
+                                <label>$VAR[Label_Landscape_Lower$PARAM[affix]]</label>
+                                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                                <textcolor>$PARAM[textcolor]_70</textcolor>
+                                <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
+                                <align>left</align>
+                            </include>
+
+                            <include content="Object_InfoCircle_Text_Sub">
+                                <label>$INFO[ListItem.Date]</label>
+                                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                                <textcolor>$PARAM[textcolor]_70</textcolor>
+                                <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
+                                <align>right</align>
+                                <visible>!String.IsEmpty(ListItem.ChannelNumberLabel)</visible>
+                                <visible>!ListItem.InProgress</visible>
+                            </include>
+
+                            <include content="Object_InfoCircle_Text_Sub">
+                                <label>$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, - ,]</label>
+                                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                                <textcolor>$PARAM[textcolor]_70</textcolor>
+                                <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
+                                <align>right</align>
+                                <visible>!String.IsEmpty(ListItem.ChannelNumberLabel)</visible>
+                                <visible>ListItem.InProgress</visible>
+                            </include>
+                        </control>
                     </control>
                 </control>
             </control>
@@ -2944,6 +2951,8 @@
         <param name="progress">Progress</param>
         <param name="affix" />
         <param name="include_generic">true</param>
+        <!-- When the clear logo shows over the artwork -->
+        <param name="misc">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)] + String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape))</param>
         <definition>
             <control type="group">
 
@@ -2985,7 +2994,7 @@
                 <include content="Object_ClearLogo_WithShadow">
                     <param name="diffuse">$PARAM[diffuse]</param>
                     <param name="icon">$INFO[ListItem.Art(clearlogo)]</param>
-                    <visible>[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)] + String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape))</visible>
+                    <visible>$PARAM[misc]</visible>
                 </include>
 
                 <include content="Object_ProgressLine">
