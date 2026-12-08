@@ -324,6 +324,8 @@
                 <include content="$PARAM[itemlayout_include]">
                     <param name="selected">true</param>
                     <param name="icon">$INFO[Container($PARAM[id]).ListItem.Icon]</param>
+                    <param name="item">Container($PARAM[id]).ListItem</param>
+                    <param name="preview">$PARAM[itemlayout_preview]</param>
                     <param name="current">$PARAM[current]</param>
                 </include>
             </control>
@@ -338,6 +340,8 @@
         <param name="windowopen_delay">200</param>
         <param name="categories">false</param>
         <param name="focus_in_list">false</param>
+        <param name="subline" />
+        <param name="subline_visible">true</param>
         <definition>
             <include>Part_Dim_Overlay</include>
             <control type="group">
@@ -414,6 +418,7 @@
                                 <include content="DialogSelect_Viewtype_Focus" condition="![$PARAM[focus_in_list]]">
                                     <param name="id">$PARAM[id]</param>
                                     <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                                    <param name="itemlayout_preview">$PARAM[itemlayout_preview]</param>
                                     <param name="current">$PARAM[current]</param>
                                 </include>
                             </control>
@@ -449,17 +454,31 @@
                                     <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</visible>
                                 </control>
 
-                                <control type="label">
-                                    <left>400</left>
-                                    <right>400</right>
-                                    <textcolor>dialog_fg_90</textcolor>
-                                    <align>center</align>
-                                    <font>font_main_bold</font>
-                                    <label>$INFO[Container($PARAM[id]).ListItem.Label]</label>
+                                <!-- The focused item's name and the line below it, such as the viewtype description or which filter of how many, raised to sit centred in the space below the list -->
+                                <control type="group">
+                                    <top>-20</top>
+                                    <height>105</height>
+                                    <control type="label">
+                                        <left>400</left>
+                                        <right>400</right>
+                                        <textcolor>dialog_fg_90</textcolor>
+                                        <align>center</align>
+                                        <font>font_main_bold</font>
+                                        <label>$INFO[Container($PARAM[id]).ListItem.Label]</label>
+                                    </control>
+                                    <control type="textbox">
+                                        <left>280</left>
+                                        <right>280</right>
+                                        <top>70</top>
+                                        <height>80</height>
+                                        <align>center</align>
+                                        <aligny>top</aligny>
+                                        <font>font_hint_bold</font>
+                                        <textcolor>dialog_fg_30</textcolor>
+                                        <label>$PARAM[subline]</label>
+                                        <visible>$PARAM[subline_visible]</visible>
+                                    </control>
                                 </control>
-                                <include content="DialogSelect_GamePreview_Position" condition="$PARAM[categories]">
-                                    <param name="id">$PARAM[id]</param>
-                                </include>
 
                                 <control type="button">
                                     <texturenofocus />
@@ -494,138 +513,6 @@
         </definition>
     </include>
 
-    <!-- Viewtype selector: wireframe cards on the left, the focused viewtype drawn large on the right -->
-    <include name="DialogSelect_Viewtype_Panels">
-        <include>Part_Dim_Overlay</include>
-        <control type="group">
-            <include>Dimension_DialogGridMenu</include>
-            <include>Animation_BounceIn_Dialog</include>
-            <include content="Part_Background_Panel">
-                <param name="dialog_size">Dimension_DialogGridMenu</param>
-                <param name="topline">false</param>
-            </include>
-            <control type="group" id="8000">
-                <include>Size_Dialog_Pad</include>
-                <include>DialogSelect_Viewtype_Cards</include>
-                <control type="group">
-                    <include>Size_RightGroup_Grid</include>
-                    <include>Part_Panel</include>
-                    <include>DialogSelect_Viewtype_Preview_Head</include>
-                    <include>DialogSelect_Viewtype_Preview</include>
-                </control>
-            </control>
-        </control>
-    </include>
-
-    <include name="DialogSelect_Viewtype_Cards">
-        <control type="group">
-            <include>Size_LeftGroup_Grid</include>
-            <control type="group">
-                <include>Size_Group_Head</include>
-                <include content="Part_HeadText">
-                    <param name="id">0</param>
-                    <param name="label">$LOCALIZE[31044]</param>
-                    <param name="right">constant_dialog_pad</param>
-                </include>
-                <include content="Part_ItemLine">
-                    <param name="label">$INFO[Container(3).NumItems,, $LOCALIZE[31808]]</param>
-                </include>
-            </control>
-            <control type="group">
-                <include>Size_Group_Body</include>
-                <!-- One column of three rows: 260x186.667 cards with a 20 gap, focus held on the middle row -->
-                <include content="DialogCustom_Cards_List">
-                    <param name="id">3</param>
-                    <param name="control">fixedlist</param>
-                    <param name="card_w">280</param>
-                    <param name="card_h">206.667</param>
-                    <param name="itemlayout_include">DialogSelect_Viewtype_Card</param>
-                    <include content="Object_FocusPosition">
-                        <param name="focusposition">1</param>
-                    </include>
-                    <include content="Object_Movement">
-                        <param name="movement">1</param>
-                    </include>
-                </include>
-            </control>
-        </control>
-    </include>
-
-    <!-- Kodi fills control 1 with the dialog heading, shown as the preview subline -->
-    <include name="DialogSelect_Viewtype_Preview_Head">
-        <control type="group">
-            <include>Size_Group_Head</include>
-            <control type="label" id="1">
-                <visible>false</visible>
-            </control>
-            <include content="Part_HeadText">
-                <param name="id">0</param>
-                <param name="label">$INFO[Container(3).ListItem.Label]</param>
-            </include>
-            <include content="Part_ItemLine">
-                <param name="label">[UPPERCASE]$INFO[Control.GetLabel(1)][/UPPERCASE]</param>
-            </include>
-            <include content="Part_CloseButton">
-                <param name="onleft">3</param>
-                <param name="ondown">3</param>
-            </include>
-        </control>
-    </include>
-
-    <!-- The preview's bottom edge sits where the info text line would be, so the line is left out -->
-    <include name="DialogSelect_Viewtype_Preview">
-        <control type="group">
-            <include>Size_Group_Body</include>
-            <control type="group">
-                <left>40</left>
-                <top>40</top>
-                <width>960</width>
-                <height>540</height>
-                <include content="Wireframe_Preview">
-                    <param name="item">Container(3).ListItem</param>
-                </include>
-            </control>
-            <include content="Part_InfoText">
-                <param name="label">$VAR[Label_Viewtype_Description]</param>
-                <param name="line">false</param>
-                <param name="height">60</param>
-                <param name="centerbottom">50</param>
-            </include>
-        </control>
-    </include>
-
-    <!-- Card: a full width 260x146.25 wireframe with the label floating in the 40 below; the panel sets the cards 20 inside its edges so the selection box isn't cut off -->
-    <include name="DialogSelect_Viewtype_Card">
-        <param name="selected">false</param>
-        <definition>
-            <control type="group">
-                <right>20</right>
-                <bottom>20</bottom>
-                <control type="group">
-                    <height>146.25</height>
-                    <include content="Wireframe_Preview">
-                        <param name="diffuse">diffuse/landscape_w260_h146.png</param>
-                        <param name="size">Quarter</param>
-                    </include>
-                    <include content="Part_List_Current_Check">
-                        <param name="current">ListItem.IsSelected</param>
-                    </include>
-                    <include content="Object_SelectBox" condition="$PARAM[selected]">
-                        <param name="shadow">false</param>
-                    </include>
-                </control>
-                <control type="label">
-                    <top>150</top>
-                    <bottom>0</bottom>
-                    <aligny>center</aligny>
-                    <font>font_hint_bold</font>
-                    <textcolor>dialog_fg_70</textcolor>
-                    <label>$INFO[ListItem.Label]</label>
-                </control>
-            </control>
-        </definition>
-    </include>
-
     <include name="DialogSelect_GamePreview">
         <control type="image">
             <description>Black out to blend gamewindow mask</description>
@@ -642,6 +529,8 @@
             <param name="header">$VAR[Label_GameOSD_Heading]</param>
             <param name="windowopen_delay">400</param>  <!-- Delay to wait for blackout mask -->
             <param name="categories">true</param>
+            <param name="subline">$INFO[Container(10811).CurrentItem]$INFO[Container(10811).NumItems, $LOCALIZE[20163] ,]</param>
+            <param name="subline_visible">Integer.IsGreater(Container(10811).NumItems,1)</param>
         </include>
         <control type="group">
             <description>Mask gamewindow overlap in itemlayout due to wraplist not masking</description>
@@ -694,24 +583,6 @@
                 <texture colordiffuse="dialog_fg_06">common/white.png</texture>
             </control>
         </control>
-    </include>
-
-    <!-- Which filter of how many, in place of the item and page line -->
-    <include name="DialogSelect_GamePreview_Position">
-        <definition>
-            <control type="label">
-                <left>400</left>
-                <right>400</right>
-                <top>60</top>
-                <height>40</height>
-                <align>center</align>
-                <aligny>center</aligny>
-                <font>font_hint_bold</font>
-                <textcolor>dialog_fg_30</textcolor>
-                <label>$INFO[Container($PARAM[id]).CurrentItem]$INFO[Container($PARAM[id]).NumItems, $LOCALIZE[20163] ,]</label>
-                <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</visible>
-            </control>
-        </definition>
     </include>
 
 
