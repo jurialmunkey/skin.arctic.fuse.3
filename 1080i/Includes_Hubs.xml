@@ -55,6 +55,11 @@
             </include>
             <onload condition="String.IsEmpty(Skin.String(HomeSwitcher.$PARAM[window_id].UpNextMode))">Skin.SetString(HomeSwitcher.$PARAM[window_id].UpNextMode,library_nextaired)</onload>
 
+            <!-- Hub cycling from the side menu edges lands on the top or the last widget of the new hub -->
+            <onload condition="$EXP[Exp_Hubs_Cycle_ToNext]">$VAR[Hub_Action_Down]</onload>
+            <onload condition="$EXP[Exp_Hubs_Cycle_ToPrevious]">$VAR[Hub_Action_Widgets_Last]</onload>
+            <onload>ClearProperty(HubCycle.Focus,Home)</onload>
+
             <menucontrol>300</menucontrol>
 
             <include content="Object_DefaultControl" condition="$EXP[Exp_Hub_Enabled_$PARAM[window_id]]">
@@ -136,14 +141,12 @@
         <param name="include">List_Poster_Wall</param>
         <param name="visible">true</param>
         <param name="allowhiddenfocus">false</param>
-        <param name="allowhiddenfocus_visible">true</param>
         <param name="home_switcher">false</param>
         <param name="include_action">Object_Null</param>
         <param name="include_content">Object_Null</param>
         <definition>
             <control type="group">
                 <height>1080</height>
-                <visible>$PARAM[visible]</visible>
                 <include content="$PARAM[include]">
                     <param name="id">$PARAM[id]</param>
                     <param name="control">panel</param>
@@ -168,19 +171,19 @@
                     <onback condition="Player.HasMedia">SetProperty(FullscreenRefocus,SetFocus($PARAM[id]))</onback>
                     <onback condition="Player.HasMedia">309</onback>
 
-                    <ondown>ActivateWindow(1180)</ondown>
+                    <include>Hub_Edge_OnDown</include>
                     <onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id])</onfocus>
                     <onfocus>SetProperty(Background.ShowOverlay,True,Home)</onfocus>
                     <onfocus condition="![$PARAM[home_switcher]]">ClearProperty(HomeSwitcher.IsVisible,Home)</onfocus>
                     <onfocus condition="$PARAM[home_switcher]">SetProperty(HomeSwitcher.IsVisible,True,Home)</onfocus>
                     <onfocus>SetProperty(InfoPanel.FullSwitch,Wall,Home)</onfocus>
                     <content sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" target="$PARAM[target]" limit="$PARAM[limit]" browse="$VAR[Defs_BrowseLimitedLists]">$PARAM[content]</content>
-                    <visible allowhiddenfocus="$PARAM[allowhiddenfocus]">$PARAM[allowhiddenfocus_visible]</visible>
+                    <visible allowhiddenfocus="$PARAM[allowhiddenfocus]">$PARAM[visible]</visible>
                 </include>
                 <include content="Widget_Busy_Wall">
                     <param name="visible">Container($PARAM[id]).IsUpdating + Integer.IsEqual(Container($PARAM[id]).NumItems,0)</param>
                     <param name="include">$PARAM[include]</param>
-                    <visible>$PARAM[allowhiddenfocus_visible]</visible>
+                    <visible>$PARAM[visible]</visible>
                 </include>
             </control>
         </definition>
@@ -209,7 +212,7 @@
                 <onback condition="Player.HasMedia">309</onback>
 
                 <include>Hub_Grouplist_OnLeftRight</include>
-                <ondown>ActivateWindow(1180)</ondown>
+                <include>Hub_Edge_OnDown</include>
                 <onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id])</onfocus>
                 <onfocus>ClearProperty(Background.ShowOverlay,Home)</onfocus>
                 <onfocus>ClearProperty(HomeSwitcher.IsVisible,Home)</onfocus>
@@ -268,8 +271,9 @@
                     <param name="hidden_button">List_ButtonMenu_Row_HiddenButton_ERow</param>
                     <param name="hidden_button_enabled">true</param>
                     <param name="extended">$PARAM[extended]</param>
-                    <onup condition="!Control.IsVisible(301) + Skin.HasSetting(HomeSwitcher.Vertical)">SetProperty(Bumper.Direction,Up,Home)</onup>
-                    <onup condition="!Control.IsVisible(301) + Skin.HasSetting(HomeSwitcher.Vertical)">ActivateWindow(1180)</onup>
+                    <include content="Hub_Edge_OnUp">
+                        <param name="condition">!Control.IsVisible(301)</param>
+                    </include>
                     <onup condition="!Control.IsVisible(301) + !Skin.HasSetting(HomeSwitcher.Vertical)">$PARAM[onup]</onup>
                     <onup condition="Control.IsVisible(301)">301</onup>
                     <onback condition="!Control.IsVisible(301) + !Player.HasMedia">$PARAM[onup]</onback>
@@ -401,6 +405,22 @@
         <onright condition="Skin.HasSetting(HomeSwitcher.Vertical)">ActivateWindow(1180)</onright>
     </include>
 
+    <!-- Hub edges bump, or with hub cycling move to the neighbouring hub, which Hub_Onload refocuses from HubCycle.Focus -->
+    <include name="Hub_Edge_OnUp">
+        <param name="condition">true</param>
+        <definition>
+            <onup condition="$PARAM[condition] + Skin.HasSetting(HomeSwitcher.Vertical) + !$EXP[Exp_Hubs_Cycle_Previous]">SetProperty(Bumper.Direction,Up,Home)</onup>
+            <onup condition="$PARAM[condition] + Skin.HasSetting(HomeSwitcher.Vertical) + !$EXP[Exp_Hubs_Cycle_Previous]">ActivateWindow(1180)</onup>
+            <onup condition="$PARAM[condition] + $EXP[Exp_Hubs_Cycle_Previous]">SetProperty(HubCycle.Focus,Bottom,Home)</onup>
+            <onup condition="$PARAM[condition] + $EXP[Exp_Hubs_Cycle_Previous]">$INFO[Container(399).ListItem(-1).Property(action)]</onup>
+        </definition>
+    </include>
+    <include name="Hub_Edge_OnDown">
+        <ondown condition="!$EXP[Exp_Hubs_Cycle_Next]">ActivateWindow(1180)</ondown>
+        <ondown condition="$EXP[Exp_Hubs_Cycle_Next]">SetProperty(HubCycle.Focus,Top,Home)</ondown>
+        <ondown condition="$EXP[Exp_Hubs_Cycle_Next]">$INFO[Container(399).ListItem(1).Property(action)]</ondown>
+    </include>
+
     <!-- Up from the first widget focuses onup. Disable bumper to focus onup with the vertical menu too -->
     <include name="Hub_Widgets_Grouplist">
         <param name="onup">302</param>
@@ -410,11 +430,12 @@
             <control type="grouplist" id="602">
                 <animation effect="slide" start="0" end="0,-440" condition="true">Conditional</animation>
 
-                <onup condition="!Control.IsVisible(301) + Skin.HasSetting(HomeSwitcher.Vertical) + $PARAM[bumper]">SetProperty(Bumper.Direction,Up,Home)</onup>
-                <onup condition="!Control.IsVisible(301) + Skin.HasSetting(HomeSwitcher.Vertical) + $PARAM[bumper]">ActivateWindow(1180)</onup>
+                <include content="Hub_Edge_OnUp">
+                    <param name="condition">!Control.IsVisible(301) + $PARAM[bumper]</param>
+                </include>
                 <onup condition="!Control.IsVisible(301) + [!Skin.HasSetting(HomeSwitcher.Vertical) | ![$PARAM[bumper]]]">$PARAM[onup]</onup>
                 <onup condition="Control.IsVisible(301)">301</onup>
-                <ondown>ActivateWindow(1180)</ondown>
+                <include>Hub_Edge_OnDown</include>
                 <include>Hub_Grouplist_OnLeftRight</include>
                 <orientation>vertical</orientation>
                 <control type="group" id="599">
@@ -425,18 +446,6 @@
                 <nested />
             </control>
         </definition>
-    </include>
-
-    <include name="Hub_Combined_Widgets_Grouplist">
-        <control type="grouplist" id="602">
-            <onup condition="!Control.IsVisible(301) + Skin.HasSetting(HomeSwitcher.Vertical)">SetProperty(Bumper.Direction,Up,Home)</onup>
-            <onup condition="!Control.IsVisible(301) + Skin.HasSetting(HomeSwitcher.Vertical)">ActivateWindow(1180)</onup>
-            <onup condition="!Control.IsVisible(301) + !Skin.HasSetting(HomeSwitcher.Vertical)">302</onup>
-            <onup condition="Control.IsVisible(301)">301</onup>
-            <ondown>ActivateWindow(1180)</ondown>
-            <orientation>vertical</orientation>
-            <nested />
-        </control>
     </include>
 
     <include name="Hub_Spotlight_Info">
@@ -576,8 +585,7 @@
                     <onright>noop</onright>
                     <onright condition="$EXP[Exp_Hubs_Spotlight_HasItems]">Control.Move(301,1)</onright>
 
-                    <onup condition="Skin.HasSetting(HomeSwitcher.Vertical)">SetProperty(Bumper.Direction,Up,Home)</onup>
-                    <onup condition="Skin.HasSetting(HomeSwitcher.Vertical)">ActivateWindow(1180)</onup>
+                    <include>Hub_Edge_OnUp</include>
                     <onup condition="!Skin.HasSetting(HomeSwitcher.Vertical)">300</onup>
                     <ondown>$VAR[Hub_Action_Widgets]</ondown>
 
@@ -619,8 +627,7 @@
                             <include>Hub_Spotlight_OnLeft</include>
                             <onright>312</onright>
                             <left>140</left>
-                            <onup condition="Skin.HasSetting(HomeSwitcher.Vertical)">SetProperty(Bumper.Direction,Up,Home)</onup>
-                            <onup condition="Skin.HasSetting(HomeSwitcher.Vertical)">ActivateWindow(1180)</onup>
+                            <include>Hub_Edge_OnUp</include>
                             <onup condition="!Skin.HasSetting(HomeSwitcher.Vertical)">300</onup>
                             <ondown>$VAR[Hub_Action_Widgets]</ondown>
                         </include>
@@ -692,6 +699,30 @@
         <value condition="Control.IsVisible(509)">SetFocus(509)</value>
         <value condition="Control.IsVisible(510)">SetFocus(510)</value>
     </variable>
+    <!-- The last visible widget, or the top of the hub when it has no widgets -->
+    <variable name="Hub_Action_Widgets_Last">
+        <value condition="Control.IsVisible(520)">SetFocus(520)</value>
+        <value condition="Control.IsVisible(519)">SetFocus(519)</value>
+        <value condition="Control.IsVisible(518)">SetFocus(518)</value>
+        <value condition="Control.IsVisible(517)">SetFocus(517)</value>
+        <value condition="Control.IsVisible(516)">SetFocus(516)</value>
+        <value condition="Control.IsVisible(515)">SetFocus(515)</value>
+        <value condition="Control.IsVisible(514)">SetFocus(514)</value>
+        <value condition="Control.IsVisible(513)">SetFocus(513)</value>
+        <value condition="Control.IsVisible(512)">SetFocus(512)</value>
+        <value condition="Control.IsVisible(511)">SetFocus(511)</value>
+        <value condition="Control.IsVisible(510)">SetFocus(510)</value>
+        <value condition="Control.IsVisible(509)">SetFocus(509)</value>
+        <value condition="Control.IsVisible(508)">SetFocus(508)</value>
+        <value condition="Control.IsVisible(507)">SetFocus(507)</value>
+        <value condition="Control.IsVisible(506)">SetFocus(506)</value>
+        <value condition="Control.IsVisible(505)">SetFocus(505)</value>
+        <value condition="Control.IsVisible(504)">SetFocus(504)</value>
+        <value condition="Control.IsVisible(503)">SetFocus(503)</value>
+        <value condition="Control.IsVisible(502)">SetFocus(502)</value>
+        <value condition="Control.IsVisible(501)">SetFocus(501)</value>
+        <value>$VAR[Hub_Action_Down]</value>
+    </variable>
 
     <include name="Hub_Spotlight_List">
         <param name="window">Home</param>
@@ -760,6 +791,30 @@
             <param name="visible">!String.IsEmpty(Window(Home).Property(HomeSwitcher.IsVisible))</param>
             <param name="windowclose">false</param>
             <param name="windowopen">false</param>
+        </include>
+    </include>
+
+    <!-- Hub cycling scrolls the old hub out and the new hub in along the direction of travel -->
+    <include name="Animation_Hub_Cycle">
+        <include content="Animation_Slide_Out">
+            <param name="type">WindowClose</param>
+            <param name="condition">$EXP[Exp_Hubs_Cycle_ToNext]</param>
+            <param name="posy">-240</param>
+        </include>
+        <include content="Animation_Slide_In">
+            <param name="type">WindowOpen</param>
+            <param name="condition">$EXP[Exp_Hubs_Cycle_ToNext]</param>
+            <param name="posy">240</param>
+        </include>
+        <include content="Animation_Slide_Out">
+            <param name="type">WindowClose</param>
+            <param name="condition">$EXP[Exp_Hubs_Cycle_ToPrevious]</param>
+            <param name="posy">240</param>
+        </include>
+        <include content="Animation_Slide_In">
+            <param name="type">WindowOpen</param>
+            <param name="condition">$EXP[Exp_Hubs_Cycle_ToPrevious]</param>
+            <param name="posy">-240</param>
         </include>
     </include>
 
@@ -875,6 +930,7 @@
                 <control type="group">
 
                     <include condition="Skin.HasSetting(HomeSwitcher.Vertical)">Hub_Window_Side_Slide</include>
+                    <include condition="Skin.HasSetting(HomeSwitcher.Vertical)">Animation_Hub_Cycle</include>
 
                     <control type="group">
 
@@ -895,9 +951,7 @@
                             <!-- Widgets Groups -->
                             <control type="group" id="500">
                                 <include condition="Skin.String(HomeSwitcher.$PARAM[window].Mode,Simple)">Hub_Simple_Widgets_Slide</include>
-                                <include content="Hub_Combined_Widgets_Grouplist" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Wall)">
-                                    <include condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Wall)">skinvariables-$PARAM[window]widgets-wall</include>
-                                </include>
+                                <include condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Wall)">skinvariables-$PARAM[window]widgets-wall</include>
                                 <include condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Combined)">skinvariables-$PARAM[window]widgets-combined</include>
                                 <include condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Standard)">skinvariables-$PARAM[window]widgets-standard</include>
                                 <include condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Simple)">skinvariables-$PARAM[window]widgets-simple</include>
@@ -961,6 +1015,7 @@
 
                 <control type="group">
                     <include condition="Skin.HasSetting(HomeSwitcher.Vertical)">Hub_Window_Side_Slide</include>
+                    <include condition="Skin.HasSetting(HomeSwitcher.Vertical)">Animation_Hub_Cycle</include>
 
                     <!-- Content -->
                     <control type="group" id="400">
@@ -968,10 +1023,8 @@
                         <!-- Widgets Groups -->
                         <control type="group" id="500">
                             <include condition="Skin.String(HomeSwitcher.$PARAM[window].Mode,Simple) + !$PARAM[standard_only]">Hub_Simple_Widgets_Slide</include>
-                            <include content="Hub_Combined_Widgets_Grouplist" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Wall) + !$PARAM[standard_only]">
-                                <include content="$PARAM[widgets_wall]" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Wall) + !$PARAM[standard_only]">
-                                    <param name="window">$PARAM[window]</param>
-                                </include>
+                            <include content="$PARAM[widgets_wall]" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Wall) + !$PARAM[standard_only]">
+                                <param name="window">$PARAM[window]</param>
                             </include>
                             <include content="$PARAM[widgets_combined]" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Combined) + !$PARAM[standard_only]">
                                 <param name="window">$PARAM[window]</param>

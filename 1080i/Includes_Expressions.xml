@@ -119,6 +119,14 @@
     <!-- LoopBack disables the Power button -->
     <expression name="Exp_Hubs_Power_IsEnabled">[!Skin.HasSetting(HomeSwitcher.LoopBack)]</expression>
 
+    <!-- With the side menu, the edge widgets cycle hubs when the neighbouring menu item opens a hub. Power, the loopback noop and the multisearch window still bump -->
+    <expression name="Exp_Hubs_Cycle_IsEnabled">[Skin.HasSetting(HomeSwitcher.Vertical) + !Skin.HasSetting(HomeSwitcher.DisableCycleHubs) + !$EXP[Exp_Hubs_Window_IsMultiSearch]]</expression>
+    <expression name="Exp_Hubs_Cycle_Previous">[$EXP[Exp_Hubs_Cycle_IsEnabled] + String.StartsWith(Container(399).ListItem(-1).Property(action),ReplaceWindow)]</expression>
+    <expression name="Exp_Hubs_Cycle_Next">[$EXP[Exp_Hubs_Cycle_IsEnabled] + String.StartsWith(Container(399).ListItem(1).Property(action),ReplaceWindow)]</expression>
+    <!-- Direction of a hub cycle in progress, set by the edge that started it and cleared by the new hub's onload -->
+    <expression name="Exp_Hubs_Cycle_ToNext">String.IsEqual(Window(Home).Property(HubCycle.Focus),Top)</expression>
+    <expression name="Exp_Hubs_Cycle_ToPrevious">String.IsEqual(Window(Home).Property(HubCycle.Focus),Bottom)</expression>
+
     <expression name="Exp_Hubs_SlideInfo">[!String.IsEmpty(Window(Home).Property(HomeSwitcher.IsVisible)) + !Skin.HasSetting(HomeSwitcher.Vertical)]</expression>
 
     <!-- SkinVariables multisearch window, which the script loads from the window file it generates -->
