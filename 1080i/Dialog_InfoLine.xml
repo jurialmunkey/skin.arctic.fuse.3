@@ -87,7 +87,7 @@
         </definition>
     </include>
 
-    <!-- Right panel of the info line editor. Info lines pick their style when windows load, so switching style reopens the editor to rebuild its includes -->
+    <!-- Right panel of the info line editor. Info lines pick their styles when windows load, so switching a style reopens the editor to rebuild its includes -->
 
     <include name="InfoLine_Editor_Buttons">
         <include content="Button_Dialog">
@@ -112,9 +112,30 @@
             <onclick condition="String.IsEmpty(Skin.String(InfoTags.Style))">Skin.SetString(InfoTags.Style,Pill)</onclick>
             <onclick condition="Skin.String(InfoTags.Style,Pill)">Skin.SetString(InfoTags.Style,Text)</onclick>
             <onclick condition="Skin.String(InfoTags.Style,Text)">Skin.Reset(InfoTags.Style)</onclick>
-            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=All,reserved=None,room=9,enable_item=)</onclick>
-            <onclick>RunScript(script.skinvariables,run_executebuiltin=Dialog.Close(1162,true)||SetProperty(InfoLine.Reopen,true,Home)||ActivateWindow(1162)||SetFocus(9003)||ClearProperty(InfoLine.Reopen,Home))</onclick>
+            <include content="InfoLine_Editor_Restyle">
+                <param name="id">9003</param>
+            </include>
         </include>
+        <include content="Button_Dialog">
+            <param name="id">9004</param>
+            <param name="groupid">9104</param>
+            <param name="icon">special://skin/extras/icons/clock.png</param>
+            <label>$VAR[Label_Setting_InfoTags_DurationStyle]</label>
+            <onclick condition="String.IsEmpty(Skin.String(InfoTags.DurationStyle))">Skin.SetString(InfoTags.DurationStyle,Minutes)</onclick>
+            <onclick condition="Skin.String(InfoTags.DurationStyle,Minutes)">Skin.SetString(InfoTags.DurationStyle,Clock)</onclick>
+            <onclick condition="Skin.String(InfoTags.DurationStyle,Clock)">Skin.Reset(InfoTags.DurationStyle)</onclick>
+            <include content="InfoLine_Editor_Restyle">
+                <param name="id">9004</param>
+            </include>
+        </include>
+    </include>
+
+    <!-- Onclicks after a style button changes item costs: trim every line back into its room, then reopen the editor focused on the button -->
+    <include name="InfoLine_Editor_Restyle">
+        <definition>
+            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=All,reserved=None,room=9,enable_item=)</onclick>
+            <onclick>RunScript(script.skinvariables,run_executebuiltin=Dialog.Close(1162,true)||SetProperty(InfoLine.Reopen,true,Home)||ActivateWindow(1162)||SetFocus($PARAM[id])||ClearProperty(InfoLine.Reopen,Home))</onclick>
+        </definition>
     </include>
 
     <!-- One list of info line rows. Callers place it and set its navigation -->
