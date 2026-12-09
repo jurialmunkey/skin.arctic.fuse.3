@@ -849,9 +849,10 @@
         </definition>
     </include>
 
+    <!-- Runtime in the global InfoTags.DurationStyle: hours and minutes (default), total minutes, or a clock -->
     <include name="InfoLine_Duration">
         <definition>
-            <include content="$PARAM[item]">
+            <include content="$PARAM[item]" condition="!Skin.String(InfoTags.DurationStyle)">
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
                 <param name="font">$PARAM[font]</param>
                 <param name="caption">$PARAM[caption]</param>
@@ -859,13 +860,29 @@
                 <param name="visible">$PARAM[visible] + !String.IsEmpty($PARAM[source].Duration) + !Integer.IsEqual($PARAM[source].Duration(h),0)</param>
                 <param name="label">$INFO[$PARAM[source].Duration(h),, $LOCALIZE[31074] ]$INFO[$PARAM[source].Duration(m),, $LOCALIZE[31073]]</param>
             </include>
-            <include content="$PARAM[item]">
+            <include content="$PARAM[item]" condition="!Skin.String(InfoTags.DurationStyle)">
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
                 <param name="font">$PARAM[font]</param>
                 <param name="caption">$PARAM[caption]</param>
                 <param name="tint">$PARAM[tint]</param>
                 <param name="visible">$PARAM[visible] + !String.IsEmpty($PARAM[source].Duration) + Integer.IsEqual($PARAM[source].Duration(h),0)</param>
                 <param name="label">$INFO[$PARAM[source].Duration(m),, $LOCALIZE[31073]]</param>
+            </include>
+            <include content="$PARAM[item]" condition="Skin.String(InfoTags.DurationStyle,Minutes)">
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="font">$PARAM[font]</param>
+                <param name="caption">$PARAM[caption]</param>
+                <param name="tint">$PARAM[tint]</param>
+                <param name="visible">$PARAM[visible] + !String.IsEmpty($PARAM[source].Duration)</param>
+                <param name="label">$INFO[$PARAM[source].Duration(mins),, $LOCALIZE[31073]]</param>
+            </include>
+            <include content="$PARAM[item]" condition="Skin.String(InfoTags.DurationStyle,Clock)">
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="font">$PARAM[font]</param>
+                <param name="caption">$PARAM[caption]</param>
+                <param name="tint">$PARAM[tint]</param>
+                <param name="visible">$PARAM[visible] + !String.IsEmpty($PARAM[source].Duration)</param>
+                <param name="label">$INFO[$PARAM[source].Duration(hh:mm)]</param>
             </include>
         </definition>
     </include>
