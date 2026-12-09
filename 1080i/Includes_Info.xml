@@ -1288,53 +1288,56 @@
     </include>
 
     <include name="Info_Plot_Main_Plotline">
-        <!-- No Plotline -->
-        <include content="Info_Plot_TextBox"  condition="Skin.String(Plotline.$PARAM[dbtype],None)">
-            <param name="label">$INFO[$PARAM[container]$PARAM[listitem].Plot]</param>
-            <param name="colordiffuse">$PARAM[colordiffuse]</param>
-            <param name="height">$PARAM[height]</param>
-            <param name="width">$PARAM[width]</param>
-        </include>
+        <param name="default_info">Tagline</param>
+        <definition>
+            <!-- No Plotline -->
+            <include content="Info_Plot_TextBox"  condition="Skin.String(Plotline.$PARAM[dbtype],None)">
+                <param name="label">$INFO[$PARAM[container]$PARAM[listitem].Plot]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="height">$PARAM[height]</param>
+                <param name="width">$PARAM[width]</param>
+            </include>
 
-        <!-- Episodes Plotline -->
-        <include content="Info_Plot_Main_Plotline_Content" condition="Skin.String(Plotline.$PARAM[dbtype],Episodes)">
-            <param name="label">$INFO[ListItem.Property(watchedepisodes),$LOCALIZE[16102] , $LOCALIZE[1443] ]$INFO[ListItem.Property(totalepisodes)] $LOCALIZE[20453]</param>
-            <param name="visible">!String.IsEmpty($PARAM[container]$PARAM[listitem].Property(totalepisodes))</param>
-            <param name="colordiffuse">$PARAM[colordiffuse]</param>
-            <param name="description">$INFO[$PARAM[container]$PARAM[listitem].Plot]</param>
-            <param name="height">$PARAM[height]</param>
-            <param name="width">$PARAM[width]</param>
-        </include>
+            <!-- Episodes Plotline -->
+            <include content="Info_Plot_Main_Plotline_Content" condition="Skin.String(Plotline.$PARAM[dbtype],Episodes)">
+                <param name="label">$INFO[ListItem.Property(watchedepisodes),$LOCALIZE[16102] , $LOCALIZE[1443] ]$INFO[ListItem.Property(totalepisodes)] $LOCALIZE[20453]</param>
+                <param name="visible">!String.IsEmpty($PARAM[container]$PARAM[listitem].Property(totalepisodes))</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="description">$INFO[$PARAM[container]$PARAM[listitem].Plot]</param>
+                <param name="height">$PARAM[height]</param>
+                <param name="width">$PARAM[width]</param>
+            </include>
 
-        <!-- Director Plotline -->
-        <include content="Info_Plot_Main_Plotline_Content" condition="Skin.String(Plotline.$PARAM[dbtype],Director)">
-            <param name="label">$INFO[$PARAM[container]$PARAM[listitem].Director]</param>
-            <param name="visible">!String.IsEmpty($PARAM[container]$PARAM[listitem].Director)</param>
-            <param name="colordiffuse">$PARAM[colordiffuse]</param>
-            <param name="description">$INFO[$PARAM[container]$PARAM[listitem].Plot]</param>
-            <param name="height">$PARAM[height]</param>
-            <param name="width">$PARAM[width]</param>
-        </include>
+            <!-- Director Plotline -->
+            <include content="Info_Plot_Main_Plotline_Content" condition="Skin.String(Plotline.$PARAM[dbtype],Director)">
+                <param name="label">$INFO[$PARAM[container]$PARAM[listitem].Director]</param>
+                <param name="visible">!String.IsEmpty($PARAM[container]$PARAM[listitem].Director)</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="description">$INFO[$PARAM[container]$PARAM[listitem].Plot]</param>
+                <param name="height">$PARAM[height]</param>
+                <param name="width">$PARAM[width]</param>
+            </include>
 
-        <!-- Genre Plotline -->
-        <include content="Info_Plot_Main_Plotline_Content" condition="Skin.String(Plotline.$PARAM[dbtype],Genre)">
-            <param name="label">$INFO[$PARAM[container]$PARAM[listitem].Genre]</param>
-            <param name="visible">!String.IsEmpty($PARAM[container]$PARAM[listitem].Genre)</param>
-            <param name="colordiffuse">$PARAM[colordiffuse]</param>
-            <param name="description">$INFO[$PARAM[container]$PARAM[listitem].Plot]</param>
-            <param name="height">$PARAM[height]</param>
-            <param name="width">$PARAM[width]</param>
-        </include>
+            <!-- Genre Plotline -->
+            <include content="Info_Plot_Main_Plotline_Content" condition="Skin.String(Plotline.$PARAM[dbtype],Genre)">
+                <param name="label">$INFO[$PARAM[container]$PARAM[listitem].Genre]</param>
+                <param name="visible">!String.IsEmpty($PARAM[container]$PARAM[listitem].Genre)</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="description">$INFO[$PARAM[container]$PARAM[listitem].Plot]</param>
+                <param name="height">$PARAM[height]</param>
+                <param name="width">$PARAM[width]</param>
+            </include>
 
-        <!-- Tagline Plotline-->
-        <include content="Info_Plot_Main_Plotline_Content" condition="String.IsEmpty(Skin.String(Plotline.$PARAM[dbtype]))">
-            <param name="label">$INFO[$PARAM[container]$PARAM[listitem].Tagline]</param>
-            <param name="visible">!String.IsEmpty($PARAM[container]$PARAM[listitem].Tagline)</param>
-            <param name="colordiffuse">$PARAM[colordiffuse]</param>
-            <param name="description">$INFO[$PARAM[container]$PARAM[listitem].Plot]</param>
-            <param name="height">$PARAM[height]</param>
-            <param name="width">$PARAM[width]</param>
-        </include>
+            <!-- Default Plotline (Tagline unless the caller sets another info) -->
+            <include content="Info_Plot_Main_Plotline_Content" condition="String.IsEmpty(Skin.String(Plotline.$PARAM[dbtype]))">
+                <param name="label">$INFO[$PARAM[container]$PARAM[listitem].$PARAM[default_info]]</param>
+                <param name="visible">!String.IsEmpty($PARAM[container]$PARAM[listitem].$PARAM[default_info])</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="description">$INFO[$PARAM[container]$PARAM[listitem].Plot]</param>
+                <param name="height">$PARAM[height]</param>
+                <param name="width">$PARAM[width]</param>
+            </include>
+        </definition>
     </include>
 
     <include name="Info_Plot_Main">
@@ -1376,9 +1379,12 @@
             <visible>$PARAM[visible]</visible>
             <visible>![$PARAM[override]]</visible>
             <visible>!String.IsEmpty($PARAM[container]$PARAM[listitem].ChannelNumberLabel)</visible>
-            <include content="Info_Plot_TextBox">
-                <param name="label">$INFO[$PARAM[container]$PARAM[listitem].Plot,, ]$INFO[$PARAM[container]$PARAM[listitem].Property(Album_Description),, ]$INFO[$PARAM[container]$PARAM[listitem].Property(Artist_Description),, ]$INFO[$PARAM[container]$PARAM[listitem].AddonDescription,, ]</param>
+            <include content="Info_Plot_Main_Plotline">
+                <param name="dbtype">pvr</param>
+                <param name="default_info">ChannelName</param>
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="container">$PARAM[container]</param>
+                <param name="listitem">$PARAM[listitem]</param>
                 <param name="height">$PARAM[height]</param>
                 <param name="width">$PARAM[width]</param>
             </include>
