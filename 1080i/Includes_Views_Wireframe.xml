@@ -1402,9 +1402,9 @@
         </definition>
     </include>
 
-    <include name="Wireframe_Furniture">
+    <!-- The title box at the top of every view -->
+    <include name="Wireframe_View_Title">
         <param name="size">Full</param>
-        <param name="viewid">ListItem.Icon</param>
         <definition>
             <include content="Wireframe_Hub_Block">
                 <param name="size">$PARAM[size]</param>
@@ -1413,6 +1413,16 @@
                 <param name="top">7.593%</param>
                 <param name="width">33.333%</param>
                 <param name="height">11.852%</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="Wireframe_Furniture">
+        <param name="size">Full</param>
+        <param name="viewid">ListItem.Icon</param>
+        <definition>
+            <include content="Wireframe_View_Title">
+                <param name="size">$PARAM[size]</param>
             </include>
             <control type="group">
                 <visible>[Integer.IsGreaterOrEqual($PARAM[viewid],500) + Integer.IsLessOrEqual($PARAM[viewid],506)] | [Integer.IsGreaterOrEqual($PARAM[viewid],520) + Integer.IsLessOrEqual($PARAM[viewid],526)] | Integer.IsEqual($PARAM[viewid],583) | Integer.IsEqual($PARAM[viewid],584)</visible>
@@ -1826,6 +1836,601 @@
                 <param name="combined">String.IsEqual($PARAM[item].Property(mode),Combined)</param>
                 <param name="wall">String.IsEqual($PARAM[item].Property(mode),Wall)</param>
                 <param name="simple">String.IsEqual($PARAM[item].Property(mode),Simple)</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- PVR layout previews: the guide and channel views share view ids with the library, so each item names its layout in Property(pvrview) -->
+    <!-- Rows follow the library list previews: the tall list rows for full height views and the short list rows for half height views -->
+
+    <!-- A channel cell: logo circle and name, offset to left and top; focus draws the highlight behind it -->
+    <include name="Wireframe_PVR_Channel">
+        <param name="focus">false</param>
+        <param name="fill">main_fg_30</param>
+        <definition>
+            <control type="group">
+                <left>$PARAM[left]</left>
+                <top>$PARAM[top]</top>
+                <width>100%</width>
+                <height>100%</height>
+                <include content="Wireframe_Hub_Block" condition="$PARAM[focus]">
+                    <param name="fill">$VAR[ColorHighlight]</param>
+                    <param name="left">-1.042%</param>
+                    <param name="top">0</param>
+                    <param name="width">19.792%</param>
+                    <param name="height">7.407%</param>
+                </include>
+                <include content="Wireframe_Hub_Circle">
+                    <param name="fill">$PARAM[fill]</param>
+                    <param name="left">0</param>
+                    <param name="top">1.389%</param>
+                    <param name="width">2.604%</param>
+                    <param name="height">4.63%</param>
+                </include>
+                <include content="Wireframe_Hub_Bar">
+                    <param name="fill">$PARAM[fill]</param>
+                    <param name="left">4.167%</param>
+                    <param name="top">2.593%</param>
+                    <param name="width">10.417%</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Guide programmes of one row: a is the end of the current programme and b the start of the next, as percentages of the grid -->
+    <include name="Wireframe_PVR_Programmes_Guide">
+        <definition>
+            <include content="Wireframe_Hub_Block">
+                <param name="fill">$PARAM[fill]</param>
+                <param name="left">0</param>
+                <param name="top">0.463%</param>
+                <param name="width">$PARAM[a]</param>
+                <param name="height">6.481%</param>
+            </include>
+            <include content="Wireframe_Box">
+                <left>$PARAM[b]</left>
+                <right>0</right>
+                <top>0.463%</top>
+                <height>6.481%</height>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Channel list programmes of one row: the now and next halves, joined under one highlight on the focused row -->
+    <include name="Wireframe_PVR_Programmes_Channels">
+        <definition>
+            <include content="Wireframe_Hub_Block" condition="$PARAM[focus]">
+                <param name="fill">$PARAM[fill]</param>
+                <param name="left">0</param>
+                <param name="top">0.463%</param>
+                <param name="width">100%</param>
+                <param name="height">6.481%</param>
+            </include>
+            <include content="Wireframe_Hub_Block" condition="![$PARAM[focus]]">
+                <param name="left">0</param>
+                <param name="top">0.463%</param>
+                <param name="width">49.25%</param>
+                <param name="height">6.481%</param>
+            </include>
+            <include content="Wireframe_Box" condition="![$PARAM[focus]]">
+                <left>50.75%</left>
+                <right>0</right>
+                <top>0.463%</top>
+                <height>6.481%</height>
+            </include>
+        </definition>
+    </include>
+
+    <!-- One channel row: the channel cell and its programmes in the grid, which starts at 25% and spans grid_width -->
+    <!-- programme: Guide or Channels; focus with fill and channel_fill draws the focused row -->
+    <include name="Wireframe_PVR_Row">
+        <param name="focus">false</param>
+        <param name="fill">main_fg_12</param>
+        <param name="channel_fill">main_fg_30</param>
+        <definition>
+            <include content="Wireframe_PVR_Channel">
+                <param name="left">4.167%</param>
+                <param name="top">$PARAM[top]</param>
+                <param name="focus">$PARAM[focus]</param>
+                <param name="fill">$PARAM[channel_fill]</param>
+            </include>
+            <control type="group">
+                <left>25%</left>
+                <top>$PARAM[top]</top>
+                <width>$PARAM[grid_width]</width>
+                <height>100%</height>
+                <include content="Wireframe_PVR_Programmes_$PARAM[programme]">
+                    <param name="a">$PARAM[a]</param>
+                    <param name="b">$PARAM[b]</param>
+                    <param name="fill">$PARAM[fill]</param>
+                    <param name="focus">$PARAM[focus]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- The tall list rows of a full height view, focused on the fourth row -->
+    <include name="Wireframe_PVR_Rows_Full">
+        <definition>
+            <include content="Wireframe_PVR_Row">
+                <param name="top">28.704%</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="a">34%</param>
+                <param name="b">35.5%</param>
+            </include>
+            <include content="Wireframe_PVR_Row">
+                <param name="top">36.574%</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="a">61%</param>
+                <param name="b">62.5%</param>
+            </include>
+            <include content="Wireframe_PVR_Row">
+                <param name="top">44.444%</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="a">22%</param>
+                <param name="b">23.5%</param>
+            </include>
+            <include content="Wireframe_PVR_Row">
+                <param name="top">52.315%</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="a">48%</param>
+                <param name="b">49.5%</param>
+                <param name="focus">true</param>
+                <param name="fill">$VAR[ColorHighlight]</param>
+                <param name="channel_fill">$VAR[ColorSelected]</param>
+            </include>
+            <include content="Wireframe_PVR_Row">
+                <param name="top">60.185%</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="a">72%</param>
+                <param name="b">73.5%</param>
+            </include>
+            <include content="Wireframe_PVR_Row">
+                <param name="top">68.056%</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="a">15%</param>
+                <param name="b">16.5%</param>
+            </include>
+            <include content="Wireframe_PVR_Row">
+                <param name="top">75.926%</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="a">55%</param>
+                <param name="b">56.5%</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- The short list rows of a half height view, focused on the second row -->
+    <include name="Wireframe_PVR_Rows_Half">
+        <definition>
+            <include content="Wireframe_PVR_Row">
+                <param name="top">53.704%</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="a">34%</param>
+                <param name="b">35.5%</param>
+            </include>
+            <include content="Wireframe_PVR_Row">
+                <param name="top">61.111%</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="a">61%</param>
+                <param name="b">62.5%</param>
+                <param name="focus">true</param>
+                <param name="fill">$VAR[ColorHighlight]</param>
+                <param name="channel_fill">$VAR[ColorSelected]</param>
+            </include>
+            <include content="Wireframe_PVR_Row">
+                <param name="top">68.519%</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="a">22%</param>
+                <param name="b">23.5%</param>
+            </include>
+            <include content="Wireframe_PVR_Row">
+                <param name="top">75.926%</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="a">48%</param>
+                <param name="b">49.5%</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Ruler labels over the grid: Guide every quarter of the 24 block guide, Narrow every 37.5% of the 16 block guide, Channels over the now and next halves -->
+    <include name="Wireframe_PVR_Ruler_Mark">
+        <param name="width">6%</param>
+        <definition>
+            <include content="Wireframe_Hub_Bar">
+                <param name="fill">main_fg_70</param>
+                <param name="left">$PARAM[left]</param>
+                <param name="top">$PARAM[top]</param>
+                <param name="width">$PARAM[width]</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="Wireframe_PVR_Ruler_Guide">
+        <definition>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">0</param>
+                <param name="top">$PARAM[top]</param>
+            </include>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">25%</param>
+                <param name="top">$PARAM[top]</param>
+            </include>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">50%</param>
+                <param name="top">$PARAM[top]</param>
+            </include>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">75%</param>
+                <param name="top">$PARAM[top]</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="Wireframe_PVR_Ruler_Narrow">
+        <definition>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">0</param>
+                <param name="top">$PARAM[top]</param>
+            </include>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">37.5%</param>
+                <param name="top">$PARAM[top]</param>
+            </include>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">75%</param>
+                <param name="top">$PARAM[top]</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="Wireframe_PVR_Ruler_Channels">
+        <definition>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">0</param>
+                <param name="top">$PARAM[top]</param>
+            </include>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">50%</param>
+                <param name="top">$PARAM[top]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- The grid of a vertical guide or channel list: the ruler over the programme panel and its rows -->
+    <!-- rows: Full or Half; programme: Guide or Channels; ruler: Guide, Narrow or Channels -->
+    <!-- box_width is the programme panel from 23.958% and grid_width the programmes from 25% -->
+    <include name="Wireframe_PVR_Grid">
+        <definition>
+            <control type="group">
+                <left>25%</left>
+                <width>$PARAM[grid_width]</width>
+                <include content="Wireframe_PVR_Ruler_$PARAM[ruler]">
+                    <param name="top">$PARAM[ruler_top]</param>
+                </include>
+            </control>
+            <include content="Wireframe_Panel">
+                <param name="visible">true</param>
+                <param name="left">23.958%</param>
+                <param name="top">$PARAM[box_top]</param>
+                <param name="width">$PARAM[box_width]</param>
+                <param name="height">$PARAM[box_height]</param>
+            </include>
+            <include content="Wireframe_PVR_Rows_$PARAM[rows]">
+                <param name="grid_width">$PARAM[grid_width]</param>
+                <param name="programme">$PARAM[programme]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Full height: the grid under the header -->
+    <include name="Wireframe_PVR_Guide_Full">
+        <param name="programme">Guide</param>
+        <param name="ruler">Guide</param>
+        <definition>
+            <include content="Wireframe_PVR_Grid">
+                <param name="rows">Full</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="ruler">$PARAM[ruler]</param>
+                <param name="ruler_top">22.963%</param>
+                <param name="box_top">26.852%</param>
+                <param name="box_height">58.333%</param>
+                <param name="box_width">$PARAM[box_width]</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Half height: the details of the focused programme and the view line over the grid -->
+    <include name="Wireframe_PVR_Guide_Half">
+        <param name="programme">Guide</param>
+        <param name="ruler">Guide</param>
+        <definition>
+            <include>Wireframe_Hub_Details</include>
+            <include content="Wireframe_Hub_Section">
+                <param name="top">47.037%</param>
+                <param name="line">50.926%</param>
+                <param name="label_w">7.292%</param>
+            </include>
+            <include content="Wireframe_PVR_Grid">
+                <param name="rows">Half</param>
+                <param name="programme">$PARAM[programme]</param>
+                <param name="ruler">$PARAM[ruler]</param>
+                <param name="ruler_top">47.037%</param>
+                <param name="box_top">51.852%</param>
+                <param name="box_height">33.333%</param>
+                <param name="box_width">$PARAM[box_width]</param>
+                <param name="grid_width">$PARAM[grid_width]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Horizontal guide column from left: the channel over three programmes, which start 20 pixels into the column and span width -->
+    <!-- The programme group spans the programme area, so first_bottom, second_top, second_bottom and third_top are percentages of its height -->
+    <include name="Wireframe_PVR_Column">
+        <param name="fill">main_fg_12</param>
+        <definition>
+            <control type="group">
+                <left>$PARAM[left]</left>
+                <width>100%</width>
+                <include content="Wireframe_PVR_Channel">
+                    <param name="left">0</param>
+                    <param name="top">20.37%</param>
+                </include>
+                <control type="group">
+                    <left>1.042%</left>
+                    <top>31.481%</top>
+                    <width>$PARAM[width]</width>
+                    <height>51.852%</height>
+                    <include content="Wireframe_Box">
+                        <param name="fill">$PARAM[fill]</param>
+                        <top>0</top>
+                        <bottom>$PARAM[first_bottom]</bottom>
+                    </include>
+                    <include content="Wireframe_Box">
+                        <top>$PARAM[second_top]</top>
+                        <bottom>$PARAM[second_bottom]</bottom>
+                    </include>
+                    <include content="Wireframe_Box">
+                        <top>$PARAM[third_top]</top>
+                        <bottom>0</bottom>
+                    </include>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Horizontal guide: the time labels beside the programme panel and the channel columns at 9.375% and left2 to left5; fifth draws the fifth column -->
+    <!-- The 16 block guide labels every 6 blocks, so the labels fall every 37.5% of the programme area -->
+    <include name="Wireframe_PVR_Guide_Horizontal">
+        <param name="fifth">true</param>
+        <definition>
+            <include content="Wireframe_Panel">
+                <param name="visible">true</param>
+                <param name="left">9.375%</param>
+                <param name="top">29.63%</param>
+                <param name="width">$PARAM[box_width]</param>
+                <param name="height">55.556%</param>
+            </include>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">4.167%</param>
+                <param name="top">32.87%</param>
+                <param name="width">4.167%</param>
+            </include>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">4.167%</param>
+                <param name="top">52.315%</param>
+                <param name="width">4.167%</param>
+            </include>
+            <include content="Wireframe_PVR_Ruler_Mark">
+                <param name="left">4.167%</param>
+                <param name="top">71.759%</param>
+                <param name="width">4.167%</param>
+            </include>
+            <include content="Wireframe_PVR_Column">
+                <param name="left">9.375%</param>
+                <param name="width">$PARAM[width]</param>
+                <param name="first_bottom">72%</param>
+                <param name="second_top">30%</param>
+                <param name="second_bottom">30%</param>
+                <param name="third_top">72%</param>
+                <param name="fill">$VAR[ColorHighlight]</param>
+            </include>
+            <include content="Wireframe_PVR_Column">
+                <param name="left">$PARAM[left2]</param>
+                <param name="width">$PARAM[width]</param>
+                <param name="first_bottom">52%</param>
+                <param name="second_top">50%</param>
+                <param name="second_bottom">18%</param>
+                <param name="third_top">84%</param>
+            </include>
+            <include content="Wireframe_PVR_Column">
+                <param name="left">$PARAM[left3]</param>
+                <param name="width">$PARAM[width]</param>
+                <param name="first_bottom">86%</param>
+                <param name="second_top">16%</param>
+                <param name="second_bottom">42%</param>
+                <param name="third_top">60%</param>
+            </include>
+            <include content="Wireframe_PVR_Column">
+                <param name="left">$PARAM[left4]</param>
+                <param name="width">$PARAM[width]</param>
+                <param name="first_bottom">62%</param>
+                <param name="second_top">40%</param>
+                <param name="second_bottom">36%</param>
+                <param name="third_top">66%</param>
+            </include>
+            <include content="Wireframe_PVR_Column" condition="$PARAM[fifth]">
+                <param name="left">$PARAM[left5]</param>
+                <param name="width">$PARAM[width]</param>
+                <param name="first_bottom">40%</param>
+                <param name="second_top">62%</param>
+                <param name="second_bottom">10%</param>
+                <param name="third_top">92%</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- The information panel right of the guide, level with the programme panel in the vertical guides and from 160 pixels in the horizontal guide -->
+    <include name="Wireframe_PVR_InformationPanel">
+        <definition>
+            <include content="Wireframe_Panel">
+                <param name="visible">true</param>
+                <param name="left">75%</param>
+                <param name="top">$PARAM[top]</param>
+                <param name="width">20.833%</param>
+                <param name="height">$PARAM[height]</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="Wireframe_PVR_View">
+        <definition>
+            <control type="group">
+                <visible>String.IsEqual($PARAM[item].Property(pvrview),$PARAM[pvrview])</visible>
+                <nested />
+            </control>
+        </definition>
+    </include>
+
+    <include name="Wireframe_PVR_Preview">
+        <param name="item">ListItem</param>
+        <definition>
+            <include>Wireframe_Background</include>
+            <include>Wireframe_View_Title</include>
+            <include>Wireframe_Hub_Footer</include>
+            <include content="Wireframe_PVR_View">
+                <param name="item">$PARAM[item]</param>
+                <param name="pvrview">guide_full</param>
+                <include content="Wireframe_PVR_Guide_Full">
+                    <param name="box_width">71.875%</param>
+                    <param name="grid_width">70.833%</param>
+                </include>
+            </include>
+            <include content="Wireframe_PVR_View">
+                <param name="item">$PARAM[item]</param>
+                <param name="pvrview">guide_info</param>
+                <include content="Wireframe_PVR_Guide_Full">
+                    <param name="box_width">48.958%</param>
+                    <param name="grid_width">47.917%</param>
+                    <param name="ruler">Narrow</param>
+                </include>
+                <include content="Wireframe_PVR_InformationPanel">
+                    <param name="top">26.852%</param>
+                    <param name="height">58.333%</param>
+                </include>
+            </include>
+            <include content="Wireframe_PVR_View">
+                <param name="item">$PARAM[item]</param>
+                <param name="pvrview">guide_half</param>
+                <include content="Wireframe_PVR_Guide_Half">
+                    <param name="box_width">71.875%</param>
+                    <param name="grid_width">70.833%</param>
+                </include>
+            </include>
+            <include content="Wireframe_PVR_View">
+                <param name="item">$PARAM[item]</param>
+                <param name="pvrview">guide_half_panel</param>
+                <include content="Wireframe_PVR_Guide_Half">
+                    <param name="box_width">45.625%</param>
+                    <param name="grid_width">44.583%</param>
+                    <param name="ruler">Narrow</param>
+                </include>
+                <include content="Wireframe_Panel">
+                    <param name="visible">true</param>
+                    <param name="left">71.667%</param>
+                    <param name="top">51.852%</param>
+                    <param name="width">24.167%</param>
+                    <param name="height">33.333%</param>
+                </include>
+            </include>
+            <include content="Wireframe_PVR_View">
+                <param name="item">$PARAM[item]</param>
+                <param name="pvrview">guide_horizontal</param>
+                <include content="Wireframe_PVR_Guide_Horizontal">
+                    <param name="box_width">86.458%</param>
+                    <param name="width">16.042%</param>
+                    <param name="left2">26.458%</param>
+                    <param name="left3">43.542%</param>
+                    <param name="left4">60.625%</param>
+                    <param name="left5">77.708%</param>
+                </include>
+            </include>
+            <include content="Wireframe_PVR_View">
+                <param name="item">$PARAM[item]</param>
+                <param name="pvrview">guide_horizontal_info</param>
+                <include content="Wireframe_PVR_Guide_Horizontal">
+                    <param name="box_width">63.542%</param>
+                    <param name="width">14.583%</param>
+                    <param name="left2">25%</param>
+                    <param name="left3">40.625%</param>
+                    <param name="left4">56.25%</param>
+                    <param name="fifth">false</param>
+                </include>
+                <include content="Wireframe_PVR_InformationPanel">
+                    <param name="top">14.815%</param>
+                    <param name="height">70.37%</param>
+                </include>
+            </include>
+            <include content="Wireframe_PVR_View">
+                <param name="item">$PARAM[item]</param>
+                <param name="pvrview">channels_full</param>
+                <include content="Wireframe_PVR_Guide_Full">
+                    <param name="box_width">71.875%</param>
+                    <param name="grid_width">70.833%</param>
+                    <param name="programme">Channels</param>
+                    <param name="ruler">Channels</param>
+                </include>
+            </include>
+            <include content="Wireframe_PVR_View">
+                <param name="item">$PARAM[item]</param>
+                <param name="pvrview">channels_info</param>
+                <include content="Wireframe_PVR_Guide_Full">
+                    <param name="box_width">48.958%</param>
+                    <param name="grid_width">47.917%</param>
+                    <param name="programme">Channels</param>
+                    <param name="ruler">Channels</param>
+                </include>
+                <include content="Wireframe_PVR_InformationPanel">
+                    <param name="top">26.852%</param>
+                    <param name="height">58.333%</param>
+                </include>
+            </include>
+            <include content="Wireframe_PVR_View">
+                <param name="item">$PARAM[item]</param>
+                <param name="pvrview">channels_half</param>
+                <include content="Wireframe_PVR_Guide_Half">
+                    <param name="box_width">71.875%</param>
+                    <param name="grid_width">70.833%</param>
+                    <param name="programme">Channels</param>
+                    <param name="ruler">Channels</param>
+                </include>
+            </include>
+            <include content="Wireframe_PVR_View">
+                <param name="item">$PARAM[item]</param>
+                <param name="pvrview">channels_row</param>
+                <include>Wireframe_Hub_Details</include>
+                <include content="Wireframe_Hub_Section">
+                    <param name="top">47.037%</param>
+                    <param name="line">50.926%</param>
+                    <param name="label_w">7.292%</param>
+                </include>
+                <include content="Wireframe_Hub_Row">
+                    <param name="top">54.63%</param>
+                    <param name="label_top">78.113%</param>
+                    <param name="first">$VAR[ColorHighlight]</param>
+                </include>
             </include>
         </definition>
     </include>
