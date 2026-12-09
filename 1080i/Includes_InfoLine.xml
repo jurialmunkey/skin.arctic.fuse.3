@@ -127,6 +127,16 @@
                 <param name="caption">$LOCALIZE[31944]</param>
                 <param name="tint">runtime</param>
             </include>
+            <include content="$PARAM[item]">
+                <param name="visible">[false | [[[!$PARAM[player] + $PARAM[pvr]] | [$PARAM[player] + VideoPlayer.Content(livetv)]] + Skin.HasSetting(InfoLine.pvr.EnableMediaProviders)]] + [!String.IsEmpty($PARAM[source].MediaProviders) | !String.IsEmpty($PARAM[source].Property(mediaproviders))]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="source">$PARAM[source]</param>
+                <param name="item">$PARAM[item]</param>
+                <param name="font">$PARAM[font]</param>
+                <param name="label">$INFO[$PARAM[source].MediaProviders]$INFO[$PARAM[source].Property(mediaproviders)]</param>
+                <param name="caption">$LOCALIZE[19334]</param>
+                <param name="tint">provider</param>
+            </include>
         </definition>
     </include>
     <variable name="InfoLine_Units_movie_VideoCodec">
@@ -1254,8 +1264,11 @@
         <value condition="!Skin.HasSetting(InfoLine.pvr.DisableDuration) + !Skin.String(InfoTags.DurationStyle)">Duration=Skin.SetBool(InfoLine.pvr.DisableDuration)||Duration=Skin.SetBool(InfoLine.pvr.DisableDuration)||</value>
         <value condition="!Skin.HasSetting(InfoLine.pvr.DisableDuration) + Skin.String(InfoTags.DurationStyle)">Duration=Skin.SetBool(InfoLine.pvr.DisableDuration)||</value>
     </variable>
+    <variable name="InfoLine_Units_pvr_MediaProviders">
+        <value condition="Skin.HasSetting(InfoLine.pvr.EnableMediaProviders)">MediaProviders=Skin.Reset(InfoLine.pvr.EnableMediaProviders)||MediaProviders=Skin.Reset(InfoLine.pvr.EnableMediaProviders)||MediaProviders=Skin.Reset(InfoLine.pvr.EnableMediaProviders)||</value>
+    </variable>
     <variable name="InfoLine_Units_pvr">
-        <value>$VAR[InfoLine_Units_pvr_VideoCodec]$VAR[InfoLine_Units_pvr_HDR]$VAR[InfoLine_Units_pvr_VideoAspect]$VAR[InfoLine_Units_pvr_Stereo]$VAR[InfoLine_Units_pvr_Audio]$VAR[InfoLine_Units_pvr_AudioCodec]$VAR[InfoLine_Units_pvr_Stars]$VAR[InfoLine_Units_pvr_Premiered]$VAR[InfoLine_Units_pvr_Year]$VAR[InfoLine_Units_pvr_MPAA]$VAR[InfoLine_Units_pvr_Duration]</value>
+        <value>$VAR[InfoLine_Units_pvr_VideoCodec]$VAR[InfoLine_Units_pvr_HDR]$VAR[InfoLine_Units_pvr_VideoAspect]$VAR[InfoLine_Units_pvr_Stereo]$VAR[InfoLine_Units_pvr_Audio]$VAR[InfoLine_Units_pvr_AudioCodec]$VAR[InfoLine_Units_pvr_Stars]$VAR[InfoLine_Units_pvr_Premiered]$VAR[InfoLine_Units_pvr_Year]$VAR[InfoLine_Units_pvr_MPAA]$VAR[InfoLine_Units_pvr_Duration]$VAR[InfoLine_Units_pvr_MediaProviders]</value>
     </variable>
     <include name="InfoLine_Count_pvr">
         <item>
@@ -1340,6 +1353,21 @@
         <item>
             <label>2</label>
             <visible>!Skin.HasSetting(InfoLine.pvr.DisableDuration) + [!Skin.String(InfoTags.DurationStyle)]</visible>
+            <onclick>noop</onclick>
+        </item>
+        <item>
+            <label>1</label>
+            <visible>Skin.HasSetting(InfoLine.pvr.EnableMediaProviders)</visible>
+            <onclick>noop</onclick>
+        </item>
+        <item>
+            <label>2</label>
+            <visible>Skin.HasSetting(InfoLine.pvr.EnableMediaProviders)</visible>
+            <onclick>noop</onclick>
+        </item>
+        <item>
+            <label>3</label>
+            <visible>Skin.HasSetting(InfoLine.pvr.EnableMediaProviders)</visible>
             <onclick>noop</onclick>
         </item>
     </include>
@@ -1544,6 +1572,20 @@
             <visible>![!Skin.HasSetting(InfoLine.pvr.DisableDuration)] + Skin.String(InfoTags.DurationStyle)</visible>
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=pvr,reserved=Duration,room=8,enable_item=Skin.Reset(InfoLine.pvr.DisableDuration))</onclick>
         </item>
+        <item>
+            <label>$LOCALIZE[19334] [•••]</label>
+            <icon>special://skin/extras/icons/tower-broadcast.png</icon>
+            <property name="disabled">false</property>
+            <visible>Skin.HasSetting(InfoLine.pvr.EnableMediaProviders)</visible>
+            <onclick>Skin.Reset(InfoLine.pvr.EnableMediaProviders)</onclick>
+        </item>
+        <item>
+            <label>$LOCALIZE[19334] [•••]</label>
+            <icon>special://skin/extras/icons/tower-broadcast.png</icon>
+            <property name="disabled">true</property>
+            <visible>![Skin.HasSetting(InfoLine.pvr.EnableMediaProviders)]</visible>
+            <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=pvr,reserved=MediaProviders,room=6,enable_item=Skin.SetBool(InfoLine.pvr.EnableMediaProviders))</onclick>
+        </item>
     </include>
     <variable name="InfoLine_Units_Global_VideoCodec">
         <value>/$VAR[InfoLine_Units_movie]/$VAR[InfoLine_Units_episode]/$VAR[InfoLine_Units_pvr]</value>
@@ -1613,6 +1655,7 @@
         <onclick condition="String.IsEqual(Window(Home).Property(InfoLine.Type),pvr)">Skin.Reset(InfoLine.pvr.EnableYear)</onclick>
         <onclick condition="String.IsEqual(Window(Home).Property(InfoLine.Type),pvr)">Skin.Reset(InfoLine.pvr.DisableMPAA)</onclick>
         <onclick condition="String.IsEqual(Window(Home).Property(InfoLine.Type),pvr)">Skin.Reset(InfoLine.pvr.DisableDuration)</onclick>
+        <onclick condition="String.IsEqual(Window(Home).Property(InfoLine.Type),pvr)">Skin.Reset(InfoLine.pvr.EnableMediaProviders)</onclick>
     </include>
     <include name="InfoLine_SelectType">
         <include content="InfoLine_Editor" condition="String.IsEqual(Window(Home).Property(InfoLine.Type),movie)">
