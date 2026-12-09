@@ -522,8 +522,7 @@
         </definition>
     </include>
 
-    <!-- The group hints float outside the dialog, so they skip its bounce and fade in once it has landed -->
-    <!-- They hide with the dialog while the groups move and come back a moment after it, once the names have settled, and vanish at once on close -->
+    <!-- The group hints float outside the dialog and over the groups, so they skip its bounce and fade in once it has landed, then stay, names included, while the groups move. They vanish at once on close -->
     <!-- The group list is still empty when the window opens and Kodi skips the open animation of a hidden control, so the animations go on an outer group that is always visible -->
     <include name="DialogSelect_Viewtype_Hints">
         <definition>
@@ -537,14 +536,6 @@
                     <param name="type">WindowClose</param>
                     <param name="time">1</param>
                 </include>
-                <include content="Animation_DialogSelect_Viewtype_Groups">
-                    <param name="start">0</param>
-                    <param name="end">100</param>
-                    <param name="delay">800</param>
-                    <param name="time">400</param>
-                </include>
-                <!-- A move resets the fade above, which would show the hints at full for that moment, so this holds them hidden while the list moves -->
-                <animation effect="fade" start="0" end="0" time="1" condition="Container(3).OnNext | Container(3).OnPrevious" reversible="false">Conditional</animation>
                 <control type="group">
                     <visible>Integer.IsGreater(Container(3).NumItems,1)</visible>
                     <include content="DialogSelect_Viewtype_Hint_Up">
@@ -553,6 +544,44 @@
                     <include content="DialogSelect_Viewtype_Hint_Down">
                         <param name="label">$INFO[Container(3).ListItem(1).Label]</param>
                     </include>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- The group or view being moved to, large and centred on the preview, shown while list id moves -->
+    <!-- It follows the dialog's frame and body down to the views' area, whose 580 high slot holds the preview -->
+    <include name="DialogSelect_Viewtype_Scroll_Name">
+        <definition>
+            <control type="group">
+                <include>Dimension_DialogFullMenu</include>
+                <include content="Animation_DialogSelect_Viewtype_Groups">
+                    <param name="id">$PARAM[id]</param>
+                    <param name="start">100</param>
+                    <param name="end">0</param>
+                </include>
+                <control type="group">
+                    <include>Size_Dialog_Pad</include>
+                    <control type="group">
+                        <include>Size_Group_Body</include>
+                        <include content="DialogSelect_Viewtype_ListArea">
+                            <control type="group">
+                                <height>580</height>
+                                <control type="label">
+                                    <left>0</left>
+                                    <right>0</right>
+                                    <centertop>50%</centertop>
+                                    <height>200</height>
+                                    <align>center</align>
+                                    <aligny>center</aligny>
+                                    <font>font_title_huge</font>
+                                    <textcolor>main_fg_90</textcolor>
+                                    <shadowcolor>main_bg_30</shadowcolor>
+                                    <label>$PARAM[label]</label>
+                                </control>
+                            </control>
+                        </include>
+                    </control>
                 </control>
             </control>
         </definition>
@@ -591,11 +620,13 @@
     </include>
 
     <!-- Switches to end the moment the groups stop moving, so the copies hand straight back to the dialog. Kodi starts both at their end state when the dialog opens -->
+    <!-- id: the list whose moves it follows, the groups unless set -->
     <include name="Animation_DialogSelect_Viewtype_Groups">
+        <param name="id">3</param>
         <param name="time">1</param>
         <param name="delay">400</param>
         <definition>
-            <animation effect="fade" start="$PARAM[start]" end="$PARAM[end]" delay="$PARAM[delay]" time="$PARAM[time]" condition="!Container(3).OnNext + !Container(3).OnPrevious" reversible="false">Conditional</animation>
+            <animation effect="fade" start="$PARAM[start]" end="$PARAM[end]" delay="$PARAM[delay]" time="$PARAM[time]" condition="!Container($PARAM[id]).OnNext + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
         </definition>
     </include>
 
@@ -840,7 +871,6 @@
                     </control>
                 </include>
             </control>
-            <include content="DialogSelect_Viewtype_Hints" condition="$PARAM[groups]" />
             <include content="DialogSelect_Viewtype_Groups" condition="$PARAM[groups]">
                 <param name="id">$PARAM[id]</param>
                 <param name="header">$PARAM[groups_header]</param>
@@ -849,6 +879,16 @@
                 <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
                 <param name="itemlayout_preview">$PARAM[itemlayout_preview]</param>
             </include>
+            <include content="DialogSelect_Viewtype_Scroll_Name" condition="$PARAM[groups]">
+                <param name="id">3</param>
+                <param name="label">$INFO[Container(3).ListItem.Label]</param>
+            </include>
+            <!-- The view name while the views move, turned off for now -->
+            <include content="DialogSelect_Viewtype_Scroll_Name" condition="false">
+                <param name="id">$PARAM[id]</param>
+                <param name="label">$INFO[Container($PARAM[id]).ListItem.Label]</param>
+            </include>
+            <include content="DialogSelect_Viewtype_Hints" condition="$PARAM[groups]" />
         </definition>
     </include>
 
