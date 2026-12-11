@@ -2302,6 +2302,74 @@
         </include>
     </include>
 
+    <!-- State of the setting that a SkinVariables direct group list item acts as, set by the script as SettingType, SettingLabel2,
+         SettingSelected and SettingEnabled item properties. Place inside the item's text inset -->
+    <include name="Object_ListItem_SettingValue">
+        <param name="selected">false</param>
+        <param name="textcolor">main_fg</param>
+        <definition>
+            <include content="Object_ListItem_SettingValue_Parts" condition="!$PARAM[selected]">
+                <param name="color">$PARAM[textcolor]_70</param>
+                <visible>!String.IsEmpty(ListItem.Property(SettingEnabled))</visible>
+            </include>
+            <include content="Object_ListItem_SettingValue_Parts" condition="$PARAM[selected]">
+                <param name="color">$VAR[ColorSelected]</param>
+                <visible>!String.IsEmpty(ListItem.Property(SettingEnabled))</visible>
+            </include>
+            <include content="Object_ListItem_SettingValue_Parts">
+                <param name="color">$PARAM[textcolor]_30</param>
+                <visible>String.IsEmpty(ListItem.Property(SettingEnabled))</visible>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Secondary label right aligned and centred, inset by the radio image after it for radiobuttons.
+         Plain groups only: children of a grouplist in a list layout read ListItem from the focused item, not their own item -->
+    <include name="Object_ListItem_SettingValue_Parts">
+        <definition>
+            <control type="group">
+                <nested />
+                <include content="Object_ListItem_SettingValue_Label">
+                    <param name="color">$PARAM[color]</param>
+                    <param name="right">0</param>
+                    <visible>!String.IsEqual(ListItem.Property(SettingType),radiobutton)</visible>
+                </include>
+                <control type="group">
+                    <visible>String.IsEqual(ListItem.Property(SettingType),radiobutton)</visible>
+                    <include content="Object_ListItem_SettingValue_Label">
+                        <param name="color">$PARAM[color]</param>
+                        <param name="right">60</param>
+                    </include>
+                    <control type="group">
+                        <right>0</right>
+                        <width>40</width>
+                        <include content="Object_IsSelected_Checkmark">
+                            <param name="selected">!String.IsEmpty(ListItem.Property(SettingSelected))</param>
+                            <param name="color_off">$PARAM[color]</param>
+                            <param name="color_on">$PARAM[color]</param>
+                        </include>
+                    </control>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Object_ListItem_SettingValue_Label">
+        <definition>
+            <control type="label">
+                <nested />
+                <right>$PARAM[right]</right>
+                <width>240</width>
+                <align>right</align>
+                <aligny>center</aligny>
+                <font>font_main</font>
+                <textcolor>$PARAM[color]</textcolor>
+                <selectedcolor>$PARAM[color]</selectedcolor>
+                <label>$INFO[ListItem.Property(SettingLabel2)]</label>
+            </control>
+        </definition>
+    </include>
+
     <include name="Object_ListItem_Iconic">
         <param name="color">main_fg_90</param>
         <param name="item_h">160</param>
