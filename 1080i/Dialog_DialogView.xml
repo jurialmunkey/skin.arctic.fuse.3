@@ -584,8 +584,11 @@
             <label>$LOCALIZE[587]</label>
             <icon>special://skin/extras/icons/filter.png</icon>
             <onclick>Dialog.Close(1171,true)</onclick>
-            <onclick>AlarmClock(do_filter,Action(Filter),00:00,silent)</onclick>
-            <visible>Window.IsVisible(videos)</visible>
+            <onclick condition="Window.IsVisible(videos)">AlarmClock(do_filter,Action(Filter),00:00,silent)</onclick>
+            <onclick condition="!Window.IsVisible(videos)">SetProperty(CustomDialogSelectItems,DialogCustom_ChannelFilter_Select,Home)</onclick>
+            <onclick condition="!Window.IsVisible(videos)">SetProperty(CustomDialogSelectTitle,$LOCALIZE[587],Home)</onclick>
+            <onclick condition="!Window.IsVisible(videos)">ActivateWindow(1119)</onclick>
+            <visible>Window.IsVisible(videos) | Window.IsVisible(tvchannels) | Window.IsVisible(radiochannels)</visible>
         </item>
 
         <!-- Search -->
@@ -711,6 +714,27 @@
             <onclick>Dialog.Close(1171,true)</onclick>
             <onclick>ActivateWindow(tvsearch)</onclick>
         </item>
+    </include>
+
+    <include name="DialogCustom_ChannelFilter_Select">
+        <include content="Button_Dialog_Setting">
+            <param name="id">8001</param>
+            <param name="groupid">8101</param>
+            <param name="istext">true</param>
+            <param name="label">$LOCALIZE[19287]</param>
+            <onclick>Dialog.Close(1119,true)</onclick>
+            <onclick condition="Window.IsVisible(tvchannels)">ActivateWindow(tvchannels,pvr://channels/tv/*/)</onclick>
+            <onclick condition="Window.IsVisible(radiochannels)">ActivateWindow(radiochannels,pvr://channels/radio/*/)</onclick>
+            <onclick>AlarmClock(do_filter,Action(Filter),00:01,silent)</onclick>
+        </include>
+        <include content="Button_Dialog_Setting">
+            <param name="id">8002</param>
+            <param name="groupid">8102</param>
+            <param name="istext">true</param>
+            <param name="label">$LOCALIZE[19141]</param>
+            <onclick>Dialog.Close(1119,true)</onclick>
+            <onclick>AlarmClock(do_filter,Action(Filter),00:00,silent)</onclick>
+        </include>
     </include>
 
 
