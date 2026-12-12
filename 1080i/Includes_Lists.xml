@@ -437,6 +437,8 @@
         <param name="control">fixedlist</param>
         <param name="orientation">horizontal</param>
         <param name="include_movement">List_Landscape_Row_Movement</param>
+        <!-- Full size panels skin setting: the item backing fills the itemlayout with the labels on it -->
+        <param name="panel">Skin.HasSetting(View.FullPanels)</param>
         <definition>
             <include content="List_Core">
                 <param name="orientation">$PARAM[orientation]</param>
@@ -456,6 +458,9 @@
                 <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
                 <param name="hidden_button">$PARAM[hidden_button]</param>
                 <param name="use_label2">$PARAM[use_label2]</param>
+                <param name="panel">$PARAM[panel]</param>
+                <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
+                <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
                 <nested />
                 <include>$PARAM[include_movement]</include>
             </include>
@@ -463,9 +468,12 @@
     </include>
 
     <!-- Landscape Wall: the landscape row at the smaller wall size -->
+    <!-- Full size panels drop the 5 taller rows that line up the labels below the artwork, using the poster wall rows instead -->
     <include name="List_Landscape_Wall">
+        <!-- Full size panels skin setting: the item backing fills the itemlayout with the labels on it -->
+        <param name="panel">Skin.HasSetting(View.FullPanels)</param>
         <definition>
-            <include content="List_Landscape_Row">
+            <include content="List_Landscape_Row" condition="![$PARAM[panel]]">
                 <param name="orientation">$PARAM[orientation]</param>
                 <param name="control">$PARAM[control]</param>
                 <param name="id">$PARAM[id]</param>
@@ -474,6 +482,23 @@
                 <param name="itemlayout_w">view_landscape_wall_itemlayout_w</param>
                 <param name="itemlayout_h">view_landscape_wall_itemlayout_h</param>
                 <param name="diffuse">diffuse/landscape_w320_h180.png</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <param name="panel">false</param>
+                <!-- Kept before nested so it takes priority over the shared wall bottom -->
+                <bottom>view_small_wall_bottom</bottom>
+                <nested />
+            </include>
+            <include content="List_Landscape_Row" condition="$PARAM[panel]">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_landscape_wall_item_w</param>
+                <param name="item_h">view_landscape_wall_item_h</param>
+                <param name="itemlayout_w">view_landscape_wall_itemlayout_w</param>
+                <param name="itemlayout_h">view_poster_wall_itemlayout_h</param>
+                <param name="panel">true</param>
+                <param name="panel_diffuse">diffuse/landscape_w320_h180_top.png</param>
+                <param name="panel_generic_diffuse">diffuse/landscape_w320_h265.png</param>
                 <param name="offset_y">$PARAM[offset_y]</param>
                 <!-- Kept before nested so it takes priority over the shared wall bottom -->
                 <bottom>view_small_wall_bottom</bottom>
@@ -833,6 +858,8 @@
         <param name="orientation">horizontal</param>
         <param name="use_movement">true</param>
         <param name="control">fixedlist</param>
+        <!-- Full size panels skin setting: the item backing fills the itemlayout with the labels on it -->
+        <param name="panel">Skin.HasSetting(View.FullPanels)</param>
         <definition>
             <include content="List_Core">
                 <param name="orientation">$PARAM[orientation]</param>
@@ -846,6 +873,9 @@
                 <param name="offset_y">$PARAM[offset_y]</param>
                 <param name="variation">$PARAM[variation]</param>
                 <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="panel">$PARAM[panel]</param>
+                <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
+                <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
                 <param name="itemlayout_include">Layout_Square</param>
                 <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
                 <param name="hidden_button">$PARAM[hidden_button]</param>
@@ -867,6 +897,9 @@
                 <param name="itemlayout_w">view_poster_wall_itemlayout_w</param>
                 <param name="itemlayout_h">view_poster_wall_itemlayout_h</param>
                 <param name="diffuse">diffuse/square_w185_h185.png</param>
+                <param name="panel_diffuse">diffuse/square_w185_h185_top.png</param>
+                <param name="panel_generic_diffuse">diffuse/poster_w185_h265.png</param>
+                <param name="panel">$PARAM[panel]</param>
                 <param name="offset_y">$PARAM[offset_y]</param>
                 <!-- Kept before nested so it takes priority over the shared wall bottom -->
                 <bottom>view_small_wall_bottom</bottom>
@@ -1006,6 +1039,9 @@
                             <param name="poster_left">$PARAM[poster_left]</param>
                             <param name="artwork">$PARAM[artwork]</param>
                             <param name="generic_size">$PARAM[generic_size]</param>
+                            <param name="panel">$PARAM[panel]</param>
+                            <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
+                            <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
                         </include>
                     </control>
                 </itemlayout>
@@ -1037,6 +1073,9 @@
                     <param name="poster_left">$PARAM[poster_left]</param>
                     <param name="artwork">$PARAM[artwork]</param>
                     <param name="generic_size">$PARAM[generic_size]</param>
+                    <param name="panel">$PARAM[panel]</param>
+                    <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
+                    <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
                 </include>
                 <!-- Custom focused layout: a different item width and layout for the focused item (e.g. Shelf) -->
                 <include content="List_Core_FocusedLayout" condition="$PARAM[focusedlayout_custom]">
@@ -1067,6 +1106,9 @@
                     <param name="poster_left">$PARAM[poster_left]</param>
                     <param name="artwork">$PARAM[artwork]</param>
                     <param name="generic_size">$PARAM[generic_size]</param>
+                    <param name="panel">$PARAM[panel]</param>
+                    <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
+                    <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
                 </include>
             </control>
         </definition>
@@ -1110,6 +1152,9 @@
                             <param name="poster_left">$PARAM[poster_left]</param>
                             <param name="artwork">$PARAM[artwork]</param>
                             <param name="generic_size">$PARAM[generic_size]</param>
+                            <param name="panel">$PARAM[panel]</param>
+                            <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
+                            <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
                         </include>
                     </control>
                     <control type="group">
@@ -1135,6 +1180,9 @@
                             <param name="poster_left">$PARAM[poster_left]</param>
                             <param name="artwork">$PARAM[artwork]</param>
                             <param name="generic_size">$PARAM[generic_size]</param>
+                            <param name="panel">$PARAM[panel]</param>
+                            <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
+                            <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
                         </include>
                     </control>
                 </control>

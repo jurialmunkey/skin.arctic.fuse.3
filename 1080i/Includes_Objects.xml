@@ -516,12 +516,20 @@
         <param name="generic_size">standard</param>
         <param name="filmstrip_axis">Horizontal</param>
         <param name="include_labels">true</param>
+        <!-- Full size panel: the artwork keeps the item_h top of the panel. The generic tile fills the whole panel with generic_diffuse like a poster
+             when its style carries the title (Exp_Generic_HasLabel), and otherwise keeps to the artwork -->
+        <param name="panel">false</param>
+        <param name="panel_generic_size">medium</param>
         <definition>
 
             <control type="group">
 
+                <include content="Object_Height" condition="$PARAM[panel]">
+                    <param name="height">$PARAM[item_h]</param>
+                </include>
+
                 <include content="Object_Visible" condition="$PARAM[include_generic]">
-                    <param name="visible">![[String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.Property(DBType),genre)] | [String.IsEqual(ListItem.DBType,studio) | String.IsEqual(ListItem.Property(DBType),studio)] | [String.IsEqual(ListItem.DBType,country) | String.IsEqual(ListItem.Property(DBType),country)] | [String.IsEmpty(ListItem.$PARAM[main_artwork]) + [String.StartsWith(ListItem.Icon,Default) | [String.IsEmpty(ListItem.Icon) + [String.IsEmpty(ListItem.DBType) | $EXP[Exp_ListItem_IsPerson]]]]]]</param>
+                    <param name="visible">![$EXP[Exp_ListItem_IsGenericType] | [String.IsEmpty(ListItem.$PARAM[main_artwork]) + $EXP[Exp_ListItem_HasDefaultIcon]]]</param>
                 </include>
 
                 <include content="Object_Layout_Image_Circle" condition="$PARAM[include_discart]">
@@ -542,13 +550,33 @@
                 </include>
             </control>
 
-            <include content="Object_Layout_Image_Generic" condition="$PARAM[include_generic]">
+            <include content="Object_Layout_Image_Generic" condition="$PARAM[include_generic] + ![$PARAM[panel]]">
                 <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="generic_size">$PARAM[generic_size]</param>
                 <param name="filmstrip_axis">$PARAM[filmstrip_axis]</param>
                 <param name="main_artwork">$PARAM[main_artwork]</param>
                 <param name="selected">$PARAM[selected]</param>
                 <param name="include_labels">$PARAM[include_labels]</param>
+            </include>
+            <include content="Object_Layout_Image_Generic" condition="$PARAM[include_generic] + $PARAM[panel] + $EXP[Exp_Generic_HasLabel]">
+                <param name="diffuse">$PARAM[generic_diffuse]</param>
+                <param name="generic_size">$PARAM[panel_generic_size]</param>
+                <param name="filmstrip_axis">$PARAM[filmstrip_axis]</param>
+                <param name="main_artwork">$PARAM[main_artwork]</param>
+                <param name="selected">$PARAM[selected]</param>
+                <param name="include_labels">$PARAM[include_labels]</param>
+            </include>
+            <include content="Object_Control" condition="$PARAM[include_generic] + $PARAM[panel] + !$EXP[Exp_Generic_HasLabel]">
+                <param name="control">group</param>
+                <height>$PARAM[item_h]</height>
+                <include content="Object_Layout_Image_Generic">
+                    <param name="diffuse">$PARAM[diffuse]</param>
+                    <param name="generic_size">$PARAM[generic_size]</param>
+                    <param name="filmstrip_axis">$PARAM[filmstrip_axis]</param>
+                    <param name="main_artwork">$PARAM[main_artwork]</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="include_labels">$PARAM[include_labels]</param>
+                </include>
             </include>
         </definition>
     </include>
@@ -560,7 +588,7 @@
         <definition>
             <control type="group">
 
-                <visible>[String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.Property(DBType),genre)] | [String.IsEqual(ListItem.DBType,studio) | String.IsEqual(ListItem.Property(DBType),studio)] | [String.IsEqual(ListItem.DBType,country) | String.IsEqual(ListItem.Property(DBType),country)] | [String.IsEmpty(ListItem.$PARAM[main_artwork]) + [String.StartsWith(ListItem.Icon,Default) | [String.IsEmpty(ListItem.Icon) + [String.IsEmpty(ListItem.DBType) | $EXP[Exp_ListItem_IsPerson]]]]]</visible>
+                <visible>$EXP[Exp_ListItem_IsGenericType] | [String.IsEmpty(ListItem.$PARAM[main_artwork]) + $EXP[Exp_ListItem_HasDefaultIcon]]</visible>
 
                 <include content="Object_Generic_Textured" condition="![Skin.String(Generic.Style,filmstrip) | Skin.String(Generic.Style,reflection) | Skin.String(Generic.Style,aperture) | Skin.String(Generic.Style,contour) | Skin.String(Generic.Style,halftone) | Skin.String(Generic.Style,blueprint) | Skin.String(Generic.Style,sunburst) | Skin.String(Generic.Style,quarter) | Skin.String(Generic.Style,fan) | Skin.String(Generic.Style,reveal) | Skin.String(Generic.Style,wallpaper) | Skin.String(Generic.Style,divided) | Skin.String(Generic.Style,tilt) | Skin.String(Generic.Style,plinth) | Skin.String(Generic.Style,plain)]">
                     <param name="style">orbit</param>
@@ -1675,12 +1703,13 @@
 
     <include name="Object_ProgressLine">
         <param name="progress">ListItem.Progress</param>
+        <param name="centerbottom">-15</param>
         <definition>
             <control type="progress">
                 <height>4</height>
                 <left>0</left>
                 <right>0</right>
-                <centerbottom>-15</centerbottom>
+                <centerbottom>$PARAM[centerbottom]</centerbottom>
                 <texturebg colordiffuse="main_fg_12" border="12,0,12,0">progress/progress-nib.png</texturebg>
                 <include content="Texture_Progress_Mid">
                     <param name="colordiffuse">main_logo</param>
