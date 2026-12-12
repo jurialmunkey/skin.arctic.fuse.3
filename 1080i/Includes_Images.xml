@@ -216,6 +216,12 @@
 
     <expression name="Exp_ListItem_IsPerson">[String.IsEqual(ListItem.DBType,actor) | String.IsEqual(ListItem.DBType,director) | String.IsEqual(ListItem.Property(tmdb_type),person)]</expression>
 
+    <!-- Generic tile shows for these types, or for a default icon without the layout's main artwork (Object_Layout_Image_Icon) -->
+    <expression name="Exp_ListItem_IsGenericType">[[String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.Property(DBType),genre)] | [String.IsEqual(ListItem.DBType,studio) | String.IsEqual(ListItem.Property(DBType),studio)] | [String.IsEqual(ListItem.DBType,country) | String.IsEqual(ListItem.Property(DBType),country)]]</expression>
+    <!-- Generic tile styles that carry the item's title on the tile -->
+    <expression name="Exp_Generic_HasLabel">[Skin.String(Generic.Style,quarter) | Skin.String(Generic.Style,divided) | Skin.String(Generic.Style,plinth)]</expression>
+    <expression name="Exp_ListItem_HasDefaultIcon">[String.StartsWith(ListItem.Icon,Default) | [String.IsEmpty(ListItem.Icon) + [String.IsEmpty(ListItem.DBType) | $EXP[Exp_ListItem_IsPerson]]]]</expression>
+
     <!-- Generic tile icon: keeps a specific icon and replaces the plain folder with one for the item's type -->
     <variable name="Image_Generic_Icon">
         <value condition="!String.IsEmpty(ListItem.Icon) + !String.IsEqual(ListItem.Icon,DefaultFolder.png)">$INFO[ListItem.Icon]</value>

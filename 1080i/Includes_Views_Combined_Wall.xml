@@ -143,21 +143,26 @@
         </definition>
     </include>
 
+    <!-- Combined Wall Navigation: up from the top row and down from the bottom row already return to the category selector -->
+    <include name="View_Combined_Wall_Navigation_Horizontal">
+        <include content="View_Wall_Navigation_Horizontal">
+            <param name="onupdown">false</param>
+        </include>
+    </include>
+
     <include name="View_Combined_Wall">
         <definition>
             <control type="group">
                 <visible>Control.IsVisible(55$PARAM[id])</visible>
                 <control type="group">
 
-                    <include content="$PARAM[include]">
+                    <include content="List_Wall_Panel">
                         <param name="id">56$PARAM[id]</param>
-                        <param name="control">panel</param>
-                        <param name="orientation">vertical</param>
-                        <param name="offset_y">40</param>
-                        <preloaditems>0</preloaditems>
+                        <param name="include">$PARAM[include]</param>
+                        <param name="vertical_navigation">View_Wall_Navigation_Vertical</param>
+                        <param name="horizontal_navigation">View_Combined_Wall_Navigation_Horizontal</param>
                         <top>290</top>
                         <bottom>-40</bottom>
-                        <pagecontrol>64</pagecontrol>
 
                         <include content="Action_View_Movement_OnBack">
                             <param name="id">56$PARAM[id]</param>
@@ -171,8 +176,6 @@
 
                         <ondown>SetFocus(56$PARAM[id],0,absolute)</ondown>
                         <ondown>55$PARAM[id]</ondown>
-                        <onright>611</onright>
-                        <include>Action_View_Movement_OnLeft</include>
 
                         <animation type="Conditional" reversible="false" condition="Container(56$PARAM[id]).IsUpdating">
                             <effect type="fade" start="100" end="0" time="200" delay="600" />

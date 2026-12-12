@@ -360,31 +360,13 @@
         </definition>
     </include>
 
-    <!-- Fake dialog drawn inside a settings window, such as the open group of the skin settings. It has no close button as Close would
-         close the window rather than the fake dialog. The caller nests Settings_PopupDialog_Body in it.
-         Conditional animations show and hide the whole dialog as one piece rather than a visible condition. Kodi stops updating the
-         visibility of controls in a hidden group, so a hidden dialog would keep the previous settings in view and focus moved into it
-         as it opens would be lost. Kodi applies a conditional animation that is already true when the window opens in its end state,
-         so the closed dialog does not play its zoom out then -->
-    <include name="Settings_PopupDialog">
-        <param name="visible">true</param>
+    <!-- Frame of the SkinVariables skinsettings dialog that shows the settings of the opened group. The caller nests Settings_GroupDialog_Body in it -->
+    <include name="Settings_GroupDialog">
         <definition>
-            <control type="group">
-                <include content="Animation_Fade_In">
-                    <param name="condition">$PARAM[visible]</param>
-                </include>
-                <include content="Animation_Fade_Out">
-                    <param name="condition">![$PARAM[visible]]</param>
-                </include>
-                <include>Part_Dim_Overlay</include>
-            </control>
+            <include>Part_Dim_Overlay</include>
             <control type="group">
                 <include>Dimension_DialogWideMenu</include>
-                <include content="Animation_BounceIn_Dialog">
-                    <param name="conditional_show">$PARAM[visible]</param>
-                    <param name="conditional_hide">![$PARAM[visible]]</param>
-                    <param name="windowopen_condition">false</param>
-                </include>
+                <include>Animation_BounceIn_Dialog</include>
                 <include content="Part_Background_Panel">
                     <param name="dialog_size">Dimension_DialogWideMenu</param>
                 </include>
@@ -403,21 +385,18 @@
         </definition>
     </include>
 
-    <!-- Padded body of a Settings_PopupDialog. The caller nests a group sized with Size_Group_Body to place the controls below the header -->
-    <include name="Settings_PopupDialog_Body">
+    <!-- Padded body of a Settings_GroupDialog. The caller nests a group sized with Size_Group_Body to place the controls below the header -->
+    <include name="Settings_GroupDialog_Body">
         <control type="group">
             <include>Size_Dialog_Pad</include>
             <nested />
         </control>
     </include>
 
-    <!-- Up and down from the skin settings search box and tags button move to the last and first settings in view, which the script
-         sets as window properties, while a group is open, and to the group list otherwise -->
+    <!-- Up and down from the skin settings search box and tags button move to the group list -->
     <include name="Settings_SearchBox_Navigation">
-        <onup condition="$EXP[Exp_SkinSettings_IsGroupOpen]">SetFocus($INFO[Window.Property(SkinVariables.SkinSettings.BottomControlID)])</onup>
-        <onup condition="!$EXP[Exp_SkinSettings_IsGroupOpen]">21</onup>
-        <ondown condition="$EXP[Exp_SkinSettings_IsGroupOpen]">SetFocus($INFO[Window.Property(SkinVariables.SkinSettings.TopControlID)])</ondown>
-        <ondown condition="!$EXP[Exp_SkinSettings_IsGroupOpen]">21</ondown>
+        <onup>21</onup>
+        <ondown>21</ondown>
     </include>
 
     <!-- Button of a Settings_SearchBox. The script configures it in place through its nested content -->

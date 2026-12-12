@@ -141,9 +141,6 @@
 
     <!-- SkinVariables skin settings: the search category (-200) is selected. A search or tag selects it and leaving it clears the search -->
     <expression name="Exp_SkinSettings_IsSearchCategory">String.IsEqual(Window.Property(SkinVariables.SkinSettings.Category),SkinVariables.Search)</expression>
-    <!-- SkinVariables skin settings: a group from the group list (21) is open, so its settings (5) show in the popup dialog.
-         Back, focus on a category or the group list, or a new search or tag closes it -->
-    <expression name="Exp_SkinSettings_IsGroupOpen">!String.IsEmpty(Window.Property(SkinVariables.SkinSettings.GroupOpen))</expression>
 
     <!-- Add-on browser: the search box (6100) has text and its results panel (6200) has items -->
     <expression name="Exp_AddonBrowser_HasSearchResults">!String.IsEmpty(Control.GetLabel(6100).index(1)) + !Integer.IsEqual(Container(6200).NumItems,0)</expression>
@@ -242,6 +239,9 @@
     <expression name="Exp_ListItem_HasDetails">[!String.IsEmpty(ListItem.Property(role)) | !String.IsEmpty(ListItem.Label2) | [[!String.IsEmpty(ListItem.Artist) | !String.IsEmpty(ListItem.AlbumArtist)] + !String.IsEqual(ListItem.DBType,artist)]]</expression>
 
     <expression name="Exp_ListItem_HasLowerDetails">[$EXP[Exp_ListItem_HasDetails] | !String.IsEmpty(ListItem.Property(job)) | !String.IsEmpty(ListItem.Property(character)) | !String.IsEmpty(ListItem.Property(department)) | !String.IsEmpty(ListItem.ChannelName) | [!String.IsEmpty(ListItem.TvShowTitle) + !String.IsEqual(ListItem.Title,ListItem.TvShowTitle) + !String.IsEqual(ListItem.DBType,tvshow)] | !String.IsEmpty(ListItem.Genre) | !String.IsEmpty(ListItem.Premiered) | !String.IsEmpty(ListItem.PictureResolution) | !String.IsEmpty(ListItem.Date) | !String.IsEmpty(ListItem.AddonType) | !String.IsEmpty(ListItem.AddonVersion) | !String.IsEmpty(ListItem.Property(widget))]</expression>
+
+    <!-- Show only the main label when the second label is empty or repeats it -->
+    <expression name="Exp_ListItem_IsSingleLabel">[String.IsEmpty(ListItem.Label2) | String.IsEqual(ListItem.Label2,ListItem.Label)] + String.IsEmpty(ListItem.Property(Event.Description))</expression>
 
     <expression name="Exp_ListItem_HasBanner">[!String.IsEmpty(ListItem.Art(banner)) | !String.IsEmpty(ListItem.Art(season.banner)) | !String.IsEmpty(ListItem.Art(tvshow.banner))]</expression>
 
