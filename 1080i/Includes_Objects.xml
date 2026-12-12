@@ -562,7 +562,7 @@
 
                 <visible>[String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.Property(DBType),genre)] | [String.IsEqual(ListItem.DBType,studio) | String.IsEqual(ListItem.Property(DBType),studio)] | [String.IsEqual(ListItem.DBType,country) | String.IsEqual(ListItem.Property(DBType),country)] | [String.IsEmpty(ListItem.$PARAM[main_artwork]) + [String.StartsWith(ListItem.Icon,Default) | [String.IsEmpty(ListItem.Icon) + [String.IsEmpty(ListItem.DBType) | $EXP[Exp_ListItem_IsPerson]]]]]</visible>
 
-                <include content="Object_Generic_Textured" condition="![Skin.String(Generic.Style,filmstrip) | Skin.String(Generic.Style,reflection) | Skin.String(Generic.Style,aperture) | Skin.String(Generic.Style,contour) | Skin.String(Generic.Style,halftone) | Skin.String(Generic.Style,blueprint) | Skin.String(Generic.Style,sunburst) | Skin.String(Generic.Style,cornerarc) | Skin.String(Generic.Style,fan) | Skin.String(Generic.Style,reveal) | Skin.String(Generic.Style,wallpaper) | Skin.String(Generic.Style,divided) | Skin.String(Generic.Style,echo) | Skin.String(Generic.Style,plinth) | Skin.String(Generic.Style,plain)]">
+                <include content="Object_Generic_Textured" condition="![Skin.String(Generic.Style,filmstrip) | Skin.String(Generic.Style,reflection) | Skin.String(Generic.Style,aperture) | Skin.String(Generic.Style,contour) | Skin.String(Generic.Style,halftone) | Skin.String(Generic.Style,blueprint) | Skin.String(Generic.Style,sunburst) | Skin.String(Generic.Style,quarter) | Skin.String(Generic.Style,fan) | Skin.String(Generic.Style,reveal) | Skin.String(Generic.Style,wallpaper) | Skin.String(Generic.Style,divided) | Skin.String(Generic.Style,tilt) | Skin.String(Generic.Style,plinth) | Skin.String(Generic.Style,plain)]">
                     <param name="style">orbit</param>
                     <param name="diffuse">$PARAM[diffuse]</param>
                     <param name="generic_size">$PARAM[generic_size]</param>
@@ -600,9 +600,9 @@
                     <param name="generic_size">$PARAM[generic_size]</param>
                     <param name="selected">$PARAM[selected]</param>
                 </include>
-                <include content="Object_Generic_Cornerarc" condition="Skin.String(Generic.Style,cornerarc)">
+                <include content="Object_Generic_Quarter" condition="Skin.String(Generic.Style,quarter)">
                     <param name="diffuse">$PARAM[diffuse]</param>
-                    <param name="generic_size">$PARAM[generic_size]</param>
+                    <param name="include_labels">$PARAM[include_labels]</param>
                     <param name="selected">$PARAM[selected]</param>
                 </include>
                 <include content="Object_Generic_Fan" condition="Skin.String(Generic.Style,fan)">
@@ -623,7 +623,8 @@
                 <include content="Object_Generic_Icon" condition="Skin.String(Generic.Style,plain) | [[Skin.String(Generic.Style,divided) | Skin.String(Generic.Style,plinth)] + ![$PARAM[include_labels]]]">
                     <param name="selected">$PARAM[selected]</param>
                 </include>
-                <include content="Object_Generic_Echo" condition="Skin.String(Generic.Style,echo)">
+                <include content="Object_Generic_Tilt" condition="Skin.String(Generic.Style,tilt)">
+                    <param name="diffuse">$PARAM[diffuse]</param>
                     <param name="selected">$PARAM[selected]</param>
                 </include>
                 <include content="Object_Generic_Filmstrip_$PARAM[filmstrip_axis]" condition="Skin.String(Generic.Style,filmstrip)">
@@ -650,6 +651,7 @@
         <param name="aligny">center</param>
         <param name="alpha">90</param>
         <param name="selected_variant" />
+        <param name="scalediffuse">true</param>
         <definition>
             <control type="group">
                 <centerleft>$PARAM[centerleft]</centerleft>
@@ -665,6 +667,7 @@
                     <param name="aligny">$PARAM[aligny]</param>
                     <param name="alpha">$PARAM[alpha]</param>
                     <param name="selected_variant">$PARAM[selected_variant]</param>
+                    <param name="scalediffuse">$PARAM[scalediffuse]</param>
                 </include>
             </control>
         </definition>
@@ -693,33 +696,60 @@
         </definition>
     </include>
 
-    <!-- Arcs grow from the bottom right corner, with the icon anchored inside them -->
-    <include name="Object_Generic_Cornerarc">
+    <!-- A giant faint copy centred on the top left corner, clipped by the matching media/generic/quarter mask (built by tools/generic), with the icon tucked into the bottom right -->
+    <include name="Object_Generic_Quarter">
         <param name="selected">false</param>
         <param name="fg">main_fg</param>
-        <param name="generic_size">standard</param>
+        <param name="include_labels">true</param>
         <definition>
-            <include content="Object_Generic_Textured">
-                <param name="style">cornerarc</param>
-                <param name="align">right</param>
-                <param name="aligny">bottom</param>
-                <param name="include_icon">false</param>
-                <param name="diffuse">$PARAM[diffuse]</param>
-                <param name="generic_size">$PARAM[generic_size]</param>
+            <include content="Object_Generic_Icon">
                 <param name="selected">$PARAM[selected]</param>
                 <param name="fg">$PARAM[fg]</param>
+                <param name="centerleft">0</param>
+                <param name="centertop">0</param>
+                <param name="width">140%</param>
+                <param name="height">140%</param>
+                <param name="country_size">100%</param>
+                <param name="mask">generic/quarter/$PARAM[diffuse]</param>
+                <param name="scalediffuse">false</param>
+                <param name="alpha">12</param>
+                <param name="selected_variant">_30</param>
             </include>
-            <control type="group">
-                <right>13%</right>
-                <bottom>16%</bottom>
-                <width>42%</width>
-                <height>40%</height>
-                <include content="Object_DefautIcon">
-                    <param name="selected">$PARAM[selected]</param>
-                    <param name="fg">$PARAM[fg]</param>
-                    <param name="align">right</param>
-                    <param name="aligny">bottom</param>
-                </include>
+            <include content="Object_Generic_Icon">
+                <param name="selected">$PARAM[selected]</param>
+                <param name="fg">$PARAM[fg]</param>
+                <param name="centerleft">76%</param>
+                <param name="centertop">76%</param>
+                <param name="width">30%</param>
+                <param name="height">30%</param>
+                <param name="country_size">100%</param>
+            </include>
+            <include content="Object_Generic_Label" condition="$PARAM[include_labels]">
+                <param name="selected">$PARAM[selected]</param>
+                <param name="fg">$PARAM[fg]</param>
+                <param name="centertop">40</param>
+                <param name="align">right</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Label across the tile between 20 px margins -->
+    <include name="Object_Generic_Label">
+        <param name="selected">false</param>
+        <param name="fg">main_fg</param>
+        <param name="align">center</param>
+        <definition>
+            <control type="label">
+                <left>20</left>
+                <right>20</right>
+                <centertop>$PARAM[centertop]</centertop>
+                <height>40</height>
+                <font>font_itsy_bold_spaced</font>
+                <align>$PARAM[align]</align>
+                <aligny>center</aligny>
+                <textcolor>$PARAM[fg]_70</textcolor>
+                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                <label>$INFO[ListItem.Label]</label>
             </control>
         </definition>
     </include>
@@ -1041,29 +1071,25 @@
         </definition>
     </include>
 
-    <!-- Faint larger copies step out behind the icon, staying inside the tile so they clear the rounded corners -->
-    <include name="Object_Generic_Echo">
+    <!-- A large faint copy turned behind the icon. Positive rotate angles turn counter-clockwise; the copy's media/generic/tilt mask (built by tools/generic) is turned the other way so it clips to the upright tile -->
+    <include name="Object_Generic_Tilt">
         <param name="selected">false</param>
         <param name="fg">main_fg</param>
         <definition>
-            <include content="Object_Generic_Icon">
-                <param name="selected">$PARAM[selected]</param>
-                <param name="fg">$PARAM[fg]</param>
-                <param name="width">80%</param>
-                <param name="height">80%</param>
-                <param name="country_size">100%</param>
-                <param name="alpha">06</param>
-                <param name="selected_variant">_30</param>
-            </include>
-            <include content="Object_Generic_Icon">
-                <param name="selected">$PARAM[selected]</param>
-                <param name="fg">$PARAM[fg]</param>
-                <param name="width">60%</param>
-                <param name="height">60%</param>
-                <param name="country_size">100%</param>
-                <param name="alpha">12</param>
-                <param name="selected_variant">_30</param>
-            </include>
+            <control type="group">
+                <animation effect="rotate" end="18" center="auto" condition="true">Conditional</animation>
+                <include content="Object_Generic_Icon">
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="fg">$PARAM[fg]</param>
+                    <param name="width">130%</param>
+                    <param name="height">130%</param>
+                    <param name="country_size">100%</param>
+                    <param name="mask">generic/tilt/$PARAM[diffuse]</param>
+                    <param name="scalediffuse">false</param>
+                    <param name="alpha">06</param>
+                    <param name="selected_variant">_30</param>
+                </include>
+            </control>
             <include content="Object_Generic_Icon">
                 <param name="selected">$PARAM[selected]</param>
                 <param name="fg">$PARAM[fg]</param>
@@ -1092,18 +1118,11 @@
                 <param name="width">40%</param>
                 <param name="height">4</param>
             </include>
-            <control type="label">
-                <left>20</left>
-                <right>20</right>
-                <centertop>76%</centertop>
-                <height>40</height>
-                <font>font_itsy_bold_spaced</font>
-                <align>center</align>
-                <aligny>center</aligny>
-                <textcolor>$PARAM[fg]_70</textcolor>
-                <include condition="$PARAM[selected]">Color_SelectedText</include>
-                <label>$INFO[ListItem.Label]</label>
-            </control>
+            <include content="Object_Generic_Label">
+                <param name="selected">$PARAM[selected]</param>
+                <param name="fg">$PARAM[fg]</param>
+                <param name="centertop">76%</param>
+            </include>
         </definition>
     </include>
 
@@ -1174,6 +1193,7 @@
         <param name="aligny">center</param>
         <param name="alpha">90</param>
         <param name="selected_variant" />
+        <param name="scalediffuse">true</param>
         <definition>
             <control type="group">
                 <visible>![String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.Property(DBType),genre)]</visible>
@@ -1183,14 +1203,14 @@
                     <include content="Color_SelectedImage" condition="$PARAM[selected]"><param name="variant">$PARAM[selected_variant]</param></include>
                     <colordiffuse>$PARAM[fg]_$PARAM[alpha]</colordiffuse>
                     <texture flipy="$PARAM[flipy]" diffuse="$PARAM[mask]" background="true" fallback="DefaultFolder.png">$VAR[Image_Generic_Icon]</texture>
-                    <aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]">keep</aspectratio>
+                    <aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]" scalediffuse="$PARAM[scalediffuse]">keep</aspectratio>
                 </control>
             </control>
             <control type="image">
                 <include content="Color_SelectedImage" condition="$PARAM[selected]"><param name="variant">$PARAM[selected_variant]</param></include>
                 <colordiffuse>$PARAM[fg]_$PARAM[alpha]</colordiffuse>
                 <texture flipy="$PARAM[flipy]" diffuse="$PARAM[mask]" background="true" fallback="DefaultGenre.png">$INFO[ListItem.Label,genres/,.png]</texture>
-                <aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]">keep</aspectratio>
+                <aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]" scalediffuse="$PARAM[scalediffuse]">keep</aspectratio>
                 <visible>[String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.Property(DBType),genre)]</visible>
             </control>
             <control type="image">
@@ -1201,14 +1221,14 @@
                 <include content="Color_SelectedImage" condition="$PARAM[selected]"><param name="variant">$PARAM[selected_variant]</param></include>
                 <colordiffuse>$PARAM[fg]_$PARAM[alpha]</colordiffuse>
                 <texture flipy="$PARAM[flipy]" diffuse="$PARAM[mask]" background="true" fallback="DefaultCountry.png">$INFO[ListItem.Label,resource://resource.images.moviecountryicons.maps/,.png]</texture>
-                <aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]">keep</aspectratio>
+                <aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]" scalediffuse="$PARAM[scalediffuse]">keep</aspectratio>
                 <visible>[String.IsEqual(ListItem.DBType,country) | String.IsEqual(ListItem.Property(DBType),country)]</visible>
             </control>
             <control type="image">
                 <include content="Color_SelectedImage" condition="$PARAM[selected]"><param name="variant">$PARAM[selected_variant]</param></include>
                 <colordiffuse>$PARAM[fg]_$PARAM[alpha]</colordiffuse>
                 <texture flipy="$PARAM[flipy]" diffuse="$PARAM[mask]" background="true" fallback="DefaultStudios.png">$INFO[ListItem.Label,resource://resource.images.studios.white/,.png]</texture>
-                <aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]">keep</aspectratio>
+                <aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]" scalediffuse="$PARAM[scalediffuse]">keep</aspectratio>
                 <visible>[String.IsEqual(ListItem.DBType,studio) | String.IsEqual(ListItem.Property(DBType),studio)]</visible>
             </control>
         </definition>
