@@ -39,6 +39,7 @@
                                 <param name="category">Statistics</param>
                                 <param name="label">$LOCALIZE[31251]</param>
                                 <param name="onclick">ActivateWindow(videos)</param>
+                                <visible>!$EXP[Exp_Settings_JellyConHistory] | Integer.IsGreater(Container(8505).NumItems,0)</visible>
                                 <onright>8506</onright>
                             </include>
                             <include content="Settings_Category_Button">
@@ -363,7 +364,23 @@
                                 <bottom>-10</bottom>
                                 <itemgap>-60</itemgap>
                                 <orientation>vertical</orientation>
-                                <include content="Settings_Statistics_WatchedOn">
+                                <include content="Settings_Statistics_WatchedOn" condition="$EXP[Exp_Settings_JellyConHistory]">
+                                    <param name="id">8501</param>
+                                    <param name="onup">8501</param>
+                                    <param name="ondown">8502</param>
+                                    <param name="label">$LOCALIZE[342]</param>
+                                    <param name="item_type">Movie</param>
+                                    <param name="media_type">movies</param>
+                                </include>
+                                <include content="Settings_Statistics_WatchedOn" condition="$EXP[Exp_Settings_JellyConHistory]">
+                                    <param name="id">8502</param>
+                                    <param name="onup">8501</param>
+                                    <param name="ondown">8502</param>
+                                    <param name="label">$LOCALIZE[20360]</param>
+                                    <param name="item_type">Episode</param>
+                                    <param name="media_type">episodes</param>
+                                </include>
+                                <include content="Settings_Statistics_WatchedOn" condition="!$EXP[Exp_Settings_JellyConHistory]">
                                     <param name="id">8501</param>
                                     <param name="onup">8501</param>
                                     <param name="ondown">8502</param>
@@ -371,7 +388,7 @@
                                     <param name="year">$INFO[System.Date(yyyy)]</param>
                                     <param name="month">0</param>
                                 </include>
-                                <include content="Settings_Statistics_WatchedOn">
+                                <include content="Settings_Statistics_WatchedOn" condition="!$EXP[Exp_Settings_JellyConHistory]">
                                     <param name="id">8502</param>
                                     <param name="onup">8501</param>
                                     <param name="ondown">8503</param>
@@ -379,7 +396,7 @@
                                     <param name="year">$INFO[System.Date(yyyy)]</param>
                                     <param name="month">-1</param>
                                 </include>
-                                <include content="Settings_Statistics_WatchedOn">
+                                <include content="Settings_Statistics_WatchedOn" condition="!$EXP[Exp_Settings_JellyConHistory]">
                                     <param name="id">8503</param>
                                     <param name="onup">8502</param>
                                     <param name="ondown">8503</param>
@@ -392,12 +409,6 @@
 
                         <control type="group">
                             <visible>String.IsEqual(Window(Home).Property(Settings.Main.Category),Statistics)</visible>
-
-                            <control type="list" id="8505">
-                                <include>Object_Hidden_List_Definition</include>
-                                <content>plugin://plugin.video.themoviedb.helper/?info=trakt_history_stats&amp;tmdb_type=both&amp;period=month&amp;months=8&amp;sort_how=asc</content>
-                                <onfocus>SetFocus(33)</onfocus>
-                            </control>
 
                             <control type="grouplist">
                                 <pagecontrol>65</pagecontrol>
@@ -494,5 +505,11 @@
             </include>
         </include>
 
+        <!-- The monthly totals must load before the Statistics category becomes visible. -->
+        <control type="list" id="8505">
+            <include>Object_Hidden_List_Definition</include>
+            <enable>false</enable>
+            <content>plugin://plugin.video.themoviedb.helper/?info=trakt_history_stats&amp;tmdb_type=both&amp;period=month&amp;months=8&amp;sort_how=asc</content>
+        </control>
     </controls>
 </window>
