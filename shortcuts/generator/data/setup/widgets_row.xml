@@ -52,7 +52,14 @@
             <value>{item_label}</value>
         </rule>
     </rules>
+    <value name="launcher">
+        <datafile>generator/data/setup/launcher.xml</datafile>
+    </value>
     <rules name="widget_path">
+        <rule>
+            <condition>{launcher:.1}!=</condition>
+            <value />
+        </rule>
         <rule>
             <condition>{item_path}==Weather</condition>
             <value>-</value>
@@ -198,13 +205,11 @@
         </rule>
     </rules>
     <value name="widget_detailed">False</value>
-    <rules name="widget_custom_content">
-        <rule>
-            <condition>{item_path}==Weather</condition>
-            <value><![CDATA[<include>Weather_Details_HighLow_Items</include>]]></value>
-        </rule>
-    </rules>
     <rules name="widget_content_include">
+        <rule>
+            <condition>{launcher:.1}!=</condition>
+            <value>skinvariables-{item_menu}-launcher-{item_x}</value>
+        </rule>
         <rule>
             <condition>{item_path}==Weather</condition>
             <value>Weather_Details_HighLow_Items</value>
@@ -212,6 +217,22 @@
         <rule>
             <condition>True</condition>
             <value>Object_Null</value>
+        </rule>
+    </rules>
+    <rules name="widget_custom_content">
+        <rule>
+            <condition>{widget_content_include}!=Object_Null</condition>
+            <value><![CDATA[<include>{widget_content_include}</include>]]></value>
+        </rule>
+    </rules>
+    <rules name="widget_selector_action">
+        <rule>
+            <condition>{launcher:.1}!=</condition>
+            <value>{launcher}</value>
+        </rule>
+        <rule>
+            <condition>True</condition>
+            <value>ActivateWindow({widget_target},{widget_path},return)</value>
         </rule>
     </rules>
     <rules name="widget_custom_onclick">

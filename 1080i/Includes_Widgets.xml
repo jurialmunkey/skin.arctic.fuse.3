@@ -152,9 +152,15 @@
     </include>
 
     <!-- Run custom submenu shortcuts from either the widget row or a combined category selector. -->
+    <variable name="Widget_Submenu_Action">
+        <value condition="String.StartsWith(ListItem.Property(path),script://)">RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-launch-script.json,use_rules=True,path=$INFO[ListItem.Property(path)])</value>
+        <value condition="String.StartsWith(ListItem.Property(path),RunScript) | String.StartsWith(ListItem.Property(path),RunAddon)">$INFO[ListItem.Property(path)]</value>
+        <value condition="!String.IsEmpty(ListItem.Property(target))">ActivateWindow($INFO[ListItem.Property(target)],$INFO[ListItem.FolderPath],return)</value>
+        <value>$INFO[ListItem.FolderPath]</value>
+    </variable>
+
     <include name="Widget_Submenu_OnClick">
-        <onclick condition="String.IsEmpty(ListItem.Property(target))">$INFO[ListItem.FolderPath]</onclick>
-        <onclick condition="!String.IsEmpty(ListItem.Property(target))">ActivateWindow($INFO[ListItem.Property(target)],$INFO[ListItem.FolderPath],return)</onclick>
+        <onclick>$VAR[Widget_Submenu_Action]</onclick>
     </include>
 
     <!-- Play action (non-folder items) and Browse action (folder items) overrides for library type items, set for all hubs in the skin settings.
