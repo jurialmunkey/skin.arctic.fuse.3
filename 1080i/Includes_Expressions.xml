@@ -257,7 +257,10 @@
 
     <expression name="Exp_ListItem_HasMediaListColumns">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,video) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,song) | String.IsEqual(ListItem.DBType,musicvideo)]</expression>
 
-    <expression name="Exp_ListItem_HasMediaListDetails">[$EXP[Exp_ListItem_HasDetails] | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.TvShowTitle)] | [[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode)] + !String.IsEmpty(ListItem.Director)] | [[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + [!String.IsEmpty(ListItem.Property(totalepisodes)) | !String.IsEmpty(ListItem.Episode)]] | !String.IsEmpty(ListItem.Property(Artist_Genre)) | !String.IsEmpty(ListItem.Property(Artist_YearsActive))]</expression>
+    <!-- Subline set to show the genre for this item type in skin settings -->
+    <expression name="Exp_ListItem_HasSublineGenre">!String.IsEmpty(ListItem.Genre) + [[String.IsEqual(ListItem.DBType,movie) + Skin.String(Subline.Movie,Genre)] | [String.IsEqual(ListItem.DBType,tvshow) + Skin.String(Subline.TVShow,Genre)] | [String.IsEqual(ListItem.DBType,season) + Skin.String(Subline.Season,Genre)]]</expression>
+
+    <expression name="Exp_ListItem_HasMediaListDetails">[$EXP[Exp_ListItem_HasDetails] | $EXP[Exp_ListItem_HasSublineGenre] | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.TvShowTitle)] | [[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode)] + !String.IsEmpty(ListItem.Director)] | [[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + [!String.IsEmpty(ListItem.Property(totalepisodes)) | !String.IsEmpty(ListItem.Episode)]] | !String.IsEmpty(ListItem.Property(Artist_Genre)) | !String.IsEmpty(ListItem.Property(Artist_YearsActive))]</expression>
 
     <expression name="Exp_IsGenre">[String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.Property(dbtype),genre)]</expression>
 
