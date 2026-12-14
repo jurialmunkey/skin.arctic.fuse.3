@@ -119,6 +119,14 @@
     <!-- LoopBack disables the Power button -->
     <expression name="Exp_Hubs_Power_IsEnabled">[!Skin.HasSetting(HomeSwitcher.LoopBack)]</expression>
 
+    <!-- With the side menu, the edge widgets cycle hubs when the neighbouring menu item opens a hub. Power, the loopback noop and the multisearch window still bump -->
+    <expression name="Exp_Hubs_Cycle_IsEnabled">[Skin.HasSetting(HomeSwitcher.Vertical) + !Skin.HasSetting(HomeSwitcher.DisableCycleHubs) + !$EXP[Exp_Hubs_Window_IsMultiSearch]]</expression>
+    <expression name="Exp_Hubs_Cycle_Previous">[$EXP[Exp_Hubs_Cycle_IsEnabled] + String.StartsWith(Container(399).ListItem(-1).Property(action),ReplaceWindow)]</expression>
+    <expression name="Exp_Hubs_Cycle_Next">[$EXP[Exp_Hubs_Cycle_IsEnabled] + String.StartsWith(Container(399).ListItem(1).Property(action),ReplaceWindow)]</expression>
+    <!-- Direction of a hub cycle in progress, set by the edge that started it and cleared by the new hub's onload -->
+    <expression name="Exp_Hubs_Cycle_ToNext">String.IsEqual(Window(Home).Property(HubCycle.Focus),Top)</expression>
+    <expression name="Exp_Hubs_Cycle_ToPrevious">String.IsEqual(Window(Home).Property(HubCycle.Focus),Bottom)</expression>
+
     <expression name="Exp_Hubs_SlideInfo">[!String.IsEmpty(Window(Home).Property(HomeSwitcher.IsVisible)) + !Skin.HasSetting(HomeSwitcher.Vertical)]</expression>
 
     <!-- SkinVariables multisearch window, which the script loads from the window file it generates -->
@@ -157,6 +165,13 @@
     <expression name="Exp_ButtonMenu_QueuedVideo">[!Player.HasMedia + !$EXP[Exp_ButtonMenu_QueuedMusic] + Integer.IsGreater(Playlist.Length(video),1)]</expression>
     <expression name="Exp_ButtonMenu_MediaControls">[Player.HasMedia | $EXP[Exp_ButtonMenu_QueuedMusic] | $EXP[Exp_ButtonMenu_QueuedVideo]]</expression>
     <expression name="Exp_ButtonMenu_StopLiveTV">[Window.IsVisible(1170) + VideoPlayer.Content(livetv)]</expression>
+
+    <!-- Login screen (1195) users: the focused user and the startup auto login -->
+    <expression name="Exp_SkinUser_IsUserItem">[!String.IsEmpty(Container(52).ListItem.Property(slug))]</expression>
+    <expression name="Exp_SkinUser_IsDefault">[String.IsEqual(Container(52).ListItem.Property(slug),default)]</expression>
+    <expression name="Exp_SkinUser_IsAutoLogin">[String.IsEqual(Skin.String(SkinUserLogin.AutoLogin),Container(52).ListItem.Property(slug))]</expression>
+    <expression name="Exp_SkinUser_HasAutoLogin">[!Skin.HasSetting(SkinUserLogin.StartupLoginScreen)]</expression>
+    <expression name="Exp_SkinUser_AutoLoginPending">[!Skin.HasSetting(SkinUserLogin.Disabled) + !Skin.HasSetting(SkinUserLogin.StartupLoginScreen) + !String.IsEmpty(Skin.String(SkinUserLogin.AutoLogin)) + !String.IsEqual(Skin.String(SkinUserLogin.AutoLogin),Skin.String(SkinVariables.SkinUser)) + ![String.IsEqual(Skin.String(SkinUserLogin.AutoLogin),default) + [String.IsEmpty(Skin.String(SkinVariables.SkinUser)) | Skin.HasSetting(SkinVariables.SkinUsers.DisableDefaultUser)]]]</expression>
 
     <expression name="Exp_InfoDialogs_WidgetsGroup_HasFocus">[ControlGroup(5000).HasFocus()]</expression>
     <expression name="Exp_InfoDialogs_UsePersonArtwork">[String.IsEqual(ListItem.Property(tmdb_type),person) + !Skin.HasSetting(VideoInfo.Widgets.DisableOnlineGallery) + $EXP[Exp_TMDbHelper_IsData]]</expression>
@@ -217,6 +232,7 @@
     <!-- Windows / Dialogs -->
     <!-- ================= -->
     <expression name="Exp_PVRWindows">[Window.IsVisible(MyPVRGuide.xml) | Window.IsVisible(MyPVRChannels.xml) | Window.IsVisible(MyPVRTimers.xml) | Window.IsVisible(MyPVRRecordings.xml) | Window.IsVisible(MyPVRSearch.xml)]</expression>
+    <expression name="Exp_PVRViewWindows">[Window.IsVisible(MyPVRGuide.xml) | Window.IsVisible(MyPVRChannels.xml)]</expression>
 
     <expression name="Exp_InfoDialogs">[Window.IsVisible(DialogVideoInfo.xml) | Window.IsVisible(DialogMusicInfo.xml)]</expression>
 
@@ -231,12 +247,20 @@
 
     <expression name="Exp_ListItem_HasLowerDetails">[$EXP[Exp_ListItem_HasDetails] | !String.IsEmpty(ListItem.Property(job)) | !String.IsEmpty(ListItem.Property(character)) | !String.IsEmpty(ListItem.Property(department)) | !String.IsEmpty(ListItem.ChannelName) | [!String.IsEmpty(ListItem.TvShowTitle) + !String.IsEqual(ListItem.Title,ListItem.TvShowTitle) + !String.IsEqual(ListItem.DBType,tvshow)] | !String.IsEmpty(ListItem.Genre) | !String.IsEmpty(ListItem.Premiered) | !String.IsEmpty(ListItem.PictureResolution) | !String.IsEmpty(ListItem.Date) | !String.IsEmpty(ListItem.AddonType) | !String.IsEmpty(ListItem.AddonVersion) | !String.IsEmpty(ListItem.Property(widget))]</expression>
 
+    <!-- Show only the main label when the second label is empty or repeats it -->
+    <expression name="Exp_ListItem_IsSingleLabel">[String.IsEmpty(ListItem.Label2) | String.IsEqual(ListItem.Label2,ListItem.Label)] + String.IsEmpty(ListItem.Property(Event.Description))</expression>
+
+    <expression name="Exp_ListItem_HasBanner">[!String.IsEmpty(ListItem.Art(banner)) | !String.IsEmpty(ListItem.Art(season.banner)) | !String.IsEmpty(ListItem.Art(tvshow.banner))]</expression>
+
     <!-- Library types that the hub Play action and Browse action overrides apply to -->
     <expression name="Exp_Widget_Action_IsLibraryType">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)]</expression>
 
     <expression name="Exp_ListItem_HasMediaListColumns">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,video) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,song) | String.IsEqual(ListItem.DBType,musicvideo)]</expression>
 
-    <expression name="Exp_ListItem_HasMediaListDetails">[$EXP[Exp_ListItem_HasDetails] | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.TvShowTitle)] | [[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode)] + !String.IsEmpty(ListItem.Director)] | [[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + [!String.IsEmpty(ListItem.Property(totalepisodes)) | !String.IsEmpty(ListItem.Episode)]] | !String.IsEmpty(ListItem.Property(Artist_Genre)) | !String.IsEmpty(ListItem.Property(Artist_YearsActive))]</expression>
+    <!-- Subline set to show the genre for this item type in skin settings -->
+    <expression name="Exp_ListItem_HasSublineGenre">!String.IsEmpty(ListItem.Genre) + [[String.IsEqual(ListItem.DBType,movie) + Skin.String(Subline.Movie,Genre)] | [String.IsEqual(ListItem.DBType,tvshow) + Skin.String(Subline.TVShow,Genre)] | [String.IsEqual(ListItem.DBType,season) + Skin.String(Subline.Season,Genre)]]</expression>
+
+    <expression name="Exp_ListItem_HasMediaListDetails">[$EXP[Exp_ListItem_HasDetails] | $EXP[Exp_ListItem_HasSublineGenre] | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.TvShowTitle)] | [[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode)] + !String.IsEmpty(ListItem.Director)] | [[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + [!String.IsEmpty(ListItem.Property(totalepisodes)) | !String.IsEmpty(ListItem.Episode)]] | !String.IsEmpty(ListItem.Property(Artist_Genre)) | !String.IsEmpty(ListItem.Property(Artist_YearsActive))]</expression>
 
     <expression name="Exp_IsGenre">[String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.Property(dbtype),genre)]</expression>
 
@@ -281,7 +305,7 @@
     <expression name="Exp_DialogSlider_RulerDecimal">[[!Window.IsVisible(1149) + [$EXP[Exp_DialogSlider_CentreScale] | $EXP[Exp_DialogSlider_Zoom]]] | [Window.IsVisible(1149) + Player.TempoEnabled]]</expression>
     <expression name="Exp_DialogSlider_RulerSpeed">[[!Window.IsVisible(1149) + $EXP[Exp_DialogSlider_LeftScale]] | [Window.IsVisible(1149) + !Player.TempoEnabled]]</expression>
     <expression name="Exp_OSD_StreamRows">[Window.IsVisible(1146) | Window.IsVisible(1147) | Window.IsVisible(1148)]</expression>
-    <expression name="Exp_DialogSelect_Standard">[!Window.IsActive(12015) + String.IsEmpty(Window(Home).Property(SkinViewtypes.DialogIsActive)) + ![Window.IsDialogTopMost(gamevideofilter) | Window.IsDialogTopMost(gamestretchmode) | Window.IsDialogTopMost(gamesaves) | Window.IsDialogTopMost(gamevideorotation) | Window.IsDialogTopMost(ingamesaves)]]</expression>
+    <expression name="Exp_DialogSelect_Standard">[!Window.IsActive(12015) + ![Window.IsDialogTopMost(gamevideofilter) | Window.IsDialogTopMost(gamestretchmode) | Window.IsDialogTopMost(gamesaves) | Window.IsDialogTopMost(gamevideorotation) | Window.IsDialogTopMost(ingamesaves)]]</expression>
     <expression name="Exp_OSD_DialogSelect">[Window.IsVisible(fullscreenvideo) + Window.IsVisible(DialogSelect.xml) + $EXP[Exp_DialogSelect_Standard]]</expression>
     <expression name="Exp_OSD_DialogSubtitles">[Window.IsVisible(fullscreenvideo) + Window.IsVisible(DialogSubtitles.xml)]</expression>
     <expression name="Exp_DialogSubtitles_NoResults">Integer.IsEqual(Container(120).NumItems,0)</expression>

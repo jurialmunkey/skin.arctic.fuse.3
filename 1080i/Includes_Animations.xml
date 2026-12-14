@@ -376,13 +376,25 @@
         </include>
     </include>
 
+    <!-- conditional_show and conditional_hide: conditions that show and hide a dialog drawn inside a window with the same animations,
+         for dialogs that stay in place rather than using a visible condition -->
     <include name="Animation_BounceIn_Dialog">
         <param name="visible_delay">200</param>
         <param name="visible_condition">true</param>
         <param name="windowopen_delay">200</param>
         <param name="windowopen_condition">true</param>
+        <param name="conditional_show">false</param>
+        <param name="conditional_hide">false</param>
         <param name="posy">-80</param>
         <definition>
+            <animation type="Conditional" reversible="false" condition="$PARAM[conditional_show]">
+                <effect type="fade" start="0" end="100" time="300" delay="$PARAM[visible_delay]"/>
+                <effect type="slide" start="0,$PARAM[posy]" end="0" center="auto" tween="back" easing="out" time="600" delay="$PARAM[visible_delay]"/>
+            </animation>
+            <include content="Animation_Zoom_Out">
+                <param name="condition">$PARAM[conditional_hide]</param>
+                <param name="amount">95</param>
+            </include>
             <animation type="Visible" reversible="false" condition="$PARAM[visible_condition]">
                 <effect type="fade" start="0" end="100" time="300" delay="$PARAM[visible_delay]"/>
                 <effect type="slide" start="0,$PARAM[posy]" end="0" center="auto" tween="back" easing="out" time="600" delay="$PARAM[visible_delay]"/>

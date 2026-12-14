@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-    <expression name="DialogSelect_Conditional_Buttons_Expression">[[Control.IsEnabled(5) + Control.IsVisible(5)] | [Control.IsEnabled(6) + Control.IsVisible(6)] | [Control.IsEnabled(7) + Control.IsVisible(7)] | [Control.IsEnabled(8) + Control.IsVisible(8)]]</expression>
+    <expression name="DialogSelect_Conditional_Buttons_Expression">[[Control.IsEnabled(5) + Control.IsVisible(5)] |[Control.IsEnabled(7) + Control.IsVisible(7)] | [Control.IsEnabled(8) + Control.IsVisible(8)]]</expression>
 
     <include name="DialogSelect_Standard">
         <include>Part_Dim_Overlay</include>
@@ -36,7 +36,10 @@
                         <include content="Part_ItemPage">
                             <param name="id">6</param>
                         </include>
-                        <include>Part_CloseButton</include>
+                        <control type="group">
+                            <visible>!$EXP[DialogSelect_Conditional_Buttons_Expression]</visible>
+                            <include>Part_CloseButton</include>
+                        </control>
                     </control>
                     <control type="group">
                         <include>Size_Group_Body</include>
@@ -311,23 +314,440 @@
         </definition>
     </include>
 
+    <!-- The focused view drawn over the list's focused slot: item and viewid are the listitem and viewtype info it draws -->
+    <!-- left: the slot's place among the list's 1000 wide items, 1000 for the focused second item; the copies of the dialog also draw the items either side -->
     <include name="DialogSelect_Viewtype_Focus">
-        <control type="grouplist">
-            <orientation>horizontal</orientation>
-            <itemgap>0</itemgap>
+        <param name="icon" />
+        <param name="left">1000</param>
+        <param name="selected">true</param>
+        <definition>
+            <!-- A plain group, since the copies of the dialog draw it inside a list item layout -->
             <control type="group">
-                <width>1000</width>
-            </control>
-            <control type="group">
+                <left>$PARAM[left]</left>
                 <width>1000</width>
                 <height>580</height>
                 <include content="$PARAM[itemlayout_include]">
-                    <param name="selected">true</param>
-                    <param name="icon">$INFO[Container($PARAM[id]).ListItem.Icon]</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="icon">$PARAM[icon]</param>
+                    <param name="item">$PARAM[item]</param>
+                    <param name="viewid">$PARAM[viewid]</param>
+                    <param name="preview">$PARAM[itemlayout_preview]</param>
                     <param name="current">$PARAM[current]</param>
                 </include>
             </control>
-        </control>
+        </definition>
+    </include>
+
+    <!-- The dialog's backing and its padded content, which the nested parts fill -->
+    <include name="DialogSelect_Viewtype_Frame">
+        <param name="content_id">8000</param>
+        <param name="shadow">true</param>
+        <definition>
+            <include content="Part_Background_Panel">
+                <param name="dialog_size">Dimension_DialogFullMenu</param>
+                <param name="topline">false</param>
+                <param name="shadow">$PARAM[shadow]</param>
+            </include>
+            <control type="group" id="$PARAM[content_id]">
+                <include>Size_Dialog_Pad</include>
+                <include content="Part_Box">
+                    <param name="colordiffuse">dialog_bg_12</param>
+                </include>
+                <nested />
+            </control>
+        </definition>
+    </include>
+
+    <include name="DialogSelect_Viewtype_Head">
+        <param name="header_id">1</param>
+        <param name="close_button">true</param>
+        <definition>
+            <control type="group">
+                <include>Size_Group_Head</include>
+                <include content="Part_HeadText">
+                    <param name="id">$PARAM[header_id]</param>
+                    <param name="label">$PARAM[header]</param>
+                </include>
+                <include content="Part_ItemPage" condition="![$PARAM[categories] | $PARAM[groups]]">
+                    <param name="id">$PARAM[id]</param>
+                </include>
+                <include content="Part_ItemLine" condition="$PARAM[groups]">
+                    <param name="label">$PARAM[itemline]</param>
+                </include>
+                <include content="Part_CloseButton">
+                    <param name="button">$PARAM[close_button]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- The views' part of the body, between the head and the footer -->
+    <include name="DialogSelect_Viewtype_ListArea">
+        <definition>
+            <control type="group">
+                <left>0</left>
+                <right>0</right>
+                <top>20</top>
+                <bottom>20</bottom>
+                <nested />
+            </control>
+        </definition>
+    </include>
+
+    <include name="DialogSelect_Viewtype_Footer">
+        <definition>
+            <control type="group">
+                <height>105</height>
+                <bottom>-5</bottom>
+                <left>40</left>
+                <right>40</right>
+                <nested />
+            </control>
+        </definition>
+    </include>
+
+    <!-- The previous item's name and arrow at the footer's left; button: false leaves out the click area, for the copies of the dialog -->
+    <include name="DialogSelect_Viewtype_Footer_Left">
+        <param name="button">true</param>
+        <definition>
+            <include content="Object_Control" condition="$PARAM[button]">
+                <param name="control">button</param>
+                <texturenofocus />
+                <texturefocus />
+                <width>400</width>
+                <onclick>$PARAM[onclick]</onclick>
+                <visible>$PARAM[visible]</visible>
+            </include>
+            <control type="label">
+                <left>40</left>
+                <textcolor>dialog_fg_70</textcolor>
+                <align>left</align>
+                <font>font_mini</font>
+                <label>$PARAM[label]</label>
+                <visible>$PARAM[visible]</visible>
+            </control>
+            <control type="image">
+                <centerleft>0</centerleft>
+                <centertop>50%</centertop>
+                <width>40</width>
+                <height>40</height>
+                <bordersize>-12</bordersize>
+                <texture background="true" colordiffuse="dialog_fg_90">special://skin/extras/icons/circle-arrow-left.png</texture>
+                <visible>$PARAM[visible]</visible>
+            </control>
+        </definition>
+    </include>
+
+    <!-- The next item's name and arrow at the footer's right; button: false leaves out the click area, for the copies of the dialog -->
+    <include name="DialogSelect_Viewtype_Footer_Right">
+        <param name="button">true</param>
+        <definition>
+            <include content="Object_Control" condition="$PARAM[button]">
+                <param name="control">button</param>
+                <texturenofocus />
+                <texturefocus />
+                <right>0</right>
+                <width>400</width>
+                <onclick>$PARAM[onclick]</onclick>
+                <visible>$PARAM[visible]</visible>
+            </include>
+            <control type="label">
+                <right>40</right>
+                <textcolor>dialog_fg_70</textcolor>
+                <align>right</align>
+                <font>font_mini</font>
+                <label>$PARAM[label]</label>
+                <visible>$PARAM[visible]</visible>
+            </control>
+            <control type="image">
+                <centerright>0</centerright>
+                <centertop>50%</centertop>
+                <width>40</width>
+                <height>40</height>
+                <bordersize>-12</bordersize>
+                <texture background="true" colordiffuse="dialog_fg_90">special://skin/extras/icons/circle-arrow-right.png</texture>
+                <visible>$PARAM[visible]</visible>
+            </control>
+        </definition>
+    </include>
+
+    <!-- The previous group's arrow and name in the gap between the screen's top edge and the panel, the arrow outermost as in the footer -->
+    <include name="DialogSelect_Viewtype_Hint_Up">
+        <definition>
+            <control type="group">
+                <top>-100</top>
+                <height>140</height>
+                <control type="image">
+                    <centerleft>50%</centerleft>
+                    <top>20</top>
+                    <width>40</width>
+                    <height>40</height>
+                    <bordersize>-12</bordersize>
+                    <texture background="true" colordiffuse="main_fg_90">special://skin/extras/icons/circle-arrow-up.png</texture>
+                </control>
+                <control type="label">
+                    <top>60</top>
+                    <height>40</height>
+                    <textcolor>main_fg_70</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>font_mini</font>
+                    <label>$PARAM[label]</label>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- The next group's name and arrow in the gap between the panel and the screen's bottom edge -->
+    <include name="DialogSelect_Viewtype_Hint_Down">
+        <definition>
+            <control type="group">
+                <bottom>-100</bottom>
+                <height>140</height>
+                <control type="label">
+                    <bottom>60</bottom>
+                    <height>40</height>
+                    <textcolor>main_fg_70</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>font_mini</font>
+                    <label>$PARAM[label]</label>
+                </control>
+                <control type="image">
+                    <centerleft>50%</centerleft>
+                    <bottom>20</bottom>
+                    <width>40</width>
+                    <height>40</height>
+                    <bordersize>-12</bordersize>
+                    <texture background="true" colordiffuse="main_fg_90">special://skin/extras/icons/circle-arrow-down.png</texture>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- The group hints float outside the dialog and over the groups, so they skip its bounce and fade in once it has landed, then stay, names included, while the groups move. They vanish at once on close -->
+    <!-- The group list is still empty when the window opens and Kodi skips the open animation of a hidden control, so the animations go on an outer group that is always visible -->
+    <include name="DialogSelect_Viewtype_Hints">
+        <definition>
+            <control type="group">
+                <include>Dimension_DialogFullMenu</include>
+                <include content="Animation_Fade_In">
+                    <param name="type">WindowOpen</param>
+                    <param name="delay">800</param>
+                </include>
+                <include content="Animation_Fade_Out">
+                    <param name="type">WindowClose</param>
+                    <param name="time">1</param>
+                </include>
+                <control type="group">
+                    <visible>Integer.IsGreater(Container(3).NumItems,1)</visible>
+                    <include content="DialogSelect_Viewtype_Hint_Up">
+                        <param name="label">$INFO[Container(3).ListItem(-1).Label]</param>
+                    </include>
+                    <include content="DialogSelect_Viewtype_Hint_Down">
+                        <param name="label">$INFO[Container(3).ListItem(1).Label]</param>
+                    </include>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- The group or view being moved to, large and centred on the preview, shown while list id moves -->
+    <!-- It follows the dialog's frame and body down to the views' area, whose 580 high slot holds the preview -->
+    <include name="DialogSelect_Viewtype_Scroll_Name">
+        <definition>
+            <control type="group">
+                <include>Dimension_DialogFullMenu</include>
+                <include content="Animation_DialogSelect_Viewtype_Groups">
+                    <param name="id">$PARAM[id]</param>
+                    <param name="start">100</param>
+                    <param name="end">0</param>
+                </include>
+                <control type="group">
+                    <include>Size_Dialog_Pad</include>
+                    <control type="group">
+                        <include>Size_Group_Body</include>
+                        <include content="DialogSelect_Viewtype_ListArea">
+                            <control type="group">
+                                <height>580</height>
+                                <control type="label">
+                                    <left>0</left>
+                                    <right>0</right>
+                                    <centertop>50%</centertop>
+                                    <height>200</height>
+                                    <align>center</align>
+                                    <aligny>center</aligny>
+                                    <font>font_title_huge</font>
+                                    <textcolor>main_fg_90</textcolor>
+                                    <shadowcolor>main_bg_30</shadowcolor>
+                                    <label>$PARAM[label]</label>
+                                </control>
+                            </control>
+                        </include>
+                    </control>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- The focused view's name and the line below it, such as the viewtype description or which filter of how many, raised to sit centred in the space below the list -->
+    <include name="DialogSelect_Viewtype_Name">
+        <param name="subline" />
+        <param name="subline_visible">true</param>
+        <definition>
+            <control type="group">
+                <top>-20</top>
+                <height>105</height>
+                <control type="label">
+                    <left>400</left>
+                    <right>400</right>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <align>center</align>
+                    <font>font_main_bold</font>
+                    <label>$PARAM[label]</label>
+                </control>
+                <control type="textbox">
+                    <left>280</left>
+                    <right>280</right>
+                    <top>70</top>
+                    <height>80</height>
+                    <align>center</align>
+                    <aligny>top</aligny>
+                    <font>font_hint_bold</font>
+                    <textcolor>dialog_fg_30</textcolor>
+                    <label>$PARAM[subline]</label>
+                    <visible>$PARAM[subline_visible]</visible>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Switches to end the moment the groups stop moving, so the copies hand straight back to the dialog. Kodi starts both at their end state when the dialog opens -->
+    <!-- id: the list whose moves it follows, the groups unless set -->
+    <include name="Animation_DialogSelect_Viewtype_Groups">
+        <param name="id">3</param>
+        <param name="time">1</param>
+        <param name="delay">400</param>
+        <definition>
+            <animation effect="fade" start="$PARAM[start]" end="$PARAM[end]" delay="$PARAM[delay]" time="$PARAM[time]" condition="!Container($PARAM[id]).OnNext + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
+        </definition>
+    </include>
+
+    <!-- script.skinvariables fills list 3 with the viewtype groups. It hands focus straight back to the views, so the script only sees which group is selected -->
+    <!-- Each group is a copy of the dialog. While the groups move the copies scroll into place over the hidden dialog, then hand back to it once the script has shown the new group's views -->
+    <include name="DialogSelect_Viewtype_Groups">
+        <definition>
+            <control type="wraplist" id="3">
+                <!-- As wide as the views' area so the list clips the copies' side views at the panel's inner edges, as the views list does -->
+                <centerleft>50%</centerleft>
+                <width>1520</width>
+                <!-- Screen-high slots keep the copies either side off screen, with the focused slot over the whole screen -->
+                <top>-1080</top>
+                <height>3240</height>
+                <orientation>vertical</orientation>
+                <focusposition>1</focusposition>
+                <preloaditems>2</preloaditems>
+                <scrolltime tween="cubic" easing="out">400</scrolltime>
+                <onfocus>SetFocus($PARAM[id])</onfocus>
+                <include content="Animation_DialogSelect_Viewtype_Groups">
+                    <param name="start">100</param>
+                    <param name="end">0</param>
+                </include>
+                <itemlayout width="1520" height="1080">
+                    <include content="DialogSelect_Viewtype_Group">
+                        <param name="header">$PARAM[header]</param>
+                        <param name="itemline">$PARAM[itemline]</param>
+                        <param name="subline">$PARAM[subline]</param>
+                        <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                        <param name="itemlayout_preview">$PARAM[itemlayout_preview]</param>
+                    </include>
+                </itemlayout>
+                <focusedlayout width="1520" height="1080">
+                    <include content="DialogSelect_Viewtype_Group">
+                        <param name="header">$PARAM[header]</param>
+                        <param name="itemline">$PARAM[itemline]</param>
+                        <param name="subline">$PARAM[subline]</param>
+                        <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                        <param name="itemlayout_preview">$PARAM[itemlayout_preview]</param>
+                    </include>
+                </focusedlayout>
+            </control>
+        </definition>
+    </include>
+
+    <!-- A copy of the dialog as it shows a group: the group's first view focused, with its check when it is the current view, and its last and second views either side -->
+    <!-- The frame reaches past the list's edges to the dialog's full width, so the panel is drawn whole while its side views are clipped -->
+    <!-- It sits in its screen-high slot where the dialog sits on screen -->
+    <include name="DialogSelect_Viewtype_Group">
+        <definition>
+            <control type="group">
+                <left>-40</left>
+                <right>-40</right>
+                <top>100</top>
+                <bottom>100</bottom>
+                <include content="DialogSelect_Viewtype_Frame">
+                    <param name="content_id">0</param>
+                    <param name="shadow">false</param>
+                    <include content="DialogSelect_Viewtype_Head">
+                        <param name="header_id">0</param>
+                        <param name="header">$PARAM[header]</param>
+                        <param name="itemline">$PARAM[itemline]</param>
+                        <param name="categories">false</param>
+                        <param name="groups">true</param>
+                        <param name="close_button">false</param>
+                    </include>
+                    <control type="group">
+                        <include>Size_Group_Body</include>
+                        <include content="DialogSelect_Viewtype_ListArea">
+                            <!-- The views either side, faded like the views list -->
+                            <control type="group">
+                                <visible>Integer.IsGreater(ListItem.Property(Total),1)</visible>
+                                <animation effect="fade" start="100" end="50" condition="true">Conditional</animation>
+                                <include content="DialogSelect_Viewtype_Focus">
+                                    <param name="left">0</param>
+                                    <param name="selected">false</param>
+                                    <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                                    <param name="itemlayout_preview">$PARAM[itemlayout_preview]</param>
+                                    <param name="item">ListItem</param>
+                                    <param name="viewid">ListItem.Property(item.-1.icon)</param>
+                                </include>
+                                <include content="DialogSelect_Viewtype_Focus">
+                                    <param name="left">2000</param>
+                                    <param name="selected">false</param>
+                                    <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                                    <param name="itemlayout_preview">$PARAM[itemlayout_preview]</param>
+                                    <param name="item">ListItem</param>
+                                    <param name="viewid">ListItem.Property(item.1.icon)</param>
+                                </include>
+                            </control>
+                            <include content="DialogSelect_Viewtype_Focus">
+                                <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                                <param name="itemlayout_preview">$PARAM[itemlayout_preview]</param>
+                                <param name="item">ListItem</param>
+                                <param name="viewid">ListItem.Property(item.0.icon)</param>
+                                <param name="current">Integer.IsEqual(ListItem.Property(item.0.viewid),Window.Property(SkinVariables.ViewTypes.Current.ViewID))</param>
+                            </include>
+                        </include>
+                        <include content="DialogSelect_Viewtype_Footer">
+                            <include content="DialogSelect_Viewtype_Footer_Left">
+                                <param name="button">false</param>
+                                <param name="label">$INFO[ListItem.Property(item.-1.label)]</param>
+                                <param name="visible">Integer.IsGreater(ListItem.Property(Total),1)</param>
+                            </include>
+                            <include content="DialogSelect_Viewtype_Name">
+                                <param name="label">$INFO[ListItem.Property(item.0.label)]</param>
+                                <param name="subline">$PARAM[subline]</param>
+                            </include>
+                            <include content="DialogSelect_Viewtype_Footer_Right">
+                                <param name="button">false</param>
+                                <param name="label">$INFO[ListItem.Property(item.1.label)]</param>
+                                <param name="visible">Integer.IsGreater(ListItem.Property(Total),1)</param>
+                            </include>
+                        </include>
+                    </control>
+                </include>
+            </control>
+        </definition>
     </include>
 
     <include name="DialogSelect_Viewtype">
@@ -338,6 +758,13 @@
         <param name="windowopen_delay">200</param>
         <param name="categories">false</param>
         <param name="focus_in_list">false</param>
+        <param name="subline" />
+        <param name="subline_visible">true</param>
+        <param name="groups">false</param>
+        <param name="itemline" />
+        <param name="groups_header" />
+        <param name="groups_itemline" />
+        <param name="groups_subline" />
         <definition>
             <include>Part_Dim_Overlay</include>
             <control type="group">
@@ -345,284 +772,126 @@
                 <include content="Animation_BounceIn_Dialog">
                     <param name="windowopen_delay">$PARAM[windowopen_delay]</param>
                 </include>
-                <include content="Part_Background_Panel">
-                    <param name="dialog_size">Dimension_DialogFullMenu</param>
-                    <param name="topline">false</param>
+                <include content="Animation_DialogSelect_Viewtype_Groups" condition="$PARAM[groups]">
+                    <param name="start">0</param>
+                    <param name="end">100</param>
+                </include>
+                <!-- With groups the shadow is drawn apart from the panel so it fades in once the dialog swaps back in -->
+                <include content="Object_Shadow_80" condition="$PARAM[groups]">
+                    <param name="pad">-40</param>
+                    <include content="Animation_DialogSelect_Viewtype_Groups">
+                        <param name="start">0</param>
+                        <param name="end">100</param>
+                        <param name="time">400</param>
+                    </include>
                 </include>
                 <!-- Content -->
-                <control type="group" id="8000">
-                    <include>Size_Dialog_Pad</include>
+                <include content="DialogSelect_Viewtype_Frame">
+                    <param name="shadow">!$PARAM[groups]</param>
+                    <include content="DialogSelect_Viewtype_Head">
+                        <param name="header">$PARAM[header]</param>
+                        <param name="itemline">$PARAM[itemline]</param>
+                        <param name="id">$PARAM[id]</param>
+                        <param name="categories">$PARAM[categories]</param>
+                        <param name="groups">$PARAM[groups]</param>
+                    </include>
                     <control type="group">
-                        <include>Part_Panel</include>
-                        <control type="group">
-                            <include>Size_Group_Head</include>
-                            <include content="Part_HeadText">
-                                <param name="id">1</param>
-                                <param name="label">$PARAM[header]</param>
-                            </include>
-                            <include content="Part_ItemPage" condition="!$PARAM[categories]">
-                                <param name="id">$PARAM[id]</param>
-                            </include>
-                            <include>Part_CloseButton</include>
-                        </control>
-                        <control type="group">
-                            <include>Size_Group_Body</include>
-                            <include condition="$PARAM[categories]">DialogSelect_GamePreview_Categories</include>
+                        <include>Size_Group_Body</include>
+                        <include condition="$PARAM[categories]">DialogSelect_GamePreview_Categories</include>
 
-                            <control type="group">
-                                <left>0</left>
-                                <right>0</right>
-                                <top>20</top>
-                                <bottom>20</bottom>
-                                <include condition="$PARAM[categories]">DialogSelect_GamePreview_CategoryRoom</include>
+                        <include content="DialogSelect_Viewtype_ListArea">
+                            <include condition="$PARAM[categories]">DialogSelect_GamePreview_CategoryRoom</include>
 
-                                <control type="wraplist" id="$PARAM[id]">
-                                    <onup condition="$PARAM[categories]">10813</onup>
+                            <control type="wraplist" id="$PARAM[id]">
+                                <onup condition="$PARAM[categories]">10813</onup>
+                                <!-- Up and down move the group list, whose focus tells the script to show that group's views -->
+                                <onup condition="$PARAM[groups]">Control.Move(3,-1)</onup>
+                                <onup condition="$PARAM[groups]">SetFocus(3)</onup>
+                                <ondown condition="$PARAM[groups]">Control.Move(3,1)</ondown>
+                                <ondown condition="$PARAM[groups]">SetFocus(3)</ondown>
 
-                                    <animation effect="fade" start="100" end="50" condition="![$PARAM[focus_in_list]]">Conditional</animation>
-                                    <animation effect="fade" start="100" end="0" condition="![$PARAM[focus_in_list]] + !Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
-                                    <!-- Kodi says which way the filters moved to another category -->
-                                    <animation type="Conditional" condition="String.IsEqual(Window.Property(categorymove),next)" reversible="false">
-                                        <effect type="slide" start="240,0" end="0,0" time="200" tween="cubic" easing="out" />
-                                        <effect type="fade" start="0" end="100" time="200" />
-                                    </animation>
-                                    <animation type="Conditional" condition="String.IsEqual(Window.Property(categorymove),previous)" reversible="false">
-                                        <effect type="slide" start="-240,0" end="0,0" time="200" tween="cubic" easing="out" />
-                                        <effect type="fade" start="0" end="100" time="200" />
-                                    </animation>
-                                    <orientation>horizontal</orientation>
-                                    <focusposition>1</focusposition>
-                                    <preloaditems>2</preloaditems>
-                                    <itemlayout width="1000" height="580">
-                                        <include content="$PARAM[itemlayout_include]">
-                                            <param name="selected">false</param>
-                                            <param name="preview">$PARAM[itemlayout_preview]</param>
-                                        </include>
-                                    </itemlayout>
+                                <animation effect="fade" start="100" end="50" condition="![$PARAM[focus_in_list]]">Conditional</animation>
+                                <animation effect="fade" start="100" end="0" condition="![$PARAM[focus_in_list]] + !Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
+                                <!-- Kodi says which way the filters moved to another category -->
+                                <animation type="Conditional" condition="String.IsEqual(Window.Property(categorymove),next)" reversible="false">
+                                    <effect type="slide" start="240,0" end="0,0" time="200" tween="cubic" easing="out" />
+                                    <effect type="fade" start="0" end="100" time="200" />
+                                </animation>
+                                <animation type="Conditional" condition="String.IsEqual(Window.Property(categorymove),previous)" reversible="false">
+                                    <effect type="slide" start="-240,0" end="0,0" time="200" tween="cubic" easing="out" />
+                                    <effect type="fade" start="0" end="100" time="200" />
+                                </animation>
+                                <orientation>horizontal</orientation>
+                                <focusposition>1</focusposition>
+                                <preloaditems>2</preloaditems>
+                                <itemlayout width="1000" height="580">
+                                    <include content="$PARAM[itemlayout_include]">
+                                        <param name="selected">false</param>
+                                        <param name="preview">$PARAM[itemlayout_preview]</param>
+                                    </include>
+                                </itemlayout>
 
-                                    <focusedlayout width="1000" height="580">
-                                        <include content="$PARAM[itemlayout_include]">
-                                            <param name="selected">$PARAM[focus_in_list]</param>
-                                            <param name="current">$PARAM[current]</param>
-                                            <param name="preview">$PARAM[itemlayout_preview]</param>
-                                        </include>
-                                    </focusedlayout>
+                                <focusedlayout width="1000" height="580">
+                                    <include content="$PARAM[itemlayout_include]">
+                                        <param name="selected">$PARAM[focus_in_list]</param>
+                                        <param name="current">$PARAM[current]</param>
+                                        <param name="preview">$PARAM[itemlayout_preview]</param>
+                                    </include>
+                                </focusedlayout>
 
-                                    <include>$PARAM[include_content]</include>
-                                </control>
-
-                                <include content="DialogSelect_Viewtype_Focus" condition="![$PARAM[focus_in_list]]">
-                                    <param name="id">$PARAM[id]</param>
-                                    <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
-                                    <param name="current">$PARAM[current]</param>
-                                </include>
+                                <include>$PARAM[include_content]</include>
                             </control>
 
-                            <control type="group">
-                                <height>105</height>
-                                <bottom>-5</bottom>
-                                <left>40</left>
-                                <right>40</right>
+                            <include content="DialogSelect_Viewtype_Focus" condition="![$PARAM[focus_in_list]]">
+                                <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                                <param name="itemlayout_preview">$PARAM[itemlayout_preview]</param>
+                                <param name="current">$PARAM[current]</param>
+                                <param name="icon">$INFO[Container($PARAM[id]).ListItem.Icon]</param>
+                                <param name="item">Container($PARAM[id]).ListItem</param>
+                                <param name="viewid">Container($PARAM[id]).ListItem.Icon</param>
+                            </include>
+                        </include>
 
-                                <control type="button">
-                                    <texturenofocus />
-                                    <texturefocus />
-                                    <width>400</width>
-                                    <onclick>Control.Move($PARAM[id],-1)</onclick>
-                                    <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</visible>
-                                </control>
-                                <control type="label">
-                                    <left>40</left>
-                                    <textcolor>dialog_fg_70</textcolor>
-                                    <align>left</align>
-                                    <font>font_mini</font>
-                                    <label>$INFO[Container($PARAM[id]).ListItem(-1).Label]</label>
-                                    <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</visible>
-                                </control>
-                                <control type="image">
-                                    <centerleft>0</centerleft>
-                                    <centertop>50%</centertop>
-                                    <width>40</width>
-                                    <height>40</height>
-                                    <bordersize>-12</bordersize>
-                                    <texture background="true" colordiffuse="dialog_fg_90">special://skin/extras/icons/circle-arrow-left.png</texture>
-                                    <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</visible>
-                                </control>
+                        <include content="DialogSelect_Viewtype_Footer">
+                            <include content="DialogSelect_Viewtype_Footer_Left">
+                                <param name="onclick">Control.Move($PARAM[id],-1)</param>
+                                <param name="label">$INFO[Container($PARAM[id]).ListItem(-1).Label]</param>
+                                <param name="visible">Integer.IsGreater(Container($PARAM[id]).NumItems,1)</param>
+                            </include>
 
-                                <control type="label">
-                                    <left>400</left>
-                                    <right>400</right>
-                                    <textcolor>dialog_fg_90</textcolor>
-                                    <align>center</align>
-                                    <font>font_main_bold</font>
-                                    <label>$INFO[Container($PARAM[id]).ListItem.Label]</label>
-                                </control>
-                                <include content="DialogSelect_GamePreview_Position" condition="$PARAM[categories]">
-                                    <param name="id">$PARAM[id]</param>
-                                </include>
+                            <include content="DialogSelect_Viewtype_Name">
+                                <param name="label">$INFO[Container($PARAM[id]).ListItem.Label]</param>
+                                <param name="subline">$PARAM[subline]</param>
+                                <param name="subline_visible">$PARAM[subline_visible]</param>
+                            </include>
 
-                                <control type="button">
-                                    <texturenofocus />
-                                    <texturefocus />
-                                    <right>0</right>
-                                    <width>400</width>
-                                    <onclick>Control.Move($PARAM[id],1)</onclick>
-                                    <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</visible>
-                                </control>
-                                <control type="label">
-                                    <right>40</right>
-                                    <textcolor>dialog_fg_70</textcolor>
-                                    <align>right</align>
-                                    <font>font_mini</font>
-                                    <label>$INFO[Container($PARAM[id]).ListItem(1).Label]</label>
-                                    <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</visible>
-                                </control>
-                                <control type="image">
-                                    <centerright>0</centerright>
-                                    <centertop>50%</centertop>
-                                    <width>40</width>
-                                    <height>40</height>
-                                    <bordersize>-12</bordersize>
-                                    <texture background="true" colordiffuse="dialog_fg_90">special://skin/extras/icons/circle-arrow-right.png</texture>
-                                    <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</visible>
-                                </control>
-                            </control>
-                        </control>
+                            <include content="DialogSelect_Viewtype_Footer_Right">
+                                <param name="onclick">Control.Move($PARAM[id],1)</param>
+                                <param name="label">$INFO[Container($PARAM[id]).ListItem(1).Label]</param>
+                                <param name="visible">Integer.IsGreater(Container($PARAM[id]).NumItems,1)</param>
+                            </include>
+                        </include>
                     </control>
-                </control>
+                </include>
             </control>
-        </definition>
-    </include>
-
-    <!-- Viewtype selector: wireframe cards on the left, the focused viewtype drawn large on the right -->
-    <include name="DialogSelect_Viewtype_Panels">
-        <include>Part_Dim_Overlay</include>
-        <control type="group">
-            <include>Dimension_DialogGridMenu</include>
-            <include>Animation_BounceIn_Dialog</include>
-            <include content="Part_Background_Panel">
-                <param name="dialog_size">Dimension_DialogGridMenu</param>
-                <param name="topline">false</param>
+            <include content="DialogSelect_Viewtype_Groups" condition="$PARAM[groups]">
+                <param name="id">$PARAM[id]</param>
+                <param name="header">$PARAM[groups_header]</param>
+                <param name="itemline">$PARAM[groups_itemline]</param>
+                <param name="subline">$PARAM[groups_subline]</param>
+                <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                <param name="itemlayout_preview">$PARAM[itemlayout_preview]</param>
             </include>
-            <control type="group" id="8000">
-                <include>Size_Dialog_Pad</include>
-                <include>DialogSelect_Viewtype_Cards</include>
-                <control type="group">
-                    <include>Size_RightGroup_Grid</include>
-                    <include>Part_Panel</include>
-                    <include>DialogSelect_Viewtype_Preview_Head</include>
-                    <include>DialogSelect_Viewtype_Preview</include>
-                </control>
-            </control>
-        </control>
-    </include>
-
-    <include name="DialogSelect_Viewtype_Cards">
-        <control type="group">
-            <include>Size_LeftGroup_Grid</include>
-            <control type="group">
-                <include>Size_Group_Head</include>
-                <include content="Part_HeadText">
-                    <param name="id">0</param>
-                    <param name="label">$LOCALIZE[31044]</param>
-                    <param name="right">constant_dialog_pad</param>
-                </include>
-                <include content="Part_ItemLine">
-                    <param name="label">$INFO[Container(3).NumItems,, $LOCALIZE[31808]]</param>
-                </include>
-            </control>
-            <control type="group">
-                <include>Size_Group_Body</include>
-                <!-- One column of three rows: 260x186.667 cards with a 20 gap, focus held on the middle row -->
-                <include content="DialogCustom_Cards_List">
-                    <param name="id">3</param>
-                    <param name="control">fixedlist</param>
-                    <param name="card_w">280</param>
-                    <param name="card_h">206.667</param>
-                    <param name="itemlayout_include">DialogSelect_Viewtype_Card</param>
-                    <include content="Object_FocusPosition">
-                        <param name="focusposition">1</param>
-                    </include>
-                    <include content="Object_Movement">
-                        <param name="movement">1</param>
-                    </include>
-                </include>
-            </control>
-        </control>
-    </include>
-
-    <!-- Kodi fills control 1 with the dialog heading, shown as the preview subline -->
-    <include name="DialogSelect_Viewtype_Preview_Head">
-        <control type="group">
-            <include>Size_Group_Head</include>
-            <control type="label" id="1">
-                <visible>false</visible>
-            </control>
-            <include content="Part_HeadText">
-                <param name="id">0</param>
+            <include content="DialogSelect_Viewtype_Scroll_Name" condition="$PARAM[groups]">
+                <param name="id">3</param>
                 <param name="label">$INFO[Container(3).ListItem.Label]</param>
             </include>
-            <include content="Part_ItemLine">
-                <param name="label">[UPPERCASE]$INFO[Control.GetLabel(1)][/UPPERCASE]</param>
+            <!-- The view name while the views move, turned off for now -->
+            <include content="DialogSelect_Viewtype_Scroll_Name" condition="false">
+                <param name="id">$PARAM[id]</param>
+                <param name="label">$INFO[Container($PARAM[id]).ListItem.Label]</param>
             </include>
-            <include content="Part_CloseButton">
-                <param name="onleft">3</param>
-                <param name="ondown">3</param>
-            </include>
-        </control>
-    </include>
-
-    <!-- The preview's bottom edge sits where the info text line would be, so the line is left out -->
-    <include name="DialogSelect_Viewtype_Preview">
-        <control type="group">
-            <include>Size_Group_Body</include>
-            <control type="group">
-                <left>40</left>
-                <top>40</top>
-                <width>960</width>
-                <height>540</height>
-                <include content="Wireframe_Preview">
-                    <param name="item">Container(3).ListItem</param>
-                </include>
-            </control>
-            <include content="Part_InfoText">
-                <param name="label">$VAR[Label_Viewtype_Description]</param>
-                <param name="line">false</param>
-                <param name="height">60</param>
-                <param name="centerbottom">50</param>
-            </include>
-        </control>
-    </include>
-
-    <!-- Card: a full width 260x146.25 wireframe with the label floating in the 40 below; the panel sets the cards 20 inside its edges so the selection box isn't cut off -->
-    <include name="DialogSelect_Viewtype_Card">
-        <param name="selected">false</param>
-        <definition>
-            <control type="group">
-                <right>20</right>
-                <bottom>20</bottom>
-                <control type="group">
-                    <height>146.25</height>
-                    <include content="Wireframe_Preview">
-                        <param name="diffuse">diffuse/landscape_w260_h146.png</param>
-                        <param name="size">Quarter</param>
-                    </include>
-                    <include content="Part_List_Current_Check">
-                        <param name="current">ListItem.IsSelected</param>
-                    </include>
-                    <include content="Object_SelectBox" condition="$PARAM[selected]">
-                        <param name="shadow">false</param>
-                    </include>
-                </control>
-                <control type="label">
-                    <top>150</top>
-                    <bottom>0</bottom>
-                    <aligny>center</aligny>
-                    <font>font_hint_bold</font>
-                    <textcolor>dialog_fg_70</textcolor>
-                    <label>$INFO[ListItem.Label]</label>
-                </control>
-            </control>
+            <include content="DialogSelect_Viewtype_Hints" condition="$PARAM[groups]" />
         </definition>
     </include>
 
@@ -642,6 +911,8 @@
             <param name="header">$VAR[Label_GameOSD_Heading]</param>
             <param name="windowopen_delay">400</param>  <!-- Delay to wait for blackout mask -->
             <param name="categories">true</param>
+            <param name="subline">$INFO[Container(10811).CurrentItem]$INFO[Container(10811).NumItems, $LOCALIZE[20163] ,]</param>
+            <param name="subline_visible">Integer.IsGreater(Container(10811).NumItems,1)</param>
         </include>
         <control type="group">
             <description>Mask gamewindow overlap in itemlayout due to wraplist not masking</description>
@@ -694,24 +965,6 @@
                 <texture colordiffuse="dialog_fg_06">common/white.png</texture>
             </control>
         </control>
-    </include>
-
-    <!-- Which filter of how many, in place of the item and page line -->
-    <include name="DialogSelect_GamePreview_Position">
-        <definition>
-            <control type="label">
-                <left>400</left>
-                <right>400</right>
-                <top>60</top>
-                <height>40</height>
-                <align>center</align>
-                <aligny>center</aligny>
-                <font>font_hint_bold</font>
-                <textcolor>dialog_fg_30</textcolor>
-                <label>$INFO[Container($PARAM[id]).CurrentItem]$INFO[Container($PARAM[id]).NumItems, $LOCALIZE[20163] ,]</label>
-                <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</visible>
-            </control>
-        </definition>
     </include>
 
 
@@ -1048,15 +1301,6 @@
                 <onclick>SetFocus(7)</onclick>
                 <onclick>Action(Select)</onclick>
             </include>
-
-            <include content="$PARAM[button_include]">
-                <param name="id">9004</param>
-                <param name="groupid">9104</param>
-                <label>$LOCALIZE[1000]</label>
-                <param name="icon">special://skin/extras/icons/images.png</param>
-                <visible>Control.IsEnabled(6) + Control.IsVisible(6)</visible>
-                <onclick>SetFocus(99001)</onclick>
-            </include>
         </definition>
     </include>
 
@@ -1186,6 +1430,96 @@
                 <onclick>Close</onclick>
                 <onclick>Skin.SetString($INFO[Window(Home).Property(Dialog.1125.Value)].Mode,Simple)</onclick>
             </item>
+        </content>
+    </include>
+
+    <!-- view: the PVR window's view control id; pvrview: the layout Wireframe_PVR_Preview draws; description: the layout and item lines under the name -->
+    <include name="DialogSelect_PVRView_Item">
+        <definition>
+            <item>
+                <label>$PARAM[label]</label>
+                <property name="pvrview">$PARAM[pvrview]</property>
+                <property name="description">$PARAM[description]</property>
+                <onclick>Close</onclick>
+                <onclick>Container.SetViewMode($PARAM[view])</onclick>
+                <visible>$PARAM[visible]</visible>
+            </item>
+        </definition>
+    </include>
+
+    <!-- Each window's views in the order of its views tag -->
+    <include name="DialogSelect_PVRViews_Items">
+        <content>
+            <include content="DialogSelect_PVRView_Item">
+                <param name="label">$LOCALIZE[31013]</param>
+                <param name="view">500</param>
+                <param name="pvrview">guide_full</param>
+                <param name="description">$LOCALIZE[31960][CR]$LOCALIZE[31969]</param>
+                <param name="visible">Window.IsVisible(MyPVRGuide.xml)</param>
+            </include>
+            <include content="DialogSelect_PVRView_Item">
+                <param name="label">$LOCALIZE[31014]</param>
+                <param name="view">501</param>
+                <param name="pvrview">guide_info</param>
+                <param name="description">$LOCALIZE[31961][CR]$LOCALIZE[31969]</param>
+                <param name="visible">Window.IsVisible(MyPVRGuide.xml)</param>
+            </include>
+            <include content="DialogSelect_PVRView_Item">
+                <param name="label">$LOCALIZE[31480]</param>
+                <param name="view">502</param>
+                <param name="pvrview">guide_half</param>
+                <param name="description">$LOCALIZE[31962][CR]$LOCALIZE[31969]</param>
+                <param name="visible">Window.IsVisible(MyPVRGuide.xml)</param>
+            </include>
+            <include content="DialogSelect_PVRView_Item">
+                <param name="label">$LOCALIZE[31017]</param>
+                <param name="view">503</param>
+                <param name="pvrview">guide_half_panel</param>
+                <param name="description">$LOCALIZE[31963][CR]$LOCALIZE[31969]</param>
+                <param name="visible">Window.IsVisible(MyPVRGuide.xml)</param>
+            </include>
+            <include content="DialogSelect_PVRView_Item">
+                <param name="label">$LOCALIZE[31019]</param>
+                <param name="view">504</param>
+                <param name="pvrview">guide_horizontal</param>
+                <param name="description">$LOCALIZE[31964][CR]$LOCALIZE[31969]</param>
+                <param name="visible">Window.IsVisible(MyPVRGuide.xml)</param>
+            </include>
+            <include content="DialogSelect_PVRView_Item">
+                <param name="label">$LOCALIZE[31020]</param>
+                <param name="view">505</param>
+                <param name="pvrview">guide_horizontal_info</param>
+                <param name="description">$LOCALIZE[31965][CR]$LOCALIZE[31969]</param>
+                <param name="visible">Window.IsVisible(MyPVRGuide.xml)</param>
+            </include>
+            <include content="DialogSelect_PVRView_Item">
+                <param name="label">$LOCALIZE[31013]</param>
+                <param name="view">500</param>
+                <param name="pvrview">channels_full</param>
+                <param name="description">$LOCALIZE[31966][CR]$LOCALIZE[31953]</param>
+                <param name="visible">Window.IsVisible(MyPVRChannels.xml)</param>
+            </include>
+            <include content="DialogSelect_PVRView_Item">
+                <param name="label">$LOCALIZE[31014]</param>
+                <param name="view">501</param>
+                <param name="pvrview">channels_info</param>
+                <param name="description">$LOCALIZE[31967][CR]$LOCALIZE[31953]</param>
+                <param name="visible">Window.IsVisible(MyPVRChannels.xml)</param>
+            </include>
+            <include content="DialogSelect_PVRView_Item">
+                <param name="label">$LOCALIZE[31480]</param>
+                <param name="view">503</param>
+                <param name="pvrview">channels_half</param>
+                <param name="description">$LOCALIZE[31968][CR]$LOCALIZE[31953]</param>
+                <param name="visible">Window.IsVisible(MyPVRChannels.xml)</param>
+            </include>
+            <include content="DialogSelect_PVRView_Item">
+                <param name="label">$LOCALIZE[31112]</param>
+                <param name="view">502</param>
+                <param name="pvrview">channels_row</param>
+                <param name="description">$LOCALIZE[31908][CR]$LOCALIZE[31913]</param>
+                <param name="visible">Window.IsVisible(MyPVRChannels.xml)</param>
+            </include>
         </content>
     </include>
 

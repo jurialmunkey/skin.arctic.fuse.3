@@ -5,6 +5,8 @@
     <onload>ClearProperty(SkinVariables.SkinUserLogin,Home)</onload>
     <onload>ClearProperty(SkinVariables.SkinUser.LoggingIn,Home)</onload>
     <onload condition="!String.IsEmpty(Window(Home).Property(SkinVariables.SkinUserLogin))">ReplaceWindow(home)</onload>
+    <onload condition="!String.IsEmpty(Window(Home).Property(SkinUserLogin.AutoLogin))">RunPlugin($VAR[Path_SkinUser_Plugin]&amp;slug=$INFO[Skin.String(SkinUserLogin.AutoLogin)])</onload>
+    <onload>ClearProperty(SkinUserLogin.AutoLogin,Home)</onload>
     <onunload>SetProperty(SplashIsVisible,True,1198)</onunload>
     <onunload>AlarmClock(SplashTimeOut,noop,00:59,silent)</onunload>
     <onunload>SetProperty(InitStatus,$LOCALIZE[31145],1198)</onunload>
@@ -28,27 +30,42 @@
         <control type="group">
             <include>Background_StartUp</include>
             <include>Object_StartUp_Weather</include>
+            <include content="OSD_CastInfo_HintText">
+                <param name="label">$LOCALIZE[33063]</param>
+                <param name="centerbottom">40</param>
+                <param name="left">0</param>
+                <param name="align">center</param>
+                <param name="textcolor">main_fg_90</param>
+                <param name="visible">Control.HasFocus(52) + $EXP[Exp_SkinUser_IsUserItem] + String.IsEmpty(Window(Home).Property(SkinVariables.SkinUser.LoggingIn))</param>
+            </include>
             <control type="group">
                 <include>Animation_StartUp_Offset</include>
-                <include>Object_StartUp_Logo</include>
+                <control type="group">
+                    <visible>!ControlGroup(60).HasFocus()</visible>
+                    <include>Animation_SkinUserLogin_Swap</include>
+                    <include>Object_StartUp_Logo</include>
+                </control>
 
                 <control type="group">
                     <top>570</top>
                     <height>360</height>
+                    <visible allowhiddenfocus="true">!ControlGroup(60).HasFocus()</visible>
+                    <include>Animation_SkinUserLogin_Swap</include>
                     <control type="group">
                         <top>0</top>
                         <control type="label">
                             <top>20</top>
                             <align>center</align>
                             <height>40</height>
-                            <font>font_main_bold</font>
+                            <font>font_midi_bold</font>
                             <textcolor>main_fg_100</textcolor>
-                            <label>$INFO[Container(52).ListItem.Label]</label>
+                            <label>$VAR[Label_SkinUser_Name]</label>
                         </control>
                         <control type="label">
                             <top>50</top>
                             <align>center</align>
                             <height>40</height>
+                            <font>font_tiny</font>
                             <textcolor>main_fg_70</textcolor>
                             <label>$INFO[Container(52).ListItem.Label2]</label>
                             <animation effect="fade" reversible="false" start="0" end="100" time="300" delay="200">Visible</animation>
@@ -60,6 +77,7 @@
                             <align>center</align>
                             <height>40</height>
                             <textcolor>main_fg_70</textcolor>
+                            <font>font_tiny</font>
                             <label>$LOCALIZE[31508]...</label>
                             <animation effect="fade" reversible="false" start="0" end="100" time="300" delay="200">Visible</animation>
                             <visible>Container(52).IsUpdating</visible>
@@ -74,7 +92,7 @@
                             <width>80</width>
                             <aspectratio>keep</aspectratio>
                             <height>120</height>
-                            <texture colordiffuse="main_fg_70" flipx="true">arrows/arrow-240.png</texture>
+                            <texture colordiffuse="main_fg_90">special://skin/extras/icons/circle-arrow-left.png</texture>
                             <visible>Container(52).HasPrevious</visible>
                         </control>
                         <control type="image">
@@ -83,7 +101,7 @@
                             <width>80</width>
                             <aspectratio>keep</aspectratio>
                             <height>120</height>
-                            <texture colordiffuse="main_fg_70" flipx="false">arrows/arrow-240.png</texture>
+                            <texture colordiffuse="main_fg_90">special://skin/extras/icons/circle-arrow-right.png</texture>
                             <visible>Container(52).HasNext</visible>
                         </control>
                         <control type="fixedlist" id="52">
@@ -94,6 +112,8 @@
                             <focusposition>1</focusposition>
                             <preloaditems>0</preloaditems>
                             <onback>9001</onback>
+                            <onup condition="$EXP[Exp_SkinUser_IsUserItem]">SetFocus(61)</onup>
+                            <ondown condition="$EXP[Exp_SkinUser_IsUserItem]">SetFocus(61)</ondown>
                             <scrolltime tween="cubic" easing="out">500</scrolltime>
                             <itemlayout width="480">
                                 <control type="group">
@@ -194,7 +214,7 @@
                                     </control>
                                 </control>
                             </focusedlayout>
-                            <content>plugin://script.skinvariables/?info=get_skin_user&amp;skinid=skin.arctic.fuse.3&amp;folder=1080i&amp;allow_new=true&amp;reload=$INFO[Window(Home).Property(SkinVariables.ShortcutsNode.Reload)]</content>
+                            <content>$VAR[Path_SkinUser_Plugin]&amp;allow_new=true&amp;reload=$INFO[Window(Home).Property(SkinVariables.ShortcutsNode.Reload)]</content>
                         </control>
                     </control>
 
@@ -217,6 +237,13 @@
                         </control>
                     </control> -->
                 </control>
+
+                <include condition="$EXP[Exp_SkinUser_HasAutoLogin]">SkinUserLogin_Options</include>
+                <include content="SkinUserLogin_Options" condition="!$EXP[Exp_SkinUser_HasAutoLogin]">
+                    <param name="user_top">220</param>
+                    <param name="name_top">480</param>
+                    <param name="options_top">540</param>
+                </include>
             </control>
 
             <control type="group">
@@ -227,19 +254,9 @@
                     <centerleft>50%</centerleft>
                     <height>120</height>
                     <width>120</width>
-                    <control type="image">
-                        <include content="Dimension_Padding">
-                            <param name="pad">-40</param>
-                        </include>
-                        <bordersize>40</bordersize>
-                        <bordertexture colordiffuse="shadow_hard">shadows/circle_120-shadow-40.png</bordertexture>
-                        <texture colordiffuse="main_fg_100">diffuse/circle/circle_120.png</texture>
-                    </control>
-                    <control type="image">
-                        <bordersize>4</bordersize>
-                        <aspectratio scalediffuse="false">scale</aspectratio>
-                        <texture diffuse="diffuse/circle/circle_120.png">$VAR[Image_ProfileThumb]</texture>
-                    </control>
+                    <include content="Object_SkinUser_Circle">
+                        <param name="image">$VAR[Image_ProfileThumb]</param>
+                    </include>
                 </control>
                 <include content="Furniture_Busy">
                     <param name="hasspinner">true</param>

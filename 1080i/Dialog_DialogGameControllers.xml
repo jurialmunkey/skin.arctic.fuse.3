@@ -50,7 +50,6 @@
                             <param name="id">9999</param>
                             <param name="label">$LOCALIZE[35058]</param>
                         </include>
-                        <include>Part_CloseButton</include>
                         <control type="image">
                             <height>1</height>
                             <texture colordiffuse="dialog_fg_06">common/white.png</texture>
@@ -108,10 +107,56 @@
             <param name="groupid">9901</param>
             <param name="onclick">SetFocus(5)</param>
         </include>
+
+        <include content="DialogCustom_Favourites">
+            <param name="id">9800</param>
+            <param name="groupid">9801</param>
+            <param name="scrollbarid">9802</param>
+            <param name="header">$LOCALIZE[21452]</param>
+            <param name="include_content">DialogGameControllers_GetMore_Items</param>
+            <param name="include_list">DialogCustom_Settings_Grouplist</param>
+            <param name="dialog_size">Dimension_DialogMiniMenu_3</param>
+            <param name="visible">ControlGroup(9801).HasFocus()</param>
+            <param name="closebutton_id">9803</param>
+            <param name="closebutton_groupid">9804</param>
+            <param name="closebutton_onclick">SetFocus(9002)</param>
+        </include>
     </include>
 
     <include name="DialogGameControllers_Button_Movement">
         <onback>9001</onback>
+    </include>
+
+    <include name="DialogGameControllers_GetMore_Items">
+        <onback>9002</onback>
+        <include content="Settings_ButtonImage">
+            <param name="id">9811</param>
+            <param name="groupid">9821</param>
+            <param name="dialog">true</param>
+            <param name="icon">special://skin/extras/icons/circle-plus.png</param>
+            <label>$LOCALIZE[21452]</label>
+            <onclick>SetFocus(9002)</onclick>
+            <onclick>SendClick(20)</onclick>
+            <visible>Control.IsEnabled(20)</visible>
+        </include>
+        <include content="Settings_ButtonImage">
+            <param name="id">9812</param>
+            <param name="groupid">9822</param>
+            <param name="dialog">true</param>
+            <param name="icon">special://skin/extras/icons/download.png</param>
+            <label>$LOCALIZE[35021]</label>
+            <onclick>SetFocus(9002)</onclick>
+            <onclick>SendClick(22)</onclick>
+            <visible>Control.IsEnabled(22)</visible>
+        </include>
+        <include content="Settings_ButtonImage">
+            <param name="id">9813</param>
+            <param name="groupid">9823</param>
+            <param name="dialog">true</param>
+            <param name="icon">special://skin/extras/icons/circle-xmark.png</param>
+            <label>$LOCALIZE[222]</label>
+            <onclick>SetFocus(9002)</onclick>
+        </include>
     </include>
 
     <include name="DialogGameControllers_Items">
@@ -143,9 +188,18 @@
                 <param name="groupid">9320</param>
                 <param name="control">button</param>
                 <param name="dialog">true</param>
+                <label>$LOCALIZE[21452]</label>
+                <visible>false</visible>
+            </include>
+            <include content="Button_Dialog">
+                <param name="id">9002</param>
+                <param name="groupid">9102</param>
+                <param name="control">button</param>
+                <param name="dialog">true</param>
                 <param name="icon">special://skin/extras/icons/circle-plus.png</param>
                 <label>$LOCALIZE[21452]</label>
-                <visible>Control.IsEnabled(20)</visible>
+                <onclick>SetFocus(9800)</onclick>
+                <visible>Control.IsEnabled(20) | Control.IsEnabled(22)</visible>
             </include>
             <include content="Button_Dialog">
                 <param name="id">21</param>
@@ -161,9 +215,8 @@
                 <param name="groupid">9322</param>
                 <param name="control">button</param>
                 <param name="dialog">true</param>
-                <param name="icon">special://skin/extras/icons/download.png</param>
                 <label>$LOCALIZE[35021]</label>
-                <visible>Control.IsEnabled(22)</visible>
+                <visible>false</visible>
             </include>
             <include content="Button_Dialog">
                 <param name="id">19</param>
@@ -299,7 +352,6 @@
                                 <param name="id">2</param>
                                 <param name="label">$PARAM[header]</param>
                             </include>
-                            <include>Part_CloseButton</include>
                             <include content="Part_ItemLine">
                                 <param name="visible">true</param>
                                 <param name="label">$INFO[Container($PARAM[id]).NumItems,, $LOCALIZE[35172]]$INFO[Container(4).NumItems,  •  , $LOCALIZE[35110]]</param>

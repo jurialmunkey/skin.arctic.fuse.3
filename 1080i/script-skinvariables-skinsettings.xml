@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Template for SkinVariables run_skinsettings. The script fills grouplists 3 and 5 from shortcuts/skinvariables-skinsettings.json
-     using the template controls below, configures the search box and tags button in place, sets the description in textbox 6, and removes the
-     template controls from the generated window. -->
+<!-- Template for the SkinVariables run_skinsettings window with groups=dialog. The script fills grouplist 3 and group list 21 from
+     shortcuts/skinvariables-skinsettings.json using the template controls below, configures the search box and tags button in place, and removes
+     the template controls from the generated window. Clicking a group opens its settings in script-skinvariables-skinsettings-dialog.xml -->
 <window>
     <include content="Action_SettingsCategories_Onload">
         <param name="defaultcontrol">3</param>
@@ -24,7 +24,7 @@
                             <orientation>vertical</orientation>
                             <onup>3</onup>
                             <ondown>3</ondown>
-                            <onright>5</onright>
+                            <onright>21</onright>
                             <right>40</right>
                         </control>
                     </include>
@@ -32,14 +32,24 @@
                 <include content="Settings_Right_Group">
                     <param name="header">$INFO[Window.Property(SkinVariables.SkinSettings.Category.Label)]</param>
 
-                    <include content="Settings_Right_Scrollbar">
-                        <onleft>5</onleft>
-                    </include>
-
-                    <!-- The first and last settings move to the last focused of the tags button and search box.
-                         Left returns to the search category while it is selected, as the last focused category would clear the search -->
-                    <include content="Settings_Right_Grouplist">
-                        <param name="id">5</param>
+                    <!-- The script fills the group list with the groups in view. Clicking a group opens its settings in the dialog, or runs the
+                         setting of a direct group in place. Left returns to the search category while it is selected, as the last focused
+                         category would clear the search -->
+                    <include content="List_DialogSelect">
+                        <param name="id">21</param>
+                        <param name="detailed">True</param>
+                        <param name="variation">True</param>
+                        <param name="item_height">100</param>
+                        <param name="itemlayout_include">Layout_SkinSettingsGroup</param>
+                        <param name="control">panel</param>
+                        <param name="item_w">view_addonbrowser_item_w</param>
+                        <param name="itemlayout_w">view_addonbrowser_itemlayout_w</param>
+                        <param name="textcolor">main_fg</param>
+                        <param name="icon">common/_none.png</param>
+                        <top>140</top>
+                        <left>20</left>
+                        <right>20</right>
+                        <bottom>20</bottom>
                         <onleft condition="$EXP[Exp_SkinSettings_IsSearchCategory]">-200</onleft>
                         <onleft condition="!$EXP[Exp_SkinSettings_IsSearchCategory]">3</onleft>
                         <onup>20</onup>
@@ -48,7 +58,7 @@
 
                     <!-- Global search box and tags button. The script keeps them in place, opens the tags to filter by from the tags button,
                          and sets the selected tag and the first and last settings in view as window properties.
-                         The group remembers which of them was last focused so the settings can move back to it -->
+                         The group remembers which of them was last focused so the settings and group list can move back to it -->
                     <control type="group" id="20">
                         <defaultcontrol>12</defaultcontrol>
                         <include content="Settings_SearchBox">
@@ -65,6 +75,7 @@
                                 <onleft condition="$EXP[Exp_SkinSettings_IsSearchCategory]">-200</onleft>
                                 <onleft condition="!$EXP[Exp_SkinSettings_IsSearchCategory]">3</onleft>
                                 <onright>12</onright>
+                                <include>Settings_SearchBox_Navigation</include>
                             </include>
                         </include>
                         <include content="Settings_SearchBox">
@@ -75,15 +86,18 @@
                                 <param name="control">edit</param>
                                 <description>Search Edit</description>
                                 <onleft>17</onleft>
+                                <include>Settings_SearchBox_Navigation</include>
                             </include>
                         </include>
                     </control>
-
-                    <include content="Settings_Right_InfoText">
-                        <param name="id">6</param>
-                    </include>
                 </include>
             </include>
+        </include>
+
+        <!-- The script sets the description of the focused category or group in textbox 6. Only the dialog shows descriptions -->
+        <include content="Object_Hidden_Button">
+            <param name="control">textbox</param>
+            <param name="id">6</param>
         </include>
 
         <include content="Settings_Button">
@@ -97,23 +111,6 @@
             <altlabel>[COLOR=$VAR[ColorSelected]]$SUBSTITUTE[label][/COLOR]</altlabel>
             <width>settings_category_w</width>
             <description>Category Button</description>
-        </include>
-
-        <include content="Settings_Label">
-            <param name="id">14</param>
-            <description>Group Label</description>
-        </include>
-
-        <include content="Settings_Button">
-            <param name="id">7</param>
-            <param name="control">button</param>
-            <description>Setting Button</description>
-        </include>
-
-        <include content="Settings_Button">
-            <param name="id">8</param>
-            <param name="control">radiobutton</param>
-            <description>Setting Radiobutton</description>
         </include>
 
     </controls>

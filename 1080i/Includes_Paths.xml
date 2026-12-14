@@ -6,6 +6,10 @@
         <value>$INFO[ListItem.SetID,videodb://movies/sets/,/]</value>
     </variable>
 
+    <variable name="Path_SkinUser_Plugin">
+        <value>plugin://script.skinvariables/?info=get_skin_user&amp;skinid=skin.arctic.fuse.3&amp;folder=1080i</value>
+    </variable>
+
     <variable name="Path_SkinVariables_SkinFolder">
         <value condition="!String.IsEmpty(Skin.String(SkinVariables.SkinUser))">skin.arctic.fuse.3$INFO[Skin.String(SkinVariables.SkinUser),-,]</value>
         <value>skin.arctic.fuse.3</value>
@@ -74,6 +78,13 @@
         <value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.IMDBNumber) + String.StartsWith(VideoPlayer.IMDBNumber,tt)">plugin://plugin.video.themoviedb.helper/?info=next_recommendation&amp;tmdb_type=movie$INFO[VideoPlayer.IMDBNumber,&amp;imdb_id=,]</value>
         <value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=next_recommendation&amp;tmdb_type=movie$INFO[Window(Home).Property(TMDbHelper.Player.TMDb_ID),&amp;tmdb_id=,]$INFO[Player.Title,&amp;query=,]$INFO[VideoPlayer.Year,&amp;year=,]</value>
         <value condition="VideoPlayer.Content(episodes)">plugin://plugin.video.themoviedb.helper/?info=next_recommendation&amp;tmdb_type=tv$INFO[Window(Home).Property(TMDbHelper.Player.TVShow.TMDb_ID),&amp;tmdb_id=,]$INFO[VideoPlayer.TVShowTitle,&amp;query=,]$INFO[VideoPlayer.Season,&amp;season=,]$INFO[VideoPlayer.Episode,&amp;episode=,]$INFO[VideoPlayer.Year,&amp;episode_year=,]</value>
+    </variable>
+
+    <!-- Position of the current stream in the audio (6206) or subtitle (6207) list. Waits for the list to finish loading so a track change is not read stale.
+         Kodi still reports a current subtitle while subtitles are off, so then there is no position and focus falls back to the top row -->
+    <variable name="Path_OSD_Stream_CurrentPosition">
+        <value condition="!Integer.IsEqual(Container(6206).NumItems,0) + !Container(6206).IsUpdating">plugin://script.skinvariables/?info=get_first_position&amp;container=6206&amp;filter_key=Property(iscurrent)&amp;filter_value=true&amp;reload=$INFO[Container(6206).NumItems]$INFO[Window.Property(UID)]</value>
+        <value condition="!Integer.IsEqual(Container(6207).NumItems,0) + !Container(6207).IsUpdating + VideoPlayer.SubtitlesEnabled">plugin://script.skinvariables/?info=get_first_position&amp;container=6207&amp;filter_key=Property(iscurrent)&amp;filter_value=true&amp;reload=$INFO[Container(6207).NumItems]$INFO[Window.Property(UID)]</value>
     </variable>
 
     <variable name="Path_VideoInfo_OnlineSeasons">

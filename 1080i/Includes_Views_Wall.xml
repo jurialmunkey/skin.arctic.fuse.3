@@ -5,7 +5,7 @@
     <include name="View_510_Square_Wall">
         <include content="View_Wall_Include">
             <param name="id">510</param>
-            <param name="include">List_Square_Row</param>
+            <param name="include">List_Square_Wall</param>
             <param name="viewtype_label">$LOCALIZE[31556]</param>
             <param name="visible">$EXP[Exp_View_510]</param>
         </include>
@@ -15,7 +15,7 @@
     <include name="View_511_Landscape_Wall">
         <include content="View_Wall_Include">
             <param name="id">511</param>
-            <param name="include">List_Landscape_Row</param>
+            <param name="include">List_Landscape_Wall</param>
             <param name="viewtype_label">$LOCALIZE[31555]</param>
             <param name="visible">$EXP[Exp_View_511]</param>
         </include>
@@ -25,7 +25,7 @@
     <include name="View_512_Poster_Wall">
         <include content="View_Wall_Include">
             <param name="id">512</param>
-            <param name="include">List_Poster_Row</param>
+            <param name="include">List_Poster_Wall</param>
             <param name="viewtype_label">$LOCALIZE[31554]</param>
             <param name="visible">$EXP[Exp_View_512]</param>
         </include>
@@ -35,19 +35,29 @@
     <include name="View_513_Circle_Wall">
         <include content="View_Wall_Include">
             <param name="id">513</param>
-            <param name="include">List_Circle_Row</param>
+            <param name="include">List_Circle_Wall</param>
             <param name="viewtype_label">$LOCALIZE[31557]</param>
             <param name="visible">$EXP[Exp_View_513]</param>
         </include>
     </include>
 
-    <!-- Board Wall -->
-    <include name="View_514_Board_Wall">
+    <!-- Banner Wall -->
+    <include name="View_514_Banner_Wall">
         <include content="View_Wall_Include">
             <param name="id">514</param>
-            <param name="include">List_Board_Row</param>
-            <param name="viewtype_label">$LOCALIZE[31101]</param>
+            <param name="include">List_Banner_Wall</param>
+            <param name="viewtype_label">$LOCALIZE[31462]</param>
             <param name="visible">$EXP[Exp_View_514]</param>
+        </include>
+    </include>
+
+    <!-- Expanded Wall -->
+    <include name="View_515_Expanded_Wall">
+        <include content="View_Wall_Include">
+            <param name="id">515</param>
+            <param name="include">List_Expanded_Wall</param>
+            <param name="viewtype_label">$LOCALIZE[31955]</param>
+            <param name="visible">$EXP[Exp_View_515]</param>
         </include>
     </include>
 
@@ -55,10 +65,28 @@
     <include name="View_516_Flyer_Wall">
         <include content="View_Wall_Include">
             <param name="id">516</param>
-            <param name="include">List_Flyer_Row</param>
+            <param name="include">List_Flyer_Wall</param>
             <param name="viewtype_label">$LOCALIZE[31157]</param>
             <param name="visible">$EXP[Exp_View_516]</param>
         </include>
+    </include>
+
+
+    <!-- Wall Navigation: left from the first column bumps and right from the last column goes to the vertical scrollbar -->
+    <include name="View_Wall_Navigation_Vertical">
+        <include>Action_View_Movement_OnLeft</include>
+        <onright>611</onright>
+        <pagecontrol>64</pagecontrol>
+    </include>
+
+    <!-- Wall Navigation: up from the top row bumps and down from the bottom row goes to the horizontal scrollbar unless the wall uses up and down itself -->
+    <include name="View_Wall_Navigation_Horizontal">
+        <param name="onupdown">true</param>
+        <definition>
+            <include condition="$PARAM[onupdown]">Action_View_Movement_OnUp</include>
+            <include condition="$PARAM[onupdown]">Action_View_Movement_OnDown</include>
+            <pagecontrol>60</pagecontrol>
+        </definition>
     </include>
 
 
@@ -69,17 +97,13 @@
             <control type="group">
                 <visible>Control.IsVisible($PARAM[id])</visible>
                 <control type="group">
-                    <include content="$PARAM[include]">
+                    <include content="List_Wall_Panel">
                         <param name="id">$PARAM[id]</param>
-                        <param name="control">panel</param>
-                        <param name="orientation">vertical</param>
-                        <param name="offset_y">40</param>
-                        <preloaditems>0</preloaditems>
+                        <param name="include">$PARAM[include]</param>
+                        <param name="vertical_navigation">View_Wall_Navigation_Vertical</param>
+                        <param name="horizontal_navigation">View_Wall_Navigation_Horizontal</param>
                         <top>290</top>
                         <bottom>-40</bottom>
-                        <onright>611</onright>
-                        <include>Action_View_Movement_OnLeft</include>
-                        <pagecontrol>66</pagecontrol>
                         <include content="Action_View_Movement_OnBack">
                             <param name="id">$PARAM[id]</param>
                             <param name="onback">True</param>

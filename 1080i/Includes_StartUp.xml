@@ -295,4 +295,137 @@
             </control>
         </definition>
     </include>
+
+    <!-- Login screen (1195) user options: pressing down on a user fades out the logo and user list, then shows the user larger with its options below -->
+    <!-- Shared by the options and by the logo and user list they replace: each fades in once the user circle has finished zooming (400), and hides at once -->
+    <include name="Animation_SkinUserLogin_Swap">
+        <animation effect="fade" start="0" end="100" delay="400" time="300" reversible="false">Visible</animation>
+    </include>
+
+    <!-- The focused user's circle zooms from its place in the user list (900,690 120x120) up to double size (840,user_top 240x240), then back again when the options close.
+         The zoom rectangles move and scale it together. On closing it then holds over the list's circle until the list has faded in (400 + 300), so there is no gap between them -->
+    <include name="SkinUserLogin_Options_User">
+        <definition>
+            <control type="group">
+                <top>$PARAM[user_top]</top>
+                <centerleft>50%</centerleft>
+                <width>240</width>
+                <height>240</height>
+                <visible>ControlGroup(60).HasFocus()</visible>
+                <animation effect="zoom" start="900,690,120,120" end="840,$PARAM[user_top],240,240" time="400" tween="cubic" easing="out" reversible="false">Visible</animation>
+                <animation type="Hidden" reversible="false">
+                    <effect type="zoom" start="840,$PARAM[user_top],240,240" end="900,690,120,120" time="400" tween="cubic" easing="out" />
+                    <effect type="fade" start="100" end="0" delay="700" time="1" />
+                </animation>
+                <include content="Object_SkinUser_Circle">
+                    <param name="image">$VAR[Image_SkinUser_Icon]</param>
+                    <param name="border">8</param>
+                </include>
+            </control>
+            <control type="label">
+                <top>$PARAM[name_top]</top>
+                <height>40</height>
+                <align>center</align>
+                <font>font_main_bold</font>
+                <textcolor>main_fg_100</textcolor>
+                <label>$VAR[Label_SkinUser_Name]</label>
+                <visible>ControlGroup(60).HasFocus()</visible>
+                <include>Animation_SkinUserLogin_Swap</include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Defaults fit four options: circle 120-360, name 380-420, options 440-820, clear of the weather from 840.
+         Each option fewer moves everything down 100 (one option and its gap), so the options still end at 820 -->
+    <include name="SkinUserLogin_Options">
+        <param name="user_top">120</param>
+        <param name="name_top">380</param>
+        <param name="options_top">440</param>
+        <definition>
+            <include content="SkinUserLogin_Options_User">
+                <param name="user_top">$PARAM[user_top]</param>
+                <param name="name_top">$PARAM[name_top]</param>
+            </include>
+            <control type="grouplist" id="60">
+                <top>$PARAM[options_top]</top>
+                <centerleft>50%</centerleft>
+                <width>400</width>
+                <height>380</height>
+                <itemgap>20</itemgap>
+                <orientation>vertical</orientation>
+                <onup>52</onup>
+                <ondown>52</ondown>
+                <onleft>52</onleft>
+                <onright>52</onright>
+                <visible allowhiddenfocus="true">ControlGroup(60).HasFocus()</visible>
+                <include>Animation_SkinUserLogin_Swap</include>
+                <include>SkinUserLogin_Options_Items</include>
+            </control>
+        </definition>
+    </include>
+
+    <include name="SkinUserLogin_Options_Button">
+        <definition>
+            <include content="Settings_ButtonImage">
+                <param name="id">$PARAM[id]</param>
+                <param name="groupid">$PARAM[groupid]</param>
+                <param name="dialog">true</param>
+                <param name="fg">main_fg</param>
+                <param name="fill">main_bg_50</param>
+                <param name="nofocus">common/menu.png</param>
+                <param name="top">-100</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="icon">$PARAM[icon]</param>
+                <param name="label">$PARAM[label]</param>
+                <param name="getlabel">false</param>
+                <label>$PARAM[label]</label>
+                <onback>52</onback>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Login logs in as the focused user. The default user is renamed with a skin name override and deleted by disabling it. Login, rename and delete return focus to the user list first -->
+    <include name="SkinUserLogin_Options_Items">
+        <include content="SkinUserLogin_Options_Button">
+            <param name="id">61</param>
+            <param name="groupid">6101</param>
+            <param name="control">button</param>
+            <param name="icon">special://skin/extras/icons/right-to-bracket.png</param>
+            <param name="label">$LOCALIZE[31994]</param>
+            <onclick>SetFocus(52)</onclick>
+            <onclick>RunPlugin($VAR[Path_SkinUser_Plugin]&amp;slug=$INFO[Container(52).ListItem.Property(slug)])</onclick>
+        </include>
+        <include content="SkinUserLogin_Options_Button">
+            <param name="id">62</param>
+            <param name="groupid">6102</param>
+            <param name="control">button</param>
+            <param name="icon">special://skin/extras/icons/i-cursor.png</param>
+            <param name="label">$LOCALIZE[118]</param>
+            <onclick>SetFocus(52)</onclick>
+            <onclick condition="$EXP[Exp_SkinUser_IsDefault]">Skin.SetString(SkinUserLogin.DefaultUser.Name)</onclick>
+            <onclick condition="!$EXP[Exp_SkinUser_IsDefault]">RunPlugin($VAR[Path_SkinUser_Plugin]&amp;slug=$INFO[Container(52).ListItem.Property(slug)]&amp;func=rename)</onclick>
+        </include>
+        <include content="SkinUserLogin_Options_Button">
+            <param name="id">63</param>
+            <param name="groupid">6103</param>
+            <param name="control">button</param>
+            <param name="icon">special://skin/extras/icons/trash-can.png</param>
+            <param name="label">$LOCALIZE[117]</param>
+            <onclick>SetFocus(52)</onclick>
+            <onclick condition="$EXP[Exp_SkinUser_IsAutoLogin]">Skin.Reset(SkinUserLogin.AutoLogin)</onclick>
+            <onclick condition="$EXP[Exp_SkinUser_IsDefault]">RunPlugin($VAR[Path_SkinUser_Plugin]&amp;slug=default&amp;func=toggle)</onclick>
+            <onclick condition="!$EXP[Exp_SkinUser_IsDefault]">RunPlugin($VAR[Path_SkinUser_Plugin]&amp;slug=$INFO[Container(52).ListItem.Property(slug)]&amp;func=delete)</onclick>
+        </include>
+        <include content="SkinUserLogin_Options_Button" condition="$EXP[Exp_SkinUser_HasAutoLogin]">
+            <param name="id">64</param>
+            <param name="groupid">6104</param>
+            <param name="control">radiobutton</param>
+            <param name="icon">special://skin/extras/icons/user-check.png</param>
+            <param name="label">$LOCALIZE[33084]</param>
+            <selected>$EXP[Exp_SkinUser_IsAutoLogin]</selected>
+            <onclick condition="$EXP[Exp_SkinUser_IsAutoLogin]">Skin.Reset(SkinUserLogin.AutoLogin)</onclick>
+            <onclick condition="!$EXP[Exp_SkinUser_IsAutoLogin]">Skin.SetString(SkinUserLogin.AutoLogin,$INFO[Container(52).ListItem.Property(slug)])</onclick>
+        </include>
+    </include>
 </includes>

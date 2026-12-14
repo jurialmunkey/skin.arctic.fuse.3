@@ -360,8 +360,46 @@
         </definition>
     </include>
 
-    <!-- Button of a Settings_SearchBox. The script configures it in place through its nested content.
-         Up and down move to the last and first settings in view, which the script sets as window properties -->
+    <!-- Frame of the SkinVariables skinsettings dialog that shows the settings of the opened group. The caller nests Settings_GroupDialog_Body in it -->
+    <include name="Settings_GroupDialog">
+        <definition>
+            <include>Part_Dim_Overlay</include>
+            <control type="group">
+                <include>Dimension_DialogWideMenu</include>
+                <include>Animation_BounceIn_Dialog</include>
+                <include content="Part_Background_Panel">
+                    <param name="dialog_size">Dimension_DialogWideMenu</param>
+                </include>
+                <control type="group">
+                    <include>Size_Dialog_Pad</include>
+                    <control type="group">
+                        <include>Size_Group_Head</include>
+                        <include content="Part_HeadText">
+                            <param name="label">$PARAM[header]</param>
+                        </include>
+                        <include>Part_Line</include>
+                    </control>
+                </control>
+                <nested />
+            </control>
+        </definition>
+    </include>
+
+    <!-- Padded body of a Settings_GroupDialog. The caller nests a group sized with Size_Group_Body to place the controls below the header -->
+    <include name="Settings_GroupDialog_Body">
+        <control type="group">
+            <include>Size_Dialog_Pad</include>
+            <nested />
+        </control>
+    </include>
+
+    <!-- Up and down from the skin settings search box and tags button move to the group list -->
+    <include name="Settings_SearchBox_Navigation">
+        <onup>21</onup>
+        <ondown>21</ondown>
+    </include>
+
+    <!-- Button of a Settings_SearchBox. The script configures it in place through its nested content -->
     <include name="Settings_SearchBox_Button">
         <param name="control">button</param>
         <definition>
@@ -371,8 +409,6 @@
                 <nested />
                 <textoffsetx>80</textoffsetx>
                 <texturenofocus colordiffuse="main_fg_06" border="40">common/menu.png</texturenofocus>
-                <onup condition="!String.IsEmpty(Window.Property(SkinVariables.SkinSettings.BottomControlID))">SetFocus($INFO[Window.Property(SkinVariables.SkinSettings.BottomControlID)])</onup>
-                <ondown condition="!String.IsEmpty(Window.Property(SkinVariables.SkinSettings.TopControlID))">SetFocus($INFO[Window.Property(SkinVariables.SkinSettings.TopControlID)])</ondown>
             </include>
         </definition>
     </include>
@@ -510,6 +546,7 @@
         </definition>
     </include>
 
+    <!-- nofocus: unfocused backing texture, drawn in the fill colour (none by default). top: -80 for a grouplist itemgap of 0, -100 for an itemgap of 20 -->
     <include name="Settings_ButtonImage">
         <param name="control">button</param>
         <param name="dialog">false</param>
@@ -518,9 +555,15 @@
         <param name="help" />
         <param name="radioposx">0</param>
         <param name="getlabel">true</param>
+        <param name="fg">dialog_fg</param>
+        <param name="fill">dialog_fg_06</param>
+        <param name="nofocus" />
+        <param name="top">-80</param>
         <definition>
             <include content="Button_Dialog">
                 <param name="id">$PARAM[id]</param>
+                <param name="fg">$PARAM[fg]</param>
+                <param name="fill">$PARAM[fill]</param>
                 <param name="radioposx">$PARAM[radioposx]</param>
                 <param name="label">$PARAM[label]</param>
                 <param name="getlabel">$PARAM[getlabel]</param>
@@ -531,11 +574,11 @@
                 <param name="dialog">$PARAM[dialog]</param>
                 <param name="icon">$PARAM[icon]</param>
                 <param name="font">font_main</param>
-                <param name="top">-80</param>
+                <param name="top">$PARAM[top]</param>
                 <param name="left">$PARAM[left]</param>
                 <param name="has_label2">$PARAM[has_label2]</param>
                 <param name="label2">$PARAM[label2]</param>
-                <texturenofocus />
+                <texturenofocus colordiffuse="$PARAM[fill]" border="40">$PARAM[nofocus]</texturenofocus>
                 <nested />
             </include>
         </definition>

@@ -234,24 +234,48 @@
         </include>
     </include>
 
+    <!-- item: the listitem the preview draws, Container(id).ListItem for the static copy over the focused slot -->
+    <!-- viewid: the info label of the viewtype the preview draws, Container(id).ListItem.Icon for the static copy -->
     <include name="Layout_ViewType_Wireframe">
         <param name="selected">false</param>
         <param name="current">ListItem.IsSelected</param>
         <param name="preview">Wireframe_Preview</param>
+        <param name="item">ListItem</param>
+        <param name="viewid">ListItem.Icon</param>
         <definition>
             <control type="group">
                 <left>-740</left>
                 <right>740</right>
-                <control type="group">
-                    <include content="Dimension_Padding">
-                        <param name="pad">20</param>
-                    </include>
-                    <animation effect="fade" start="100" end="50" condition="![$PARAM[selected]]">Conditional</animation>
-                    <include>$PARAM[preview]</include>
-                    <include content="Layout_ViewType_Selected" condition="$PARAM[selected]">
-                        <param name="current">$PARAM[current]</param>
-                    </include>
-                </control>
+                <include content="Layout_ViewType_Preview">
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="current">$PARAM[current]</param>
+                    <param name="preview">$PARAM[preview]</param>
+                    <param name="item">$PARAM[item]</param>
+                    <param name="viewid">$PARAM[viewid]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- The padded preview of a viewtype layout item, drawn wherever its list places the item -->
+    <include name="Layout_ViewType_Preview">
+        <param name="selected">false</param>
+        <param name="current">ListItem.IsSelected</param>
+        <param name="preview">Wireframe_Preview</param>
+        <param name="item">ListItem</param>
+        <param name="viewid">ListItem.Icon</param>
+        <definition>
+            <control type="group">
+                <include content="Dimension_Padding">
+                    <param name="pad">20</param>
+                </include>
+                <include content="$PARAM[preview]">
+                    <param name="item">$PARAM[item]</param>
+                    <param name="viewid">$PARAM[viewid]</param>
+                </include>
+                <include content="Layout_ViewType_Selected" condition="$PARAM[selected]">
+                    <param name="current">$PARAM[current]</param>
+                </include>
             </control>
         </definition>
     </include>
@@ -1153,7 +1177,7 @@
                         <left>80</left>
                         <include condition="$PARAM[selected]">Color_SelectedText</include>
                         <textcolor>main_fg_70</textcolor>
-                        <label>$VAR[Label_VideoInfo_DetailsItem]</label>
+                        <label>$VAR[Label_Landscape_Lower]</label>
                     </include>
                 </control>
                 <control type="label">
@@ -1303,13 +1327,15 @@
         <param name="progress">Progress</param>
         <param name="affix" />
         <param name="diffuse">diffuse/landscape_w249_h140.png</param>
+        <!-- Space right of the row; the expanded wall runs it into the next column's left margin to narrow the gap between its columns -->
+        <param name="pad_right">60</param>
         <definition>
             <control type="group">
                 <height>$PARAM[item_h]</height>
 
                 <control type="group">
                     <left>40</left>
-                    <right>60</right>
+                    <right>$PARAM[pad_right]</right>
 
                     <bottom>25</bottom>
 
@@ -1430,26 +1456,45 @@
         </definition>
     </include>
 
+    <!-- Expanded Wall: the expanded row reaching 20 into the next column's left margin, as List_Core does not pass pad_right -->
+    <include name="Layout_MediaList_Detailed_Wall">
+        <include content="Layout_MediaList_Detailed">
+            <param name="item_h">$PARAM[item_h]</param>
+            <param name="misc">$PARAM[misc]</param>
+            <param name="selected">$PARAM[selected]</param>
+            <param name="indicator">$PARAM[indicator]</param>
+            <param name="variation">$PARAM[variation]</param>
+            <param name="diffuse">$PARAM[diffuse]</param>
+            <param name="icon">$PARAM[icon]</param>
+            <param name="shadow_colordiffuse">$PARAM[shadow_colordiffuse]</param>
+            <param name="pad_right">-20</param>
+        </include>
+    </include>
+
     <include name="Layout_DialogSimple">
         <param name="detailed">false</param>
         <param name="selected">false</param>
         <param name="misc">0</param>
         <definition>
-            <include content="Object_Control" condition="$PARAM[selected]">
-                <param name="control">image</param>
-                <include>Texture_Menu_Highlight_H</include>
-            </include>
-            <control type="label">
-                <include condition="$PARAM[selected]">Color_SelectedText</include>
-                <left>30</left>
-                <right>30</right>
-                <textcolor>main_fg_70</textcolor>
-                <selectedcolor>main_fg_70</selectedcolor>
-                <label>$INFO[ListItem.Label]</label>
-                <include content="Object_Align" condition="$PARAM[detailed]">
-                    <param name="align">left</param>
+            <control type="group">
+                <bottom>$PARAM[misc]</bottom>
+                <include content="Object_Control" condition="$PARAM[selected]">
+                    <param name="control">image</param>
+                    <include>Texture_Menu_Highlight_H</include>
                 </include>
-                <align>center</align>
+                <control type="label">
+                    <include condition="$PARAM[selected]">Color_SelectedText</include>
+                    <left>30</left>
+                    <right>30</right>
+                    <textcolor>main_fg_70</textcolor>
+                    <selectedcolor>main_fg_70</selectedcolor>
+                    <label>$INFO[ListItem.Label]</label>
+                    <include content="Object_Align" condition="$PARAM[detailed]">
+                        <param name="align">left</param>
+                    </include>
+                    <align>center</align>
+
+                </control>
             </control>
         </definition>
     </include>
@@ -1755,6 +1800,31 @@
                         <param name="item_h">$PARAM[item_h]</param>
                     </include>
                 </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- SkinVariables skinsettings group list item. Direct groups also show the state of the setting they act as -->
+    <include name="Layout_SkinSettingsGroup">
+        <param name="selected">false</param>
+        <param name="textcolor">dialog_fg</param>
+        <definition>
+            <include content="Layout_DialogSelect">
+                <param name="selected">$PARAM[selected]</param>
+                <param name="detailed">$PARAM[detailed]</param>
+                <param name="variation">$PARAM[variation]</param>
+                <param name="misc">$PARAM[misc]</param>
+                <param name="icon">$PARAM[icon]</param>
+                <param name="textcolor">$PARAM[textcolor]</param>
+                <param name="item_h">$PARAM[item_h]</param>
+            </include>
+            <control type="group">
+                <left>40</left>
+                <right>40</right>
+                <include content="Object_ListItem_SettingValue">
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="textcolor">$PARAM[textcolor]</param>
+                </include>
             </control>
         </definition>
     </include>
@@ -2107,9 +2177,10 @@
                 <param name="main_artwork">Art(fanart)</param>
                 <param name="aspectratio">scale</param>
                 <param name="selected">$PARAM[selected]</param>
+                <param name="include_labels">false</param>
             </include>
             <include content="Layout_Labels">
-                <param name="top">-85</param>
+                <param name="top">-80</param>
                 <param name="left">20</param>
                 <param name="right">20</param>
                 <param name="item_h">$PARAM[item_h]</param>
@@ -2184,10 +2255,11 @@
                     <param name="main_artwork">$PARAM[main_artwork]</param>
                     <param name="generic_size">$PARAM[generic_size]</param>
                     <param name="filmstrip_axis">$PARAM[filmstrip_axis]</param>
+                    <param name="include_labels">![$PARAM[detailed]]</param>
                 </include>
 
                 <include content="Layout_Labels" condition="$PARAM[detailed]">
-                    <param name="top">-85</param>
+                    <param name="top">-80</param>
                     <param name="left">20</param>
                     <param name="right">20</param>
                     <param name="item_h">$PARAM[item_h]</param>
@@ -2443,6 +2515,11 @@
                         <param name="affix">$PARAM[affix]</param>
                         <param name="shadow_colordiffuse">$PARAM[shadow_colordiffuse]</param>
                         <param name="use_label2">$PARAM[use_label2]</param>
+                        <!-- This group is already at the full panel height -->
+                        <param name="panel">$PARAM[panel]</param>
+                        <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
+                        <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
+                        <param name="panel_bottom">0</param>
                     </include>
                 </control>
             </control>
@@ -2611,12 +2688,19 @@
         <param name="textcolor">main_fg</param>
         <param name="misc">-20</param>
         <param name="affix" />
+        <!-- Full size panel: the backing fills the item with the labels on it below the artwork, which only rounds its top corners -->
+        <param name="panel">false</param>
+        <param name="panel_diffuse">diffuse/square_w217_h217_top.png</param>
+        <!-- The default icon tile fills the whole panel like a poster when its style carries the title -->
+        <param name="panel_generic_diffuse">diffuse/poster_w217_h310.png</param>
         <definition>
             <control type="group">
                 <width>$PARAM[item_w]</width>
-                <height>$PARAM[item_h]</height>
+                <include content="Dimension_Layout_Panel">
+                    <param name="item_h">$PARAM[item_h]</param>
+                    <param name="panel">$PARAM[panel]</param>
+                </include>
                 <control type="group">
-                    <height>$PARAM[item_h]</height>
                     <include content="Object_ItemBack">
                         <param name="selected">$PARAM[selected]</param>
                         <param name="shadow_colordiffuse">$PARAM[shadow_colordiffuse]</param>
@@ -2628,16 +2712,24 @@
                         </include>
                     </include>
 
-                    <include content="Object_Layout_Image_Icon">
+                    <include content="Layout_Square_Artwork" condition="![$PARAM[panel]]">
+                        <param name="item_h">$PARAM[item_h]</param>
                         <param name="selected">$PARAM[selected]</param>
                         <param name="diffuse">$PARAM[diffuse]</param>
                         <param name="icon">$PARAM[icon]</param>
-                        <param name="icon_diffuse">$PARAM[diffuse]</param>
+                        <param name="progress">$PARAM[progress]</param>
+                    </include>
+                    <include content="Layout_Square_Artwork" condition="$PARAM[panel]">
+                        <param name="item_h">$PARAM[item_h]</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="diffuse">$PARAM[panel_diffuse]</param>
+                        <param name="icon">$PARAM[icon]</param>
+                        <param name="progress">$PARAM[progress]</param>
+                        <param name="progress_centerbottom">0</param>
+                        <param name="panel">true</param>
+                        <param name="generic_diffuse">$PARAM[panel_generic_diffuse]</param>
                     </include>
 
-                    <include content="Object_ProgressLine">
-                        <param name="progress">ListItem.$PARAM[progress]</param>
-                    </include>
                     <include content="Object_Indicator" condition="!$PARAM[selected] + ![$PARAM[detailed]]">
                         <param name="affix">$PARAM[affix]</param>
                     </include>
@@ -2647,12 +2739,50 @@
                         <param name="focusbounce">true</param>
                     </include>
                 </control>
-                <include content="Layout_Labels" condition="![$PARAM[variation]]">
+                <include content="Layout_Labels" condition="![$PARAM[variation]] + ![$PARAM[panel]]">
                     <param name="top">10</param>
                     <param name="item_h">$PARAM[item_h]</param>
                     <param name="affix">$PARAM[affix]</param>
                     <param name="textcolor">$PARAM[textcolor]</param>
                     <param name="use_label2">$PARAM[use_label2]</param>
+                </include>
+                <include content="Layout_Panel_Labels" condition="![$PARAM[variation]] + $PARAM[panel]">
+                    <param name="main_artwork">Art(poster)</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="item_h">$PARAM[item_h]</param>
+                    <param name="affix">$PARAM[affix]</param>
+                    <param name="textcolor">$PARAM[textcolor]</param>
+                    <param name="use_label2">$PARAM[use_label2]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Layout_Square artwork at the artwork height, which is the top of the item on a full size panel (see Object_Layout_Image_Icon for its default icon tile) -->
+    <include name="Layout_Square_Artwork">
+        <param name="progress_centerbottom">-15</param>
+        <param name="panel">false</param>
+        <definition>
+            <include content="Object_Layout_Image_Icon" condition="![$PARAM[panel]]">
+                <param name="selected">$PARAM[selected]</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="icon">$PARAM[icon]</param>
+                <param name="icon_diffuse">$PARAM[diffuse]</param>
+            </include>
+            <include content="Object_Layout_Image_Icon" condition="$PARAM[panel]">
+                <param name="selected">$PARAM[selected]</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="icon">$PARAM[icon]</param>
+                <param name="icon_diffuse">$PARAM[diffuse]</param>
+                <param name="panel">true</param>
+                <param name="item_h">$PARAM[item_h]</param>
+                <param name="generic_diffuse">$PARAM[generic_diffuse]</param>
+            </include>
+            <control type="group">
+                <height>$PARAM[item_h]</height>
+                <include content="Object_ProgressLine">
+                    <param name="progress">ListItem.$PARAM[progress]</param>
+                    <param name="centerbottom">$PARAM[progress_centerbottom]</param>
                 </include>
             </control>
         </definition>
@@ -2697,6 +2827,7 @@
                         <param name="include_discart">true</param>
                         <param name="icon">$PARAM[icon]</param>
                         <param name="aspectratio">scale</param>
+                        <param name="include_labels">false</param>
                     </include>
 
                     <control type="group">
@@ -2728,6 +2859,8 @@
         <param name="label">$INFO[ListItem.Label]</param>
         <param name="aligny">top</param>
         <param name="textbox_offset_y">7</param>
+        <!-- On a full size panel: the labels centred in the panel space below the artwork -->
+        <param name="panel">false</param>
         <definition>
             <control type="image">
                 <texture border="20" colordiffuse="e7000000">$PARAM[fade_texture]</texture>
@@ -2737,8 +2870,16 @@
 
             <control type="group">
                 <top>$PARAM[item_h]</top>
+                <include content="Object_Bottom" condition="$PARAM[panel]">
+                    <param name="bottom">0</param>
+                </include>
                 <control type="group">
-                    <top>$PARAM[top]</top>
+                    <include content="Object_Top" condition="![$PARAM[panel]]">
+                        <param name="top">$PARAM[top]</param>
+                    </include>
+                    <include content="Object_CenterTop" condition="$PARAM[panel]">
+                        <param name="centertop">50%</param>
+                    </include>
                     <left>$PARAM[left]</left>
                     <right>$PARAM[right]</right>
                     <height>80</height>
@@ -2777,41 +2918,74 @@
                     <control type="group">
                         <visible>[$PARAM[include_detailed_labels]] + $EXP[Exp_ListItem_HasLowerDetails]</visible>
 
-                        <include content="Object_InfoCircle_Text_Top">
-                            <label>$PARAM[label]</label>
-                            <include condition="$PARAM[selected]">Color_SelectedText</include>
-                            <textcolor>$PARAM[textcolor]_90</textcolor>
-                            <align>left</align>
-                            <selectedcolor>$PARAM[textcolor]_90</selectedcolor>
-                        </include>
+                        <control type="group">
+                            <include content="Object_InfoCircle_Text_Top">
+                                <label>$PARAM[label]</label>
+                                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                                <textcolor>$PARAM[textcolor]_90</textcolor>
+                                <align>left</align>
+                                <selectedcolor>$PARAM[textcolor]_90</selectedcolor>
+                            </include>
 
-                        <include content="Object_InfoCircle_Text_Sub">
-                            <label>$VAR[Label_Landscape_Lower$PARAM[affix]]</label>
-                            <include condition="$PARAM[selected]">Color_SelectedText</include>
-                            <textcolor>$PARAM[textcolor]_70</textcolor>
-                            <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
-                            <align>left</align>
-                        </include>
-                        <include content="Object_InfoCircle_Text_Sub">
-                            <label>$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, - ,]</label>
-                            <include condition="$PARAM[selected]">Color_SelectedText</include>
-                            <textcolor>$PARAM[textcolor]_70</textcolor>
-                            <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
-                            <align>right</align>
-                            <visible>!String.IsEmpty(ListItem.ChannelNumberLabel)</visible>
-                            <visible>ListItem.InProgress</visible>
-                        </include>
-                        <include content="Object_InfoCircle_Text_Sub">
-                            <label>$INFO[ListItem.Date]</label>
-                            <include condition="$PARAM[selected]">Color_SelectedText</include>
-                            <textcolor>$PARAM[textcolor]_70</textcolor>
-                            <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
-                            <align>right</align>
-                            <visible>!String.IsEmpty(ListItem.ChannelNumberLabel)</visible>
-                            <visible>!ListItem.InProgress</visible>
-                        </include>
+
+                        </control>
+                        <control type="group">
+                            <include content="Object_InfoCircle_Text_Sub">
+                                <label>$VAR[Label_Landscape_Lower$PARAM[affix]]</label>
+                                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                                <textcolor>$PARAM[textcolor]_70</textcolor>
+                                <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
+                                <align>left</align>
+                            </include>
+
+                            <include content="Object_InfoCircle_Text_Sub">
+                                <label>$INFO[ListItem.Date]</label>
+                                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                                <textcolor>$PARAM[textcolor]_70</textcolor>
+                                <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
+                                <align>right</align>
+                                <visible>!String.IsEmpty(ListItem.ChannelNumberLabel)</visible>
+                                <visible>!ListItem.InProgress</visible>
+                            </include>
+
+                            <include content="Object_InfoCircle_Text_Sub">
+                                <label>$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, - ,]</label>
+                                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                                <textcolor>$PARAM[textcolor]_70</textcolor>
+                                <selectedcolor>$PARAM[textcolor]_70</selectedcolor>
+                                <align>right</align>
+                                <visible>!String.IsEmpty(ListItem.ChannelNumberLabel)</visible>
+                                <visible>ListItem.InProgress</visible>
+                            </include>
+                        </control>
                     </control>
                 </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Labels on a full size panel, inset 20 and centred below the artwork. Hidden while the default icon tile fills the panel when its style carries its own title (quarter, divided, plinth) like a poster -->
+    <include name="Layout_Panel_Labels">
+        <param name="main_artwork">Art(poster)</param>
+        <param name="include_generic">true</param>
+        <!-- Focused items sit on the highlight backing, so the labels take the selected text colour -->
+        <param name="selected">false</param>
+        <definition>
+            <control type="group">
+                <include content="Object_Visible" condition="$PARAM[include_generic] + $EXP[Exp_Generic_HasLabel]">
+                    <param name="visible">![$EXP[Exp_ListItem_IsGenericType] | [String.IsEmpty(ListItem.$PARAM[main_artwork]) + $EXP[Exp_ListItem_HasDefaultIcon]]]</param>
+                </include>
+                <include content="Layout_Labels">
+                    <param name="panel">true</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="left">20</param>
+                    <param name="right">20</param>
+                    <param name="aligny">center</param>
+                    <param name="item_h">$PARAM[item_h]</param>
+                    <param name="affix">$PARAM[affix]</param>
+                    <param name="textcolor">$PARAM[textcolor]</param>
+                    <param name="use_label2">$PARAM[use_label2]</param>
+                </include>
             </control>
         </definition>
     </include>
@@ -2944,11 +3118,23 @@
         <param name="progress">Progress</param>
         <param name="affix" />
         <param name="include_generic">true</param>
+        <!-- When the clear logo shows over the artwork -->
+        <param name="misc">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)] + String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape))</param>
+        <!-- Full size panel: the backing fills the item with the labels on it below the artwork, which only rounds its top corners -->
+        <param name="panel">false</param>
+        <param name="panel_diffuse">diffuse/landscape_w410_h231_top.png</param>
+        <!-- The default icon tile fills the whole panel like a poster when its style carries the title -->
+        <param name="panel_generic_diffuse">diffuse/landscape_w410_h310.png</param>
+        <param name="panel_bottom">40</param>
         <definition>
             <control type="group">
 
                 <width>$PARAM[item_w]</width>
-                <height>$PARAM[item_h]</height>
+                <include content="Dimension_Layout_Panel">
+                    <param name="item_h">$PARAM[item_h]</param>
+                    <param name="panel">$PARAM[panel]</param>
+                    <param name="bottom">$PARAM[panel_bottom]</param>
+                </include>
 
                 <include content="Object_ItemBack">
                     <param name="selected">$PARAM[selected]</param>
@@ -2962,34 +3148,31 @@
                     </include>
                 </include>
 
-                <include content="Object_Layout_Image_Icon" condition="![$PARAM[detailed]]">
+                <include content="Layout_Landscape_Artwork" condition="![$PARAM[panel]]">
+                    <param name="item_h">$PARAM[item_h]</param>
+                    <param name="detailed">$PARAM[detailed]</param>
                     <param name="diffuse">$PARAM[diffuse]</param>
                     <param name="icon">$PARAM[icon]</param>
-                    <param name="main_artwork">Art(fanart)</param>
                     <param name="selected">$PARAM[selected]</param>
-                    <param name="aspectratio">keep</param>
                     <param name="include_generic">$PARAM[include_generic]</param>
                     <param name="generic_size">$PARAM[generic_size]</param>
+                    <param name="misc">$PARAM[misc]</param>
+                    <param name="progress">$PARAM[progress]</param>
                 </include>
 
-                <include content="Object_Layout_Image_Icon" condition="$PARAM[detailed]">
-                    <param name="diffuse">$PARAM[diffuse]</param>
+                <include content="Layout_Landscape_Artwork" condition="$PARAM[panel]">
+                    <param name="item_h">$PARAM[item_h]</param>
+                    <param name="detailed">$PARAM[detailed]</param>
+                    <param name="diffuse">$PARAM[panel_diffuse]</param>
                     <param name="icon">$PARAM[icon]</param>
-                    <param name="main_artwork">Art(fanart)</param>
                     <param name="selected">$PARAM[selected]</param>
-                    <param name="aspectratio">scale</param>
                     <param name="include_generic">$PARAM[include_generic]</param>
                     <param name="generic_size">$PARAM[generic_size]</param>
-                </include>
-
-                <include content="Object_ClearLogo_WithShadow">
-                    <param name="diffuse">$PARAM[diffuse]</param>
-                    <param name="icon">$INFO[ListItem.Art(clearlogo)]</param>
-                    <visible>[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)] + String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape))</visible>
-                </include>
-
-                <include content="Object_ProgressLine">
-                    <param name="progress">ListItem.$PARAM[progress]</param>
+                    <param name="misc">$PARAM[misc]</param>
+                    <param name="progress">$PARAM[progress]</param>
+                    <param name="progress_centerbottom">0</param>
+                    <param name="panel">true</param>
+                    <param name="generic_diffuse">$PARAM[panel_generic_diffuse]</param>
                 </include>
 
                 <include content="Object_Indicator" condition="!$PARAM[selected]">
@@ -3002,8 +3185,18 @@
                 <include content="Object_TraktOverlays" condition="$PARAM[indicator] + [Skin.HasSetting(Indicator.TraktWatchlist) | Skin.HasSetting(Indicator.TraktFavourites)]">
                 </include>
 
-                <include content="Layout_Labels" condition="![$PARAM[detailed]]">
+                <include content="Layout_Labels" condition="![$PARAM[detailed]] + ![$PARAM[panel]]">
                     <param name="top">10</param>
+                    <param name="item_h">$PARAM[item_h]</param>
+                    <param name="affix">$PARAM[affix]</param>
+                    <param name="textcolor">$PARAM[textcolor]</param>
+                    <param name="use_label2">$PARAM[use_label2]</param>
+                </include>
+
+                <include content="Layout_Panel_Labels" condition="![$PARAM[detailed]] + $PARAM[panel]">
+                    <param name="main_artwork">Art(fanart)</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="include_generic">$PARAM[include_generic]</param>
                     <param name="item_h">$PARAM[item_h]</param>
                     <param name="affix">$PARAM[affix]</param>
                     <param name="textcolor">$PARAM[textcolor]</param>
@@ -3014,6 +3207,61 @@
                     <param name="affix">$PARAM[affix]</param>
                     <param name="indicator">true</param>
                     <param name="focusbounce">true</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Layout_Landscape artwork at the artwork height, which is the top of the item on a full size panel (see Object_Layout_Image_Icon for its default icon tile) -->
+    <include name="Layout_Landscape_Artwork">
+        <param name="progress_centerbottom">-15</param>
+        <param name="panel">false</param>
+        <definition>
+            <include content="Object_Layout_Image_Icon" condition="![$PARAM[detailed]] + ![$PARAM[panel]]">
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="icon">$PARAM[icon]</param>
+                <param name="main_artwork">Art(fanart)</param>
+                <param name="selected">$PARAM[selected]</param>
+                <param name="aspectratio">keep</param>
+                <param name="include_generic">$PARAM[include_generic]</param>
+                <param name="generic_size">$PARAM[generic_size]</param>
+            </include>
+
+            <include content="Object_Layout_Image_Icon" condition="![$PARAM[detailed]] + $PARAM[panel]">
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="icon">$PARAM[icon]</param>
+                <param name="main_artwork">Art(fanart)</param>
+                <param name="selected">$PARAM[selected]</param>
+                <param name="aspectratio">keep</param>
+                <param name="include_generic">$PARAM[include_generic]</param>
+                <param name="generic_size">$PARAM[generic_size]</param>
+                <param name="panel">true</param>
+                <param name="item_h">$PARAM[item_h]</param>
+                <param name="generic_diffuse">$PARAM[generic_diffuse]</param>
+            </include>
+
+            <include content="Object_Layout_Image_Icon" condition="$PARAM[detailed]">
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="icon">$PARAM[icon]</param>
+                <param name="main_artwork">Art(fanart)</param>
+                <param name="selected">$PARAM[selected]</param>
+                <param name="aspectratio">scale</param>
+                <param name="include_generic">$PARAM[include_generic]</param>
+                <param name="generic_size">$PARAM[generic_size]</param>
+            </include>
+
+            <control type="group">
+                <height>$PARAM[item_h]</height>
+
+                <include content="Object_ClearLogo_WithShadow">
+                    <param name="diffuse">$PARAM[diffuse]</param>
+                    <param name="icon">$INFO[ListItem.Art(clearlogo)]</param>
+                    <visible>$PARAM[misc]</visible>
+                </include>
+
+                <include content="Object_ProgressLine">
+                    <param name="progress">ListItem.$PARAM[progress]</param>
+                    <param name="centerbottom">$PARAM[progress_centerbottom]</param>
                 </include>
             </control>
         </definition>
