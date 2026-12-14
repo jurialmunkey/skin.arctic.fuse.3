@@ -166,6 +166,12 @@
     <expression name="Exp_ButtonMenu_MediaControls">[Player.HasMedia | $EXP[Exp_ButtonMenu_QueuedMusic] | $EXP[Exp_ButtonMenu_QueuedVideo]]</expression>
     <expression name="Exp_ButtonMenu_StopLiveTV">[Window.IsVisible(1170) + VideoPlayer.Content(livetv)]</expression>
 
+    <!-- Login screen (1195) users: the focused user and the startup auto login -->
+    <expression name="Exp_SkinUser_IsUserItem">[!String.IsEmpty(Container(52).ListItem.Property(slug))]</expression>
+    <expression name="Exp_SkinUser_IsDefault">[String.IsEqual(Container(52).ListItem.Property(slug),default)]</expression>
+    <expression name="Exp_SkinUser_IsAutoLogin">[String.IsEqual(Skin.String(SkinUserLogin.AutoLogin),Container(52).ListItem.Property(slug))]</expression>
+    <expression name="Exp_SkinUser_AutoLoginPending">[!Skin.HasSetting(SkinUserLogin.Disabled) + !Skin.HasSetting(SkinUserLogin.StartupLoginScreen) + !String.IsEmpty(Skin.String(SkinUserLogin.AutoLogin)) + !String.IsEqual(Skin.String(SkinUserLogin.AutoLogin),Skin.String(SkinVariables.SkinUser)) + ![String.IsEqual(Skin.String(SkinUserLogin.AutoLogin),default) + [String.IsEmpty(Skin.String(SkinVariables.SkinUser)) | Skin.HasSetting(SkinVariables.SkinUsers.DisableDefaultUser)]]]</expression>
+
     <expression name="Exp_InfoDialogs_WidgetsGroup_HasFocus">[ControlGroup(5000).HasFocus()]</expression>
     <expression name="Exp_InfoDialogs_UsePersonArtwork">[String.IsEqual(ListItem.Property(tmdb_type),person) + !Skin.HasSetting(VideoInfo.Widgets.DisableOnlineGallery) + $EXP[Exp_TMDbHelper_IsData]]</expression>
     <expression name="Exp_InfoDialogs_CastCrew_IsCast">[String.IsEqual(Container(5029).ListItem.Property(crew_type),Cast)]</expression>
