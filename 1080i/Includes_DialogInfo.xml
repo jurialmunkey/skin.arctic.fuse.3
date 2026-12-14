@@ -125,16 +125,122 @@
         </control>
     </include>
 
-    <!-- Pad top and bottom so the artwork clears the rounded corners of the backing panel. -->
-    <include name="DialogInfo_ArtworkLandscape">
+    <include name="DialogInfo_ArtworkStackEdge_Right">
+        <right>-infodialog_gallery_step</right>
+    </include>
+
+    <include name="DialogInfo_ArtworkStackEdge_Left">
+        <left>-infodialog_gallery_step</left>
+    </include>
+
+    <!-- Each card sits one step past the card in front on the stack's side at 90% of its size, with the cards further back nested inside. -->
+    <include name="DialogInfo_ArtworkStackCard">
+        <param name="offset">1</param>
+        <param name="dim">ffb3b3b3</param>
+        <param name="side">Right</param>
         <definition>
-            <control type="image">
+            <control type="group">
+                <include content="DialogInfo_ArtworkStackEdge_$PARAM[side]" />
+                <width>90%</width>
+                <height>90%</height>
+                <centertop>50%</centertop>
+                <visible>!String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[offset]).Icon)</visible>
                 <nested />
-                <top>40</top>
-                <bottom>40</bottom>
-                <aspectratio>keep</aspectratio>
-                <fadetime>background_fadetime</fadetime>
-                <texture background="true">$PARAM[icon]</texture>
+                <include content="Object_BigPoster">
+                    <param name="icon">$INFO[Container(8100).ListItemNoWrap($PARAM[offset]).Icon]</param>
+                    <param name="diffuse">diffuse/landscape_w1088_h612.png</param>
+                    <param name="posterback">diffuse/landscape_w1088_h612.png</param>
+                    <param name="posterback_border">0</param>
+                    <param name="posterback_colordiffuse">black</param>
+                    <param name="icon_colordiffuse">$PARAM[dim]</param>
+                    <param name="fadetime">0</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- The neighbouring items stack behind the selected artwork and sink into the background. -->
+    <!-- The sign picks the next items for a stack on the right and the previous items for a stack on the left. -->
+    <include name="DialogInfo_ArtworkStack">
+        <param name="side">Right</param>
+        <param name="sign" />
+        <definition>
+            <include content="DialogInfo_ArtworkStackCard">
+                <param name="offset">$PARAM[sign]1</param>
+                <param name="dim">ffb3b3b3</param>
+                <param name="side">$PARAM[side]</param>
+                <include content="DialogInfo_ArtworkStackCard">
+                    <param name="offset">$PARAM[sign]2</param>
+                    <param name="dim">ff808080</param>
+                    <param name="side">$PARAM[side]</param>
+                    <include content="DialogInfo_ArtworkStackCard">
+                        <param name="offset">$PARAM[sign]3</param>
+                        <param name="dim">ff4d4d4d</param>
+                        <param name="side">$PARAM[side]</param>
+                        <include content="DialogInfo_ArtworkStackCard">
+                            <param name="offset">$PARAM[sign]4</param>
+                            <param name="dim">ff1f1f1f</param>
+                            <param name="side">$PARAM[side]</param>
+                        </include>
+                    </include>
+                </include>
+            </include>
+        </definition>
+    </include>
+
+    <include name="DialogInfo_ArtworkCard">
+        <param name="icon">$INFO[Container(8100).ListItem.Icon]</param>
+        <definition>
+            <include content="Object_BigPoster">
+                <param name="icon">$PARAM[icon]</param>
+                <param name="diffuse">diffuse/landscape_w1088_h612.png</param>
+                <param name="posterback">diffuse/landscape_w1088_h612.png</param>
+                <param name="posterback_border">0</param>
+                <param name="aspectratio">keep</param>
+                <param name="posterback_colordiffuse">black</param>
+                <param name="fadetime">0</param>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- The selected artwork card with its stack, which narrow screens leave out to show the card across the full width. -->
+    <!-- The stack shrinks evenly towards its vanishing point, so zooming it one step about that point moves every card into its neighbour's slot. -->
+    <!-- Kodi only flags a move for one frame, so each zoom rests at its end state and restarts when the flag resets it. -->
+    <!-- The rest states cancel out (111.1% of 90%), and resetting one group leaves the stack one step back or forward. -->
+    <!-- Moving forward grows the stack out of the next slot while the outgoing card zooms past and fades. -->
+    <!-- Moving backward sinks the stack back from in front. -->
+    <include name="DialogInfo_ArtworkGallery">
+        <param name="side">Right</param>
+        <param name="sign" />
+        <param name="forward">Container(8100).OnNext</param>
+        <param name="backward">Container(8100).OnPrevious</param>
+        <param name="vanish">infodialog_gallery_vanish_right</param>
+        <param name="exit_offset">-1</param>
+        <definition>
+            <control type="group">
+                <nested />
+                <width>infodialog_gallery_w</width>
+                <height>infodialog_gallery_h</height>
+                <centertop>50%</centertop>
+                <control type="group">
+                    <animation effect="zoom" start="100" end="111.1" center="$PARAM[vanish],405" time="400" tween="cubic" easing="out" reversible="false" condition="!$PARAM[forward]">Conditional</animation>
+                    <control type="group">
+                        <animation effect="zoom" start="100" end="90" center="$PARAM[vanish],405" time="400" tween="cubic" easing="out" reversible="false" condition="!$PARAM[backward]">Conditional</animation>
+                        <include content="DialogInfo_ArtworkStack" condition="![String.IsEqual(Skin.AspectRatio,16:10) | String.IsEqual(Skin.AspectRatio,3:2) | String.IsEqual(Skin.AspectRatio,4:3)]">
+                            <param name="side">$PARAM[side]</param>
+                            <param name="sign">$PARAM[sign]</param>
+                        </include>
+                        <include>DialogInfo_ArtworkCard</include>
+                    </control>
+                </control>
+                <include content="DialogInfo_ArtworkCard">
+                    <param name="icon">$INFO[Container(8100).ListItemNoWrap($PARAM[exit_offset]).Icon]</param>
+                    <animation type="Conditional" condition="!$PARAM[forward]" reversible="false">
+                        <effect type="zoom" start="100" end="111.1" center="$PARAM[vanish],405" time="400" tween="cubic" easing="out" />
+                        <effect type="fade" start="100" end="0" time="400" tween="cubic" easing="out" />
+                    </animation>
+                </include>
             </control>
         </definition>
     </include>
@@ -149,55 +255,59 @@
         </control>
     </include>
 
-    <!-- The list shows position dots in the bottom gutter while a fading image shows its selected artwork. -->
+    <!-- The list shows position dots in the top corner while the card shows its selected artwork. -->
+    <!-- Entering from the left mirrors the layout with the card on the right and the stack fanning left. -->
     <!-- Items run in reverse so entering from the left starts on the main artwork at the end. -->
     <include name="DialogInfo_VideoArtwork">
-        <include content="Object_BigPoster">
-            <param name="icon_visible">false</param>
-            <param name="posterback_colordiffuse">black</param>
-            <control type="fixedlist" id="8100">
-                <centerleft>50%</centerleft>
-                <centerbottom>20</centerbottom>
-                <width>100</width>
-                <height>20</height>
-                <orientation>horizontal</orientation>
-                <focusposition>2</focusposition>
-                <movement>2</movement>
-                <scrolltime tween="quadratic">400</scrolltime>
-                <include>DialogInfo_ArtworkNavigation</include>
-                <onclick>ShowPicture($INFO[Container(8100).ListItem.Icon])</onclick>
-                <content>
-                    <item>
-                        <icon>$VAR[Image_DialogInfo_Fanart]</icon>
-                        <visible>Skin.HasSetting(VideoInfo.Widgets.DisableGallery)</visible>
-                    </item>
-                </content>
-                <include condition="!Skin.HasSetting(VideoInfo.Widgets.DisableGallery)">DialogInfo_GalleryContent</include>
-                <itemlayout width="20" height="20">
-                    <include content="DialogInfo_ArtworkDot">
-                        <param name="colordiffuse">main_fg_30</param>
-                    </include>
-                </itemlayout>
-                <focusedlayout width="20" height="20">
-                    <include content="DialogInfo_ArtworkDot">
-                        <param name="colordiffuse">main_fg_90</param>
-                    </include>
-                </focusedlayout>
-            </control>
-            <include content="DialogInfo_ArtworkLandscape">
-                <param name="icon">$INFO[Container(8100).ListItem.Icon]</param>
-            </include>
-            <include content="Object_SelectBox">
-                <visible>Control.HasFocus(8100)</visible>
-            </include>
+        <include content="DialogInfo_ArtworkGallery">
+            <visible>String.IsEmpty(Window.Property(DialogInfo.ArtworkReverse))</visible>
         </include>
+        <include content="DialogInfo_ArtworkGallery">
+            <param name="side">Left</param>
+            <param name="sign">-</param>
+            <param name="forward">Container(8100).OnPrevious</param>
+            <param name="backward">Container(8100).OnNext</param>
+            <param name="vanish">infodialog_gallery_vanish_left</param>
+            <param name="exit_offset">1</param>
+            <right>0</right>
+            <visible>!String.IsEmpty(Window.Property(DialogInfo.ArtworkReverse))</visible>
+        </include>
+        <control type="fixedlist" id="8100">
+            <top>0</top>
+            <right>0</right>
+            <width>100</width>
+            <height>20</height>
+            <animation effect="slide" start="0" end="-infodialog_gallery_dots_flip" time="0" condition="!String.IsEmpty(Window.Property(DialogInfo.ArtworkReverse))">Conditional</animation>
+            <orientation>horizontal</orientation>
+            <focusposition>2</focusposition>
+            <movement>2</movement>
+            <scrolltime tween="quadratic">400</scrolltime>
+            <include>DialogInfo_ArtworkNavigation</include>
+            <onclick>ShowPicture($INFO[Container(8100).ListItem.Icon])</onclick>
+            <content>
+                <item>
+                    <icon>$VAR[Image_DialogInfo_Fanart]</icon>
+                    <visible>Skin.HasSetting(VideoInfo.Widgets.DisableGallery)</visible>
+                </item>
+            </content>
+            <include condition="!Skin.HasSetting(VideoInfo.Widgets.DisableGallery)">DialogInfo_GalleryContent</include>
+            <itemlayout width="20" height="20">
+                <include content="DialogInfo_ArtworkDot">
+                    <param name="colordiffuse">main_fg_30</param>
+                </include>
+            </itemlayout>
+            <focusedlayout width="20" height="20">
+                <include content="DialogInfo_ArtworkDot">
+                    <param name="colordiffuse">main_fg_90</param>
+                </include>
+            </focusedlayout>
+        </control>
     </include>
 
     <include name="DialogInfo_PersonArtwork">
         <control type="fixedlist" id="8100">
-            <!-- Start at the current portrait, one 600px slot before the additional images. -->
-            <!-- account for offset of 80px -->
-            <left>-680</left>
+            <!-- Start at the current portrait, accounting for the 80px item offset. -->
+            <left>-80</left>
             <right>-80</right>
             <top>-80</top>
             <bottom>-80</bottom>
