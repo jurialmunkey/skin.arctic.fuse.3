@@ -229,11 +229,6 @@
         <!-- <animation effect="fade" end="0" start="100" time="200" tween="cubic" easing="in">Hidden</animation> -->
     </include>
 
-    <include name="Home_Reposition">
-        <animation effect="slide" start="0" end="0,-70" condition="Skin.HasSetting(HomeSwitcher.DisableHeader)">Conditional</animation>
-        <animation effect="slide" start="0" end="-90" condition="Skin.HasSetting(HomeSwitcher.DisableSearch)">Conditional</animation>
-    </include>
-
     <variable name="Home_Header_Label">
         <value condition="Skin.HasSetting(HomeSwitcher.DisableDate)">$VAR[Label_ProfileName]</value>
         <value>$INFO[System.Date]</value>
@@ -261,7 +256,6 @@
             </include>
             <control type="group">
                 <include>Home_Group_Definition</include>
-                <include>Home_Reposition</include>
                 <control type="group">
                     <visible>!Skin.HasSetting(HomeSwitcher.DisableSearch)</visible>
                     <left>-20</left>
@@ -273,16 +267,12 @@
                     </control>
                 </control>
                 <control type="grouplist">
-                    <top>-100</top>
-                    <include content="Object_Left" condition="Skin.HasSetting(HomeSwitcher.EnableIcons)">
-                        <param name="left">-10</param>
-                    </include>
-                    <left>-20</left>
-                    <orientation>horizontal</orientation>
-                    <height>1080</height>
+                    <include>Home_Grouplist_Definition</include>
+                    <include condition="!Skin.HasSetting(HomeSwitcher.DisableSearch)">Home_Grouplist_Search_Slot</include>
                     <include content="Home_Object">
                         <param name="window">home</param>
                         <param name="id">00</param>
+                        <param name="width">home_menu_item_w_home</param>
                     </include>
                     <include content="skinvariables-hubs-left">
                         <param name="include">Home_Object</param>
@@ -521,21 +511,17 @@
 
                 </control>
             </control>
-            <include content="Home_Focus_Object" condition="!Skin.HasSetting(HomeSwitcher.Vertical) + !$PARAM[right_side]">
-                <param name="window">$PARAM[window]</param>
-            </include>
         </definition>
     </include>
 
+    <!-- Horizontal menu item in a slot of its generated home_menu_item_w width, with its dim label or icon and the highlight of the open hub -->
     <include name="Home_Object">
         <param name="use_icons">Skin.HasSetting(HomeSwitcher.EnableIcons)</param>
         <definition>
             <control type="group">
-                <top>100</top>
-                <width>560</width>
-                <height>80</height>
+                <width>$PARAM[width]</width>
                 <control type="group">
-                    <left>80</left>
+                    <include>Home_Object_Definition</include>
                     <control type="label">
                         <font>font_main_bold</font>
                         <textcolor>main_fg_30</textcolor>
@@ -553,62 +539,67 @@
                         </control>
                     </control>
                 </control>
+                <include content="Home_Object_Highlight">
+                    <param name="window">$PARAM[window]</param>
+                    <param name="use_icons">$PARAM[use_icons]</param>
+                </include>
             </control>
-            <include content="Home_Focus_Object">
-                <param name="window">$PARAM[window]</param>
-            </include>
         </definition>
     </include>
 
-    <include name="Home_Focus_Object">
-        <include content="Home_Focus_Faker">
-            <param name="window">$PARAM[window]</param>
-        </include>
-        <include content="Home_Spacer">
-            <param name="name">$VAR[Hub_Label_$PARAM[window]]</param>
-            <param name="icon">$VAR[Home_Icon_$PARAM[window]]</param>
-        </include>
-    </include>
-
-    <include name="Home_Focus_Faker">
+    <!-- Highlight filling the menu item slot while its hub is open -->
+    <include name="Home_Object_Highlight">
         <param name="use_icons">Skin.HasSetting(HomeSwitcher.EnableIcons)</param>
         <definition>
             <control type="group">
-                <left>-480</left>
-                <width>480</width>
-                <top>100</top>
-                <height>80</height>
+                <include>Home_Object_Definition</include>
+                <visible>Window.IsVisible($PARAM[window])</visible>
                 <control type="group">
-                    <visible>Window.IsVisible($PARAM[window])</visible>
-                    <control type="button">
-                        <font>font_main_bold</font>
-                        <textcolor>00ffffff</textcolor>
-                        <focusedcolor>00ffffff</focusedcolor>
-                        <label>$VAR[Hub_Label_$PARAM[window]]</label>
-                        <width>auto</width>
-                        <include>Texture_Highlight_Button_FakeFocus_H</include>
-                        <visible>![$PARAM[use_icons]]</visible>
+                    <visible>![$PARAM[use_icons]]</visible>
+                    <control type="image">
+                        <include>Texture_Menu_Highlight_H</include>
                     </control>
                     <control type="label">
                         <font>font_main_bold</font>
                         <textcolor>$VAR[ColorSelected]</textcolor>
                         <label>$VAR[Hub_Label_$PARAM[window]]</label>
                         <left>30</left>
-                        <visible>![$PARAM[use_icons]]</visible>
-                    </control>
-                    <control type="group">
-                        <left>10</left>
-                        <width>80</width>
-                        <visible>$PARAM[use_icons]</visible>
-                        <control type="image">
-                            <include>Texture_Menu_Highlight_H</include>
-                        </control>
-                        <control type="image">
-                            <include>Home_Grouplist_Icon_Definition</include>
-                            <texture background="true" colordiffuse="$VAR[ColorSelected]">$VAR[Home_Icon_$PARAM[window]]</texture>
-                        </control>
                     </control>
                 </control>
+                <control type="group">
+                    <left>10</left>
+                    <width>80</width>
+                    <visible>$PARAM[use_icons]</visible>
+                    <control type="image">
+                        <include>Texture_Menu_Highlight_H</include>
+                    </control>
+                    <control type="image">
+                        <include>Home_Grouplist_Icon_Definition</include>
+                        <texture background="true" colordiffuse="$VAR[ColorSelected]">$VAR[Home_Icon_$PARAM[window]]</texture>
+                    </control>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Home_Object_Definition">
+        <top>100</top>
+        <height>80</height>
+    </include>
+
+    <!-- Submenu slot matching its menu item slot, with the panel hanging from it and the item highlight shown above the dialog shadow -->
+    <include name="Home_Submenu_Slot">
+        <definition>
+            <control type="group">
+                <width>$PARAM[width]</width>
+                <include content="Home_Submenu_Panel">
+                    <param name="window">$PARAM[window]</param>
+                    <param name="id">$PARAM[id]</param>
+                    <param name="left">-80</param>
+                </include>
+                <include content="Home_Object_Highlight">
+                    <param name="window">$PARAM[window]</param>
+                </include>
             </control>
         </definition>
     </include>
@@ -638,20 +629,15 @@
             <control type="group">
                 <include>Home_Group_Definition</include>
                 <control type="grouplist">
-                    <top>-100</top>
-                    <include>Home_Reposition</include>
-                    <include content="Object_Left" condition="Skin.HasSetting(HomeSwitcher.EnableIcons)">
-                        <param name="left">-10</param>
-                    </include>
-                    <left>-20</left>
-                    <orientation>horizontal</orientation>
-                    <height>1080</height>
-                    <include content="Home_Submenu_Panel">
+                    <include>Home_Grouplist_Definition</include>
+                        <include condition="!Skin.HasSetting(HomeSwitcher.DisableSearch)">Home_Grouplist_Search_Slot</include>
+                    <include content="Home_Submenu_Slot">
                         <param name="window">home</param>
                         <param name="id">00</param>
+                        <param name="width">home_menu_item_w_home</param>
                     </include>
                     <include content="skinvariables-hubs-left">
-                        <param name="include">Home_Submenu_Panel</param>
+                        <param name="include">Home_Submenu_Slot</param>
                     </include>
                 </control>
             </control>
@@ -683,9 +669,13 @@
         </definition>
     </include>
 
+    <!-- The menu row moves up into the place of the header when it is hidden -->
     <include name="Home_Group_Definition">
         <left>view_pad</left>
         <right>view_pad</right>
+        <include content="Object_CenterTop" condition="Skin.HasSetting(HomeSwitcher.DisableHeader)">
+            <param name="centertop">100</param>
+        </include>
         <centertop>170</centertop>
         <height>80</height>
     </include>
@@ -731,29 +721,30 @@
         </definition>
     </include>
 
-    <include name="Home_Spacer">
-        <param name="visible">true</param>
-        <param name="use_icons">Skin.HasSetting(HomeSwitcher.EnableIcons)</param>
-        <definition>
-            <control type="button">
-                <left>-560</left>
-                <font>font_main_bold</font>
-                <textcolor>00ffffff</textcolor>
-                <focusedcolor>00ffffff</focusedcolor>
-                <label>$PARAM[name]</label>
-                <height>80</height>
-                <include content="Object_Width" condition="$PARAM[use_icons]">
-                    <param name="width">100</param>
-                </include>
-                <width>auto</width>
-                <centertop>50%</centertop>
-                <texturenofocus />
-                <texturefocus />
-                <visible>$PARAM[visible]</visible>
-            </control>
-        </definition>
+    <!-- Horizontal menu items and their submenu slots share one grouplist of the generated home_menu_item_w widths,
+         so each submenu slot lines up under its item. Without the search slot the items start 10 further left -->
+    <include name="Home_Grouplist_Definition">
+        <top>-100</top>
+        <include content="Object_Left" condition="Skin.HasSetting(HomeSwitcher.DisableSearch) + Skin.HasSetting(HomeSwitcher.EnableIcons)">
+            <param name="left">-20</param>
+        </include>
+        <include content="Object_Left" condition="Skin.HasSetting(HomeSwitcher.DisableSearch)">
+            <param name="left">-30</param>
+        </include>
+        <include content="Object_Left" condition="Skin.HasSetting(HomeSwitcher.EnableIcons)">
+            <param name="left">-10</param>
+        </include>
+        <left>-20</left>
+        <orientation>horizontal</orientation>
+        <height>1080</height>
     </include>
 
+    <!-- The menu grouplists start with the 80 wide slot of the search icon -->
+    <include name="Home_Grouplist_Search_Slot">
+        <control type="group">
+            <width>80</width>
+        </control>
+    </include>
 
     <include name="Home_Grouplist_Icon_Definition">
         <centerleft>50%</centerleft>
@@ -765,9 +756,6 @@
     <include name="Home_Right_Group_Definition">
         <param name="width">500</param>
         <definition>
-            <include content="Object_Right" condition="Skin.HasSetting(HomeSwitcher.DisableSearch)">
-                <param name="right">-130</param>
-            </include>
             <right>-40</right>
             <align>right</align>
             <width>$PARAM[width]</width>
@@ -805,7 +793,6 @@
         <definition>
             <control type="group">
                 <include>Home_Group_Definition</include>
-                <include>Home_Reposition</include>
                 <control type="grouplist">
                     <include content="Home_Right_Group_Definition">
                         <param name="width">1060</param>
