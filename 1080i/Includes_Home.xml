@@ -306,11 +306,9 @@
             </animation>
             <control type="group">
                 <control type="grouplist">
-                    <orientation>vertical</orientation>
+                    <include>Home_Vert_Grouplist_Definition</include>
                     <centerleft>0</centerleft>
                     <width>80</width>
-                    <itemgap>20</itemgap>
-                    <align>center</align>
                     <include content="Home_Object_VertIcon" condition="!Skin.HasSetting(HomeSwitcher.DisableSearch)">
                         <param name="icon">special://skin/extras/icons/search.png</param>
                         <param name="window">script-skinvariables-multisearch-generated.xml</param>
@@ -396,81 +394,46 @@
         </definition>
     </include>
 
+    <!-- Keeps the bottom edge of a side submenu dialog of up to 6 rows in place by sliding it down by the rows it leaves empty -->
     <include name="Home_Submenu_Panel_VertReposition">
-        <animation effect="slide" start="0" end="0,40" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,8)">Conditional</animation>
-        <animation effect="slide" start="0" end="0,80" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,7)">Conditional</animation>
-        <animation effect="slide" start="0" end="0,120" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,6)">Conditional</animation>
-        <animation effect="slide" start="0" end="0,160" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,5)">Conditional</animation>
-        <animation effect="slide" start="0" end="0,200" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,4)">Conditional</animation>
+        <animation effect="slide" start="0" end="0,80" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,5)">Conditional</animation>
+        <animation effect="slide" start="0" end="0,160" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,4)">Conditional</animation>
         <animation effect="slide" start="0" end="0,240" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,3)">Conditional</animation>
-        <animation effect="slide" start="0" end="0,280" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,2)">Conditional</animation>
-        <animation effect="slide" start="0" end="0,320" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,1)">Conditional</animation>
+        <animation effect="slide" start="0" end="0,320" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,2)">Conditional</animation>
+        <animation effect="slide" start="0" end="0,400" condition="Integer.IsEqual(Container(80$PARAM[id]).NumItems,1)">Conditional</animation>
     </include>
 
+    <!-- Submenu panel showing up to rows (9 or 6) list items before it scrolls -->
     <include name="Home_Submenu_Panel">
         <param name="right_side">false</param>
         <param name="left">0</param>
+        <param name="top">130</param>
+        <param name="rows">9</param>
         <definition>
             <control type="group">
                 <left>$PARAM[left]</left>
-
-                <include content="Home_Submenu_Panel_VertReposition" condition="Skin.HasSetting(HomeSwitcher.Vertical)">
-                    <param name="id">$PARAM[id]</param>
-                </include>
-
-                <top>100</top>
+                <top>$PARAM[top]</top>
                 <width>560</width>
-                <height>880</height>
+                <include>Home_Submenu_Panel_Height_$PARAM[rows]</include>
                 <control type="group">
                     <visible>Window.IsVisible($PARAM[window])</visible>
                     <include>Animation_SlideIn_Dialog</include>
                     <control type="group">
-                        <include content="Object_Top" condition="Skin.HasSetting(HomeSwitcher.Vertical)">
-                            <param name="top">40</param>
+                        <top>40</top>
+                        <include content="Home_Submenu_Panel_Rows_$PARAM[rows]">
+                            <param name="list">80$PARAM[id]</param>
                         </include>
+                        <!-- Tooltip arrow on the top edge of the dialog, pointing up at the menu item 10 above it -->
                         <control type="group">
-                            <include>Part_Background_Panel</include>
-                            <visible>Integer.IsGreater(Container(80$PARAM[id]).NumItems,8)</visible>
-                        </control>
-                        <control type="group">
-                            <include>Part_Background_Panel</include>
-                            <visible>Integer.IsEqual(Container(80$PARAM[id]).NumItems,8)</visible>
-                            <bottom>80</bottom>
-                        </control>
-                        <control type="group">
-                            <include>Part_Background_Panel</include>
-                            <visible>Integer.IsEqual(Container(80$PARAM[id]).NumItems,7)</visible>
-                            <bottom>160</bottom>
-                        </control>
-                        <control type="group">
-                            <include>Part_Background_Panel</include>
-                            <visible>Integer.IsEqual(Container(80$PARAM[id]).NumItems,6)</visible>
-                            <bottom>240</bottom>
-                        </control>
-                        <control type="group">
-                            <include>Part_Background_Panel</include>
-                            <visible>Integer.IsEqual(Container(80$PARAM[id]).NumItems,5)</visible>
-                            <bottom>320</bottom>
-                        </control>
-                        <control type="group">
-                            <include>Part_Background_Panel</include>
-                            <visible>Integer.IsEqual(Container(80$PARAM[id]).NumItems,4)</visible>
-                            <bottom>400</bottom>
-                        </control>
-                        <control type="group">
-                            <include>Part_Background_Panel</include>
-                            <visible>Integer.IsEqual(Container(80$PARAM[id]).NumItems,3)</visible>
-                            <bottom>480</bottom>
-                        </control>
-                        <control type="group">
-                            <include>Part_Background_Panel</include>
-                            <visible>Integer.IsEqual(Container(80$PARAM[id]).NumItems,2)</visible>
-                            <bottom>560</bottom>
-                        </control>
-                        <control type="group">
-                            <include>Part_Background_Panel</include>
-                            <visible>Integer.IsEqual(Container(80$PARAM[id]).NumItems,1)</visible>
-                            <bottom>640</bottom>
+                            <include content="Dimension_Padding">
+                                <param name="pad">40</param>
+                            </include>
+                            <include content="Part_Background_Arrow" condition="!Skin.HasSetting(HomeSwitcher.Vertical) + !$PARAM[right_side]">
+                                <param name="arrow">top-left</param>
+                            </include>
+                            <include content="Part_Background_Arrow" condition="!Skin.HasSetting(HomeSwitcher.Vertical) + $PARAM[right_side]">
+                                <param name="arrow">top-right</param>
+                            </include>
                         </control>
                         <include content="Part_Scrollbar">
                             <param name="id">61$PARAM[id]</param>
@@ -510,6 +473,94 @@
                     </include>
 
                 </control>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Home_Submenu_Panel_Height_9">
+        <height>880</height>
+    </include>
+
+    <include name="Home_Submenu_Panel_Height_6">
+        <height>640</height>
+    </include>
+
+    <!-- Dialog backing for each submenu item count, shortened by the rows left empty -->
+    <include name="Home_Submenu_Panel_Rows_9">
+        <definition>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsGreater(Container($PARAM[list]).NumItems,8)</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,8)</param>
+                <param name="bottom">80</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,7)</param>
+                <param name="bottom">160</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,6)</param>
+                <param name="bottom">240</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,5)</param>
+                <param name="bottom">320</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,4)</param>
+                <param name="bottom">400</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,3)</param>
+                <param name="bottom">480</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,2)</param>
+                <param name="bottom">560</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,1)</param>
+                <param name="bottom">640</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="Home_Submenu_Panel_Rows_6">
+        <definition>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsGreater(Container($PARAM[list]).NumItems,5)</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,5)</param>
+                <param name="bottom">80</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,4)</param>
+                <param name="bottom">160</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,3)</param>
+                <param name="bottom">240</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,2)</param>
+                <param name="bottom">320</param>
+            </include>
+            <include content="Home_Submenu_Panel_Backing">
+                <param name="visible">Integer.IsEqual(Container($PARAM[list]).NumItems,1)</param>
+                <param name="bottom">400</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="Home_Submenu_Panel_Backing">
+        <param name="bottom">0</param>
+        <definition>
+            <control type="group">
+                <include>Part_Background_Panel</include>
+                <visible>$PARAM[visible]</visible>
+                <bottom>$PARAM[bottom]</bottom>
             </control>
         </definition>
     </include>
@@ -587,7 +638,8 @@
         <height>80</height>
     </include>
 
-    <!-- Submenu slot matching its menu item slot, with the panel hanging from it and the item highlight shown above the dialog shadow -->
+    <!-- Submenu slot matching its menu item slot, with the panel hanging from it and the item highlight shown above the dialog shadow.
+         The generated home_submenu_left offset centres the arrow of the panel under the menu item -->
     <include name="Home_Submenu_Slot">
         <definition>
             <control type="group">
@@ -595,7 +647,7 @@
                 <include content="Home_Submenu_Panel">
                     <param name="window">$PARAM[window]</param>
                     <param name="id">$PARAM[id]</param>
-                    <param name="left">-80</param>
+                    <param name="left">home_submenu_left_$PARAM[item]</param>
                 </include>
                 <include content="Home_Object_Highlight">
                     <param name="window">$PARAM[window]</param>
@@ -628,22 +680,27 @@
             <include content="Home_Submenu_Start"><param name="id">09</param></include>
             <control type="group">
                 <include>Home_Group_Definition</include>
-                <control type="grouplist">
-                    <include>Home_Grouplist_Definition</include>
+                <include content="Home_Submenu_Overhang">
+                    <control type="grouplist">
+                        <include>Home_Grouplist_Definition</include>
+                        <include>Home_Submenu_Overhang_Slot</include>
                         <include condition="!Skin.HasSetting(HomeSwitcher.DisableSearch)">Home_Grouplist_Search_Slot</include>
-                    <include content="Home_Submenu_Slot">
-                        <param name="window">home</param>
-                        <param name="id">00</param>
-                        <param name="width">home_menu_item_w_home</param>
-                    </include>
-                    <include content="skinvariables-hubs-left">
-                        <param name="include">Home_Submenu_Slot</param>
-                    </include>
-                </control>
+                        <include content="Home_Submenu_Slot">
+                            <param name="window">home</param>
+                            <param name="id">00</param>
+                            <param name="width">home_menu_item_w_home</param>
+                            <param name="item">home</param>
+                        </include>
+                        <include content="skinvariables-hubs-left">
+                            <param name="include">Home_Submenu_Slot</param>
+                        </include>
+                    </control>
+                </include>
             </control>
         </definition>
     </include>
 
+    <!-- Side submenu slots in a full screen grouplist laid out like the side menu, so each slot lines up with its menu item -->
     <include name="Home_Vert_Submenu">
         <definition>
             <include content="Home_Submenu_Start"><param name="id">00</param></include>
@@ -655,16 +712,108 @@
             <include content="Home_Submenu_Start"><param name="id">07</param></include>
             <include content="Home_Submenu_Start"><param name="id">08</param></include>
             <include content="Home_Submenu_Start"><param name="id">09</param></include>
-            <control type="group">
-                <top>-20</top>
-                <left>120</left>
-                <include content="Home_Submenu_Panel">
+            <control type="grouplist">
+                <include>Home_Vert_Grouplist_Definition</include>
+                <include condition="!Skin.HasSetting(HomeSwitcher.DisableSearch)">Home_Vert_Grouplist_Slot</include>
+                <include content="Home_Submenu_Vert_Slot">
                     <param name="window">home</param>
                     <param name="id">00</param>
                 </include>
                 <include content="skinvariables-hubs-all">
-                    <param name="include">Home_Submenu_Panel</param>
+                    <param name="include">Home_Submenu_Vert_Slot</param>
                 </include>
+                <include condition="$EXP[Exp_Hubs_Power_IsEnabled]">Home_Vert_Grouplist_Slot</include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Side menu items are 80 high, 20 apart and centred on the screen -->
+    <include name="Home_Vert_Grouplist_Definition">
+        <orientation>vertical</orientation>
+        <itemgap>20</itemgap>
+        <align>center</align>
+    </include>
+
+    <!-- Side menu slot of an item without a submenu -->
+    <include name="Home_Vert_Grouplist_Slot">
+        <control type="group">
+            <height>80</height>
+        </control>
+    </include>
+
+    <!-- Side submenu slot matching its menu item slot. In the top half of the menu the dialog hangs down from the item,
+         in the bottom half it rises from it, so its arrow points at the item from 60 inside the top or bottom of the dialog's left edge -->
+    <include name="Home_Submenu_Vert_Slot">
+        <definition>
+            <control type="group">
+                <height>80</height>
+                <include content="Home_Submenu_Vert_Hang" condition="$EXP[Exp_Home_Submenu_Arrow_Top_$PARAM[window]]">
+                    <param name="window">$PARAM[window]</param>
+                    <param name="id">$PARAM[id]</param>
+                </include>
+                <include content="Home_Submenu_Vert_Rise" condition="![$EXP[Exp_Home_Submenu_Arrow_Top_$PARAM[window]]]">
+                    <param name="window">$PARAM[window]</param>
+                    <param name="id">$PARAM[id]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Dialog top 20 above the slot, so the arrow 60 below it meets the middle of the item -->
+    <include name="Home_Submenu_Vert_Hang">
+        <definition>
+            <include content="Home_Submenu_Panel">
+                <param name="window">$PARAM[window]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="left">130</param>
+                <param name="top">-100</param>
+                <param name="rows">6</param>
+            </include>
+            <include content="Home_Submenu_Vert_Arrow">
+                <param name="window">$PARAM[window]</param>
+                <param name="arrow">left-top</param>
+                <top>-20</top>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Dialog bottom 20 below the slot, so the arrow 60 above it meets the middle of the item -->
+    <include name="Home_Submenu_Vert_Rise">
+        <definition>
+            <control type="group">
+                <include content="Home_Submenu_Panel_VertReposition">
+                    <param name="id">$PARAM[id]</param>
+                </include>
+                <include content="Home_Submenu_Panel">
+                    <param name="window">$PARAM[window]</param>
+                    <param name="id">$PARAM[id]</param>
+                    <param name="left">130</param>
+                    <param name="top">-500</param>
+                    <param name="rows">6</param>
+                </include>
+            </control>
+            <include content="Home_Submenu_Vert_Arrow">
+                <param name="window">$PARAM[window]</param>
+                <param name="arrow">left-bottom</param>
+                <bottom>-20</bottom>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Arrow on the left edge of a side submenu dialog, 10 right of the menu item, in a group as tall as its square standing on the dialog's top or bottom edge.
+         It stays with the item rather than the dialog, which slides by its item count when it rises -->
+    <include name="Home_Submenu_Vert_Arrow">
+        <definition>
+            <control type="group">
+                <left>170</left>
+                <height>480</height>
+                <visible>Window.IsVisible($PARAM[window])</visible>
+                <include>Animation_SlideIn_Dialog</include>
+                <include content="Part_Background_Arrow">
+                    <param name="arrow">$PARAM[arrow]</param>
+                    <param name="edge">left</param>
+                </include>
+                <nested />
             </control>
         </definition>
     </include>
@@ -746,6 +895,24 @@
         </control>
     </include>
 
+    <!-- Grouplists clip to their area, so the submenu grouplists reach 160 past both sides of the menu row
+         for the submenu dialogs and their shadows to overhang the outer items. An overhang slot at the outer end keeps the items in line with the menu -->
+    <include name="Home_Submenu_Overhang">
+        <definition>
+            <control type="group">
+                <left>-160</left>
+                <right>-160</right>
+                <nested />
+            </control>
+        </definition>
+    </include>
+
+    <include name="Home_Submenu_Overhang_Slot">
+        <control type="group">
+            <width>160</width>
+        </control>
+    </include>
+
     <include name="Home_Grouplist_Icon_Definition">
         <centerleft>50%</centerleft>
         <centertop>50%</centertop>
@@ -773,7 +940,7 @@
                     <param name="window">$PARAM[window]</param>
                     <param name="id">$PARAM[id]</param>
                     <param name="right_side">true</param>
-                    <param name="left">-480</param>
+                    <param name="left">-380</param>
                 </include>
                 <control type="group">
                     <top>100</top>
@@ -793,24 +960,24 @@
         <definition>
             <control type="group">
                 <include>Home_Group_Definition</include>
-                <control type="grouplist">
-                    <include content="Home_Right_Group_Definition">
-                        <param name="width">1060</param>
-                    </include>
-                    <top>-100</top>
-                    <height>1080</height>
-                    <include content="skinvariables-hubs-right">
-                        <param name="include">Home_Right_Submenu_Item</param>
-                    </include>
-                    <control type="group">
-                        <width>80</width>
+                <include content="Home_Submenu_Overhang">
+                    <control type="grouplist">
+                        <include content="Home_Right_Group_Definition">
+                            <param name="width">1220</param>
+                        </include>
+                        <top>-100</top>
                         <height>1080</height>
-                        <visible>$EXP[Exp_Hubs_Power_IsEnabled]</visible>
+                        <include content="skinvariables-hubs-right">
+                            <param name="include">Home_Right_Submenu_Item</param>
+                        </include>
+                        <control type="group">
+                            <width>80</width>
+                            <height>1080</height>
+                            <visible>$EXP[Exp_Hubs_Power_IsEnabled]</visible>
+                        </control>
+                        <include>Home_Submenu_Overhang_Slot</include>
                     </control>
-                    <control type="group">
-                        <width>0</width>
-                    </control>
-                </control>
+                </include>
             </control>
         </definition>
     </include>
