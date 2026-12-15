@@ -663,6 +663,20 @@
 
                 </control>
             </control>
+
+            <control type="group">
+                <animation effect="fade" start="0" end="100" time="400" delay="200" tween="cubic" easing="in" condition="$EXP[Hub_Spotlight_Visible_Expression] + Integer.IsGreater(Container(301).NumItems,1)">Conditional</animation>
+                <animation effect="fade" start="100" end="0" condition="![$EXP[Hub_Spotlight_Visible_Expression] + Integer.IsGreater(Container(301).NumItems,1)]">Conditional</animation>
+                <!-- Spotlight List -->
+                <include content="Hub_Spotlight_List" condition="!String.IsEmpty(Skin.String(HomeSwitcher.$PARAM[window].Spotlight.Target))">
+                    <param name="window">$PARAM[window]</param>
+                    <param name="content">$INFO[Skin.String(HomeSwitcher.$PARAM[window].Spotlight.Path)]</param>
+                    <param name="sortby">$INFO[Skin.String(HomeSwitcher.$PARAM[window].Spotlight.SortMethod)]</param>
+                    <param name="sortorder">$INFO[Skin.String(HomeSwitcher.$PARAM[window].Spotlight.SortOrder)]</param>
+                    <param name="target">$INFO[Skin.String(HomeSwitcher.$PARAM[window].Spotlight.Target)]</param>
+                    <param name="limit">$INFO[Skin.String(HomeSwitcher.$PARAM[window].Spotlight.Limit)]</param>
+                </include>
+            </control>
         </definition>
     </include>
 
@@ -724,7 +738,7 @@
     <include name="Hub_Spotlight_List">
         <param name="window">Home</param>
         <definition>
-            <control type="wraplist" id="301">
+            <control type="fixedlist" id="301">
                 <preloaditems>2</preloaditems>
                 <onfocus>SetProperty(TMDbHelper.WidgetContainer,301,$PARAM[window])</onfocus>
                 <onfocus>ClearProperty(Background.ShowOverlay,Home)</onfocus>
@@ -735,20 +749,33 @@
 
                 <visible>$EXP[Exp_Hubs_Spotlight_HasItems]</visible>
 
+                <animation condition="!$EXP[Exp_Hubs_Spotlight_SlideDown]" start="100" end="0" effect="fade">Conditional</animation>
+
                 <orientation>horizontal</orientation>
+                <focusposition>2</focusposition>
+                <movement>2</movement>
                 <scrolltime tween="quadratic">400</scrolltime>
                 <hitrect x="0" y="0" w="0" h="0" />
 
-                <width>1</width>
-                <height>1</height>
-                <left>-1920</left>
+                <width>130</width>
+                <height>26</height>
+                <left>75</left>
+                <centertop>310</centertop>
 
                 <include content="Defs_AutoScroll">
                     <param name="condition">[[!ControlGroup(310).HasFocus() | System.IdleTime(3)] + Integer.IsGreater(Container(301).NumItems,1)]</param>
                 </include>
 
-                <itemlayout />
-                <focusedlayout />
+                <itemlayout width="26" height="26">
+                    <include content="DialogInfo_ArtworkDot">
+                        <param name="colordiffuse">main_back</param>
+                    </include>
+                </itemlayout>
+                <focusedlayout width="26" height="26">
+                    <include content="DialogInfo_ArtworkDot">
+                        <param name="colordiffuse">main_fg_100</param>
+                    </include>
+                </focusedlayout>
 
                 <include content="Object_ContentDynamic">
                     <param name="sortby">$PARAM[sortby]</param>
@@ -901,16 +928,6 @@
         <definition>
 
             <include>Hub_Window_Background</include>
-
-            <!-- Spotlight List -->
-            <include content="Hub_Spotlight_List" condition="!String.IsEmpty(Skin.String(HomeSwitcher.$PARAM[window].Spotlight.Target)) + $PARAM[spotlight]">
-                <param name="window">$PARAM[window]</param>
-                <param name="content">$INFO[Skin.String(HomeSwitcher.$PARAM[window].Spotlight.Path)]</param>
-                <param name="sortby">$INFO[Skin.String(HomeSwitcher.$PARAM[window].Spotlight.SortMethod)]</param>
-                <param name="sortorder">$INFO[Skin.String(HomeSwitcher.$PARAM[window].Spotlight.SortOrder)]</param>
-                <param name="target">$INFO[Skin.String(HomeSwitcher.$PARAM[window].Spotlight.Target)]</param>
-                <param name="limit">$INFO[Skin.String(HomeSwitcher.$PARAM[window].Spotlight.Limit)]</param>
-            </include>
 
             <include content="Home_Control">
                 <param name="window">$PARAM[window]</param>
