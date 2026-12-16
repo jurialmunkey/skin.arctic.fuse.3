@@ -11,10 +11,21 @@
         </include>
     </include>
 
+    <include name="Background_StartUp_LakeBand">
+        <definition>
+            <control type="group">
+                <!-- The resource crops every Fuji lake plate to this band (manifest bounds 0,660,1920,420). -->
+                <top>660</top>
+                <height>420</height>
+                <nested />
+            </control>
+        </definition>
+    </include>
+
     <include name="Background_StartUp_LakeRipple">
         <control type="image">
             <description>Alternating horizontal lake ripples</description>
-            <aspectratio align="center" aligny="center">scale</aspectratio>
+            <aspectratio>stretch</aspectratio>
             <texture diffuse="special://home/addons/resource.images.arctic.splash/resources/masks/fuji/lake-$PARAM[band].webp">$PARAM[texture]</texture>
             <fadetime>background_fadetime</fadetime>
             <animation effect="slide" start="$PARAM[start],0" end="$PARAM[end],0" time="2300" tween="sine" easing="inout" pulse="true" condition="true" reversible="false">Conditional</animation>
@@ -22,25 +33,28 @@
     </include>
 
     <include name="Background_StartUp_Lake">
-        <control type="image">
-            <description>Lake</description>
-            <aspectratio align="center" aligny="center">scale</aspectratio>
-            <texture diffuse="special://home/addons/resource.images.arctic.splash/resources/masks/fuji/lake.webp">$PARAM[texture]</texture>
-            <fadetime>background_fadetime</fadetime>
-        </control>
-        <!-- Shared diffuse masks combine the shoreline matte with ripple bands.
-             Opposing horizontal slides ripple the reflection without moving the bank. -->
-        <include content="Background_StartUp_LakeRipple">
-            <param name="texture">$PARAM[texture]</param>
-            <param name="band">odd</param>
-            <param name="start">-3</param>
-            <param name="end">3</param>
-        </include>
-        <include content="Background_StartUp_LakeRipple">
-            <param name="texture">$PARAM[texture]</param>
-            <param name="band">even</param>
-            <param name="start">3</param>
-            <param name="end">-3</param>
+        <include content="Background_StartUp_LakeBand">
+            <control type="image">
+                <description>Lake</description>
+                <aspectratio>stretch</aspectratio>
+                <texture>$PARAM[texture]</texture>
+                <fadetime>background_fadetime</fadetime>
+            </control>
+            <!-- The lake plate carries the shoreline alpha; the ripple masks are thin
+                 horizontal bands stretched over it. Opposing horizontal slides ripple
+                 the reflection without moving the bank. -->
+            <include content="Background_StartUp_LakeRipple">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="band">odd</param>
+                <param name="start">-3</param>
+                <param name="end">3</param>
+            </include>
+            <include content="Background_StartUp_LakeRipple">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="band">even</param>
+                <param name="start">3</param>
+                <param name="end">-3</param>
+            </include>
         </include>
     </include>
 
