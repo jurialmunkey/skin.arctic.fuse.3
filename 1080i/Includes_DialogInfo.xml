@@ -125,67 +125,188 @@
         </control>
     </include>
 
+    <!-- A full-size frame one peek further out than its parent, so its outer edge marks where the next card back reaches. -->
     <include name="DialogInfo_ArtworkStackEdge_Right">
-        <right>-infodialog_gallery_step</right>
+        <left>infodialog_gallery_peek</left>
+        <width>100%</width>
+        <height>100%</height>
     </include>
 
     <include name="DialogInfo_ArtworkStackEdge_Left">
-        <left>-infodialog_gallery_step</left>
+        <left>-infodialog_gallery_peek</left>
+        <width>100%</width>
+        <height>100%</height>
     </include>
 
-    <!-- Each card sits one step past the card in front on the stack's side at 90% of its size, with the cards further back nested inside. -->
+    <include name="DialogInfo_ArtworkStackAlign_Right">
+        <right>0</right>
+    </include>
+
+    <include name="DialogInfo_ArtworkStackAlign_Left">
+        <left>0</left>
+    </include>
+
+    <!-- Each card sits against the outer edge of a frame one peek past the card in front, so every card peeks out by the same distance. -->
+    <!-- The size shrinks each card by a further 90%, and the cards further back nest in the frame behind the card. -->
+    <!-- The card zooms one step about its outer edge, so a move resizes it in place while the gallery slides it along by a peek. -->
+    <!-- Moving towards the stack grows each card from the size of the card behind, and moving away shrinks it from the size of the card in front. -->
     <include name="DialogInfo_ArtworkStackCard">
         <param name="offset">1</param>
         <param name="dim">ffb3b3b3</param>
+        <param name="size">90%</param>
         <param name="side">Right</param>
+        <param name="edge">infodialog_gallery_w</param>
+        <param name="toward">Container(8100).OnNext</param>
+        <param name="away">Container(8100).OnPrevious</param>
         <definition>
             <control type="group">
                 <include content="DialogInfo_ArtworkStackEdge_$PARAM[side]" />
-                <width>90%</width>
-                <height>90%</height>
-                <centertop>50%</centertop>
                 <visible>!String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[offset]).Icon)</visible>
                 <nested />
-                <include content="Object_BigPoster">
-                    <param name="icon">$INFO[Container(8100).ListItemNoWrap($PARAM[offset]).Icon]</param>
-                    <param name="diffuse">diffuse/landscape_w1088_h612.png</param>
-                    <param name="posterback">diffuse/landscape_w1088_h612.png</param>
-                    <param name="posterback_border">0</param>
-                    <param name="posterback_colordiffuse">black</param>
-                    <param name="icon_colordiffuse">$PARAM[dim]</param>
-                    <param name="fadetime">0</param>
+                <include content="DialogInfo_ArtworkZoom">
+                    <param name="end">111.1</param>
+                    <param name="center">$PARAM[edge]</param>
+                    <param name="condition">$PARAM[toward]</param>
+                    <include content="DialogInfo_ArtworkZoom">
+                        <param name="end">90</param>
+                        <param name="center">$PARAM[edge]</param>
+                        <param name="condition">$PARAM[away]</param>
+                        <control type="group">
+                            <include content="DialogInfo_ArtworkStackAlign_$PARAM[side]" />
+                            <width>$PARAM[size]</width>
+                            <height>$PARAM[size]</height>
+                            <centertop>50%</centertop>
+                            <include content="Object_BigPoster">
+                                <param name="icon">$INFO[Container(8100).ListItemNoWrap($PARAM[offset]).Icon]</param>
+                                <param name="diffuse">diffuse/landscape_w1088_h612.png</param>
+                                <param name="posterback">diffuse/landscape_w1088_h612.png</param>
+                                <param name="posterback_border">0</param>
+                                <param name="posterback_colordiffuse">black</param>
+                                <param name="icon_colordiffuse">$PARAM[dim]</param>
+                                <param name="fadetime">0</param>
+                                <param name="aspectratio">keep</param>
+                            </include>
+                        </control>
+                    </include>
                 </include>
             </control>
         </definition>
     </include>
 
+    <!-- Kodi only flags a move for one frame, so each zoom rests at its end state and restarts when the flag resets it. -->
+    <!-- A reset zoom drops back to no zoom, so the end states of the nested zooms are chosen to cancel out at rest. -->
+    <include name="DialogInfo_ArtworkZoom">
+        <param name="start">100</param>
+        <param name="end">100</param>
+        <param name="center">infodialog_gallery_w</param>
+        <param name="condition">false</param>
+        <definition>
+            <control type="group">
+                <animation effect="zoom" start="$PARAM[start]" end="$PARAM[end]" center="$PARAM[center],infodialog_gallery_middle" time="400" tween="cubic" easing="out" reversible="false" condition="!$PARAM[condition]">Conditional</animation>
+                <nested />
+            </control>
+        </definition>
+    </include>
+
     <!-- The neighbouring items stack behind the selected artwork and sink into the background. -->
-    <!-- The sign picks the next items for a stack on the right and the previous items for a stack on the left. -->
+    <!-- The sign picks the next items for the stack on the right and the previous items for the stack on the left. -->
+    <!-- The view always holds the selected card and four behind it, so the outermost cards meet the edges of the view. -->
+    <!-- Near the far end of the list the stack fills the space the gallery slides away from: a third card shows while the opposite side has fewer than two cards, and a fourth while it has none. -->
+    <!-- The unsign picks the neighbours on the opposite side, which decide how many cards this stack shows. -->
+    <!-- Behind the last shown card a clear card loads the next artwork before it moves up. -->
+    <!-- In the middle of the list the clear third card also carries the outgoing card as it fades away, and the second card fades in when it moves up from the third slot. -->
+    <!-- The second card hides for the one frame where its reset fade would show it whole. -->
+    <!-- Near the far end the shown cards change with the move, so they snap with their visibility and need no fades. -->
     <include name="DialogInfo_ArtworkStack">
         <param name="side">Right</param>
         <param name="sign" />
+        <param name="unsign">-</param>
+        <param name="edge">infodialog_gallery_w</param>
+        <param name="toward">Container(8100).OnNext</param>
+        <param name="away">Container(8100).OnPrevious</param>
         <definition>
             <include content="DialogInfo_ArtworkStackCard">
                 <param name="offset">$PARAM[sign]1</param>
                 <param name="dim">ffb3b3b3</param>
+                <param name="size">90%</param>
                 <param name="side">$PARAM[side]</param>
+                <param name="edge">$PARAM[edge]</param>
+                <param name="toward">$PARAM[toward]</param>
+                <param name="away">$PARAM[away]</param>
                 <include content="DialogInfo_ArtworkStackCard">
                     <param name="offset">$PARAM[sign]2</param>
                     <param name="dim">ff808080</param>
+                    <param name="size">81%</param>
                     <param name="side">$PARAM[side]</param>
+                    <param name="edge">$PARAM[edge]</param>
+                    <param name="toward">$PARAM[toward]</param>
+                    <param name="away">$PARAM[away]</param>
+                    <visible>![$PARAM[toward] + !String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[unsign]3).Icon)]</visible>
+                    <animation effect="fade" start="0" end="100" time="400" tween="cubic" easing="out" reversible="false" condition="![$PARAM[toward] + !String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[unsign]3).Icon)]">Conditional</animation>
                     <include content="DialogInfo_ArtworkStackCard">
                         <param name="offset">$PARAM[sign]3</param>
                         <param name="dim">ff4d4d4d</param>
+                        <param name="size">72.9%</param>
                         <param name="side">$PARAM[side]</param>
+                        <param name="edge">$PARAM[edge]</param>
+                        <param name="toward">$PARAM[toward]</param>
+                        <param name="away">$PARAM[away]</param>
+                        <animation effect="fade" start="100" end="0" time="400" tween="cubic" easing="out" reversible="false" condition="![$PARAM[away] + !String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[unsign]2).Icon)]">Conditional</animation>
+                    </include>
+                    <include content="DialogInfo_ArtworkStackCard">
+                        <param name="offset">$PARAM[sign]3</param>
+                        <param name="dim">ff4d4d4d</param>
+                        <param name="size">72.9%</param>
+                        <param name="side">$PARAM[side]</param>
+                        <param name="edge">$PARAM[edge]</param>
+                        <param name="toward">$PARAM[toward]</param>
+                        <param name="away">$PARAM[away]</param>
+                        <visible>String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[unsign]2).Icon)</visible>
                         <include content="DialogInfo_ArtworkStackCard">
                             <param name="offset">$PARAM[sign]4</param>
                             <param name="dim">ff1f1f1f</param>
+                            <param name="size">65.61%</param>
                             <param name="side">$PARAM[side]</param>
+                            <param name="edge">$PARAM[edge]</param>
+                            <param name="toward">$PARAM[toward]</param>
+                            <param name="away">$PARAM[away]</param>
+                            <animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
+                        </include>
+                        <include content="DialogInfo_ArtworkStackCard">
+                            <param name="offset">$PARAM[sign]4</param>
+                            <param name="dim">ff1f1f1f</param>
+                            <param name="size">65.61%</param>
+                            <param name="side">$PARAM[side]</param>
+                            <param name="edge">$PARAM[edge]</param>
+                            <param name="toward">$PARAM[toward]</param>
+                            <param name="away">$PARAM[away]</param>
+                            <visible>String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[unsign]1).Icon)</visible>
+                            <include content="DialogInfo_ArtworkStackCard">
+                                <param name="offset">$PARAM[sign]5</param>
+                                <param name="size">59.05%</param>
+                                <param name="side">$PARAM[side]</param>
+                                <param name="edge">$PARAM[edge]</param>
+                                <param name="toward">$PARAM[toward]</param>
+                                <param name="away">$PARAM[away]</param>
+                                <animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
+                            </include>
                         </include>
                     </include>
                 </include>
             </include>
         </definition>
+    </include>
+
+    <include name="DialogInfo_ArtworkStacks">
+        <include content="DialogInfo_ArtworkStack">
+            <param name="side">Left</param>
+            <param name="sign">-</param>
+            <param name="unsign" />
+            <param name="edge">0</param>
+            <param name="toward">Container(8100).OnPrevious</param>
+            <param name="away">Container(8100).OnNext</param>
+        </include>
+        <include content="DialogInfo_ArtworkStack" />
     </include>
 
     <include name="DialogInfo_ArtworkCard">
@@ -204,45 +325,118 @@
         </definition>
     </include>
 
-    <!-- The selected artwork card with its stack, which narrow screens leave out to show the card across the full width. -->
-    <!-- The stack shrinks evenly towards its vanishing point, so zooming it one step about that point moves every card into its neighbour's slot. -->
-    <!-- Kodi only flags a move for one frame, so each zoom rests at its end state and restarts when the flag resets it. -->
-    <!-- The rest states cancel out (111.1% of 90%), and resetting one group leaves the stack one step back or forward. -->
-    <!-- Moving forward grows the stack out of the next slot while the outgoing card zooms past and fades. -->
-    <!-- Moving backward sinks the stack back from in front. -->
-    <include name="DialogInfo_ArtworkGallery">
-        <param name="side">Right</param>
-        <param name="sign" />
-        <param name="forward">Container(8100).OnNext</param>
-        <param name="backward">Container(8100).OnPrevious</param>
-        <param name="vanish">infodialog_gallery_vanish_right</param>
-        <param name="exit_offset">-1</param>
+    <!-- The outgoing card stays on top of the incoming card until the two cross, then drops behind into its place in the stack. -->
+    <!-- It sits in the first stack card's frame and shrinks to the first card's size about the same outer edge, cutting out at 80ms. -->
+    <!-- The zoom rests at the first card's size with the card cleared, so the reset frame shows it whole where it was. -->
+    <include name="DialogInfo_ArtworkOutgoing">
+        <param name="offset">-1</param>
+        <param name="side">Left</param>
+        <param name="edge">0</param>
+        <param name="condition">Container(8100).OnNext</param>
         <definition>
             <control type="group">
-                <nested />
-                <width>infodialog_gallery_w</width>
-                <height>infodialog_gallery_h</height>
-                <centertop>50%</centertop>
-                <control type="group">
-                    <animation effect="zoom" start="100" end="111.1" center="$PARAM[vanish],405" time="400" tween="cubic" easing="out" reversible="false" condition="!$PARAM[forward]">Conditional</animation>
-                    <control type="group">
-                        <animation effect="zoom" start="100" end="90" center="$PARAM[vanish],405" time="400" tween="cubic" easing="out" reversible="false" condition="!$PARAM[backward]">Conditional</animation>
-                        <include content="DialogInfo_ArtworkStack" condition="![String.IsEqual(Skin.AspectRatio,16:10) | String.IsEqual(Skin.AspectRatio,3:2) | String.IsEqual(Skin.AspectRatio,4:3)]">
-                            <param name="side">$PARAM[side]</param>
-                            <param name="sign">$PARAM[sign]</param>
-                        </include>
-                        <include>DialogInfo_ArtworkCard</include>
-                    </control>
-                </control>
+                <include content="DialogInfo_ArtworkStackEdge_$PARAM[side]" />
+                <visible>!String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[offset]).Icon)</visible>
                 <include content="DialogInfo_ArtworkCard">
-                    <param name="icon">$INFO[Container(8100).ListItemNoWrap($PARAM[exit_offset]).Icon]</param>
-                    <animation type="Conditional" condition="!$PARAM[forward]" reversible="false">
-                        <effect type="zoom" start="100" end="111.1" center="$PARAM[vanish],405" time="400" tween="cubic" easing="out" />
-                        <effect type="fade" start="100" end="0" time="400" tween="cubic" easing="out" />
+                    <param name="icon">$INFO[Container(8100).ListItemNoWrap($PARAM[offset]).Icon]</param>
+                    <animation type="Conditional" condition="!$PARAM[condition]" reversible="false">
+                        <effect type="zoom" start="100" end="90" center="$PARAM[edge],infodialog_gallery_middle" time="400" tween="cubic" easing="out" />
+                        <effect type="fade" start="100" end="0" delay="80" time="1" />
                     </animation>
                 </include>
             </control>
         </definition>
+    </include>
+
+    <include name="DialogInfo_ArtworkOutgoingCards">
+        <include content="DialogInfo_ArtworkOutgoing" />
+        <include content="DialogInfo_ArtworkOutgoing">
+            <param name="offset">1</param>
+            <param name="side">Right</param>
+            <param name="edge">infodialog_gallery_w</param>
+            <param name="condition">Container(8100).OnPrevious</param>
+        </include>
+    </include>
+
+    <!-- Near the ends of the list the gallery slides one peek towards the end for each missing neighbour, so the outermost cards keep meeting the edges of the view. -->
+    <!-- It cancels the gallery's peek slide, so a card taking focus there resizes against its outer edge instead of moving along. -->
+    <!-- The neighbour goes missing on the frame Kodi flags the move, but the zooms reset on that frame and only start on the next one. -->
+    <!-- So the offset snaps across with the neighbour, and two slides of the same rest-and-reset kind carry the movement, starting on the same frame as the zooms. -->
+    <!-- Their rest states cancel out, and resetting one on the frame the neighbour goes missing or returns leaves the gallery where it was before the move. -->
+    <!-- The inner offset is the neighbour closer to the selected item and the outer offset is the one further out. -->
+    <include name="DialogInfo_ArtworkEndSlide">
+        <param name="offset">-1</param>
+        <param name="inner">0</param>
+        <param name="outer">-2</param>
+        <param name="slide">-infodialog_gallery_peek</param>
+        <param name="unslide">infodialog_gallery_peek</param>
+        <param name="appear">Container(8100).OnNext</param>
+        <param name="vanish">Container(8100).OnPrevious</param>
+        <definition>
+            <control type="group">
+                <animation effect="slide" start="0" end="$PARAM[slide]" time="0" condition="String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[offset]).Icon) + $EXP[Exp_InfoDialogs_ArtworkStacks]">Conditional</animation>
+                <animation effect="slide" start="0" end="$PARAM[slide]" time="400" tween="cubic" easing="out" reversible="false" condition="![$PARAM[vanish] + String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[offset]).Icon) + !String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[inner]).Icon)] + $EXP[Exp_InfoDialogs_ArtworkStacks]">Conditional</animation>
+                <animation effect="slide" start="0" end="$PARAM[unslide]" time="400" tween="cubic" easing="out" reversible="false" condition="![$PARAM[appear] + !String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[offset]).Icon) + String.IsEmpty(Container(8100).ListItemNoWrap($PARAM[outer]).Icon)] + $EXP[Exp_InfoDialogs_ArtworkStacks]">Conditional</animation>
+                <nested />
+            </control>
+        </definition>
+    </include>
+
+    <!-- The selected artwork card centred between its stacks, which narrow screens leave out to show the card across the full width. -->
+    <!-- Every move slides the gallery along by a peek, so each card ends up in the place of its neighbour; both slides rest at a peek either way and cancel out. -->
+    <!-- The card grows from the size of the stack card it replaces, about the edge it shares with that card: its right edge moving forward and its left edge moving backward. -->
+    <!-- Its zooms rest at 111.1% about the right edge, 111.1% about the back pivot and 81% about the rest pivot, which cancel out. -->
+    <!-- Resetting the first leaves the card at the right-hand card's size and resetting the second leaves it at the left-hand card's size. -->
+    <include name="DialogInfo_ArtworkGallery">
+        <control type="group">
+            <width>infodialog_gallery_w</width>
+            <height>infodialog_gallery_h</height>
+            <centerleft>50%</centerleft>
+            <centertop>50%</centertop>
+            <animation effect="slide" start="0" end="-infodialog_gallery_peek" time="400" tween="cubic" easing="out" reversible="false" condition="!Container(8100).OnNext + $EXP[Exp_InfoDialogs_ArtworkStacks]">Conditional</animation>
+            <animation effect="slide" start="0" end="infodialog_gallery_peek" time="400" tween="cubic" easing="out" reversible="false" condition="!Container(8100).OnPrevious + $EXP[Exp_InfoDialogs_ArtworkStacks]">Conditional</animation>
+            <include content="DialogInfo_ArtworkEndSlide">
+                <include content="DialogInfo_ArtworkEndSlide">
+                    <param name="offset">-2</param>
+                    <param name="inner">-1</param>
+                    <param name="outer">-3</param>
+                    <include content="DialogInfo_ArtworkEndSlide">
+                        <param name="offset">1</param>
+                        <param name="outer">2</param>
+                        <param name="slide">infodialog_gallery_peek</param>
+                        <param name="unslide">-infodialog_gallery_peek</param>
+                        <param name="appear">Container(8100).OnPrevious</param>
+                        <param name="vanish">Container(8100).OnNext</param>
+                        <include content="DialogInfo_ArtworkEndSlide">
+                            <param name="offset">2</param>
+                            <param name="inner">1</param>
+                            <param name="outer">3</param>
+                            <param name="slide">infodialog_gallery_peek</param>
+                            <param name="unslide">-infodialog_gallery_peek</param>
+                            <param name="appear">Container(8100).OnPrevious</param>
+                            <param name="vanish">Container(8100).OnNext</param>
+                            <include condition="$EXP[Exp_InfoDialogs_ArtworkStacks]">DialogInfo_ArtworkStacks</include>
+                            <include content="DialogInfo_ArtworkZoom">
+                                <param name="end">111.1</param>
+                                <param name="condition">Container(8100).OnNext</param>
+                                <include content="DialogInfo_ArtworkZoom">
+                                    <param name="end">111.1</param>
+                                    <param name="center">infodialog_gallery_pivot_back</param>
+                                    <param name="condition">Container(8100).OnPrevious</param>
+                                    <include content="DialogInfo_ArtworkZoom">
+                                        <param name="start">81</param>
+                                        <param name="end">81</param>
+                                        <param name="center">infodialog_gallery_pivot_rest</param>
+                                        <include>DialogInfo_ArtworkCard</include>
+                                    </include>
+                                </include>
+                            </include>
+                            <include condition="$EXP[Exp_InfoDialogs_ArtworkStacks]">DialogInfo_ArtworkOutgoingCards</include>
+                        </include>
+                    </include>
+                </include>
+            </include>
+        </control>
     </include>
 
     <include name="DialogInfo_ArtworkDot">
@@ -256,28 +450,14 @@
     </include>
 
     <!-- The list shows position dots in the top corner while the card shows its selected artwork. -->
-    <!-- Entering from the left mirrors the layout with the card on the right and the stack fanning left. -->
     <!-- Items run in reverse so entering from the left starts on the main artwork at the end. -->
     <include name="DialogInfo_VideoArtwork">
-        <include content="DialogInfo_ArtworkGallery">
-            <visible>String.IsEmpty(Window.Property(DialogInfo.ArtworkReverse))</visible>
-        </include>
-        <include content="DialogInfo_ArtworkGallery">
-            <param name="side">Left</param>
-            <param name="sign">-</param>
-            <param name="forward">Container(8100).OnPrevious</param>
-            <param name="backward">Container(8100).OnNext</param>
-            <param name="vanish">infodialog_gallery_vanish_left</param>
-            <param name="exit_offset">1</param>
-            <right>0</right>
-            <visible>!String.IsEmpty(Window.Property(DialogInfo.ArtworkReverse))</visible>
-        </include>
+        <include>DialogInfo_ArtworkGallery</include>
         <control type="fixedlist" id="8100">
             <top>0</top>
             <right>0</right>
             <width>100</width>
             <height>20</height>
-            <animation effect="slide" start="0" end="-infodialog_gallery_dots_flip" time="0" condition="!String.IsEmpty(Window.Property(DialogInfo.ArtworkReverse))">Conditional</animation>
             <orientation>horizontal</orientation>
             <focusposition>2</focusposition>
             <movement>2</movement>
