@@ -960,11 +960,12 @@
         </control>
     </include>
 
-    <!-- Star rating drawn straight on the info line. left: -10 after a divider, 0 when the stars follow a flag directly -->
+    <!-- Star rating drawn straight on the info line. left: -10 after a divider, 0 when the stars follow a flag directly.
+         colordiffuse: the full colour name, gold yellow_star for Flag style with colour ratings -->
     <include name="Info_Line_StarRating_Stars">
         <definition>
             <include content="Info_StarRating">
-                <param name="colordiffuse">$PARAM[colordiffuse]_90</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
                 <param name="rating">$PARAM[rating]</param>
                 <left>$PARAM[left]</left>
                 <height>44</height>
@@ -986,13 +987,19 @@
                 <param name="visible">$PARAM[visible]</param>
             </include>
             <include content="Info_Line_StarRating_Stars" condition="!$PARAM[tags] + $PARAM[divider]">
-                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]_90</param>
                 <param name="rating">$PARAM[rating]</param>
                 <param name="visible">$PARAM[visible]</param>
                 <param name="left">-10</param>
             </include>
-            <include content="Info_Line_StarRating_Stars" condition="!$PARAM[tags] + !$PARAM[divider]">
-                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            <include content="Info_Line_StarRating_Stars" condition="!$PARAM[tags] + !$PARAM[divider] + !Skin.HasSetting(Ratings.EnableColor)">
+                <param name="colordiffuse">$PARAM[colordiffuse]_90</param>
+                <param name="rating">$PARAM[rating]</param>
+                <param name="visible">$PARAM[visible]</param>
+                <param name="left">-6</param>
+            </include>
+            <include content="Info_Line_StarRating_Stars" condition="!$PARAM[tags] + !$PARAM[divider] + Skin.HasSetting(Ratings.EnableColor)">
+                <param name="colordiffuse">yellow_star</param>
                 <param name="rating">$PARAM[rating]</param>
                 <param name="visible">$PARAM[visible]</param>
                 <param name="left">-6</param>
