@@ -180,8 +180,10 @@
         <value condition="Window.IsVisible(videoplaylist)">videoplaylist</value>
     </variable>
 
+    <!-- Home and editor exits can coincide during a reload. Share one pending
+         check so the template hash is read after the skin has loaded. -->
     <include name="Action_BuildShortcuts_OnLoad">
-        <onload>runscript(script.skinvariables,"run_executebuiltin=special://skin/shortcuts/skinvariables-build-templates.json",use_rules)</onload>
+        <onload condition="Skin.HasSetting(Home.FirstRun) + !System.HasAlarm(rebuild_shortcuts)">AlarmClock(rebuild_shortcuts,runscript(script.skinvariables,"run_executebuiltin=special://skin/shortcuts/skinvariables-build-templates.json",use_rules),00:01,silent)</onload>
     </include>
     <!-- Rebuild the shortcut templates when leaving the window, only if a menu was saved while it was open -->
     <include name="Action_BuildShortcuts_OnUnLoad">
@@ -194,7 +196,7 @@
     <include name="Action_BuildShortcuts_Dialog_OnUnLoad">
         <onload>SetProperty(Shortcuts.ReloadOnOpen,$INFO[Window(Home).Property(SkinVariables.ShortcutsNode.Reload)],Home)</onload>
         <onunload condition="$EXP[Exp_Shortcuts_EditedSinceOpen]">Skin.SetString(Shortcuts.RebuildDateTime,$INFO[System.Date(yyyy-mm-dd)]_$INFO[System.Time(hh:mm:ss)])</onunload>
-        <onunload condition="$EXP[Exp_Shortcuts_EditedSinceOpen]">AlarmClock(rebuild_editor,runscript(script.skinvariables,"run_executebuiltin=special://skin/shortcuts/skinvariables-build-templates.json",use_rules),00:00,silent)</onunload>
+        <onunload condition="$EXP[Exp_Shortcuts_EditedSinceOpen]">AlarmClock(rebuild_shortcuts,runscript(script.skinvariables,"run_executebuiltin=special://skin/shortcuts/skinvariables-build-templates.json",use_rules),00:01,silent)</onunload>
     </include>
 
     <include name="Action_Setting_Header_Onclick">
