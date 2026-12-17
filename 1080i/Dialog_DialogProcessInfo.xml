@@ -101,20 +101,30 @@
                 <visible allowhiddenfocus="true">$PARAM[visible]</visible>
                 <left>$PARAM[left]</left>
                 <width>560</width>
-                <include>Object_ItemBack</include>
-                <control type="image">
-                    <visible>Control.HasFocus($PARAM[id])</visible>
-                    <include>Texture_Box_Highlight_V</include>
-                </control>
-                <control type="button" id="$PARAM[id]">
-                    <width>100%</width>
-                    <height>100%</height>
-                    <texturefocus />
-                    <texturenofocus />
-                    <onleft>$PARAM[prev]</onleft>
-                    <onright>$PARAM[next]</onright>
-                    <ondown condition="!Skin.HasSetting(OSD.OnDown.Disable1141)">ActivateWindow($VAR[Action_OSD_VideoBookmarks_OnDown])</ondown>
-                    <onclick>RunScript(script.skinvariables,run_dialog=ok,"heading=$PARAM[title] $LOCALIZE[31940]",$ESCVAR[Label_PlayerProcess_$PARAM[category],message=,])</onclick>
+                <control type="group">
+                    <height>view_poster_itemlayout_h</height>
+                    <control type="group">
+                        <include content="Dimension_Layout_Panel">
+                            <param name="item_h">view_landscape_item_h</param>
+                            <param name="panel">Skin.HasSetting(View.FullPanels)</param>
+                            <param name="bottom">30</param>
+                        </include>
+                        <include>Object_ItemBack</include>
+                        <control type="image">
+                            <visible>Control.HasFocus($PARAM[id])</visible>
+                            <include>Texture_Box_Highlight_V</include>
+                        </control>
+                        <control type="button" id="$PARAM[id]">
+                            <width>100%</width>
+                            <height>100%</height>
+                            <texturefocus />
+                            <texturenofocus />
+                            <onleft>$PARAM[prev]</onleft>
+                            <onright>$PARAM[next]</onright>
+                            <ondown condition="!Skin.HasSetting(OSD.OnDown.Disable1141)">ActivateWindow($VAR[Action_OSD_VideoBookmarks_OnDown])</ondown>
+                            <onclick>RunScript(script.skinvariables,run_dialog=ok,"heading=$PARAM[title] $LOCALIZE[31940]",$ESCVAR[Label_PlayerProcess_$PARAM[category],message=,])</onclick>
+                        </control>
+                    </control>
                 </control>
                 <control type="group">
                     <left>30</left>
@@ -140,8 +150,22 @@
                     <top>view_landscape_item_h</top>
                     <height>90</height>
                     <control type="group">
-                        <top>10</top>
+                        <include content="Object_Top" condition="!Skin.HasSetting(View.FullPanels)">
+                            <param name="top">10</param>
+                        </include>
+                        <include content="Object_Left" condition="Skin.HasSetting(View.FullPanels)">
+                            <param name="left">30</param>
+                        </include>
+                        <include content="Object_Right" condition="Skin.HasSetting(View.FullPanels)">
+                            <param name="right">30</param>
+                        </include>
                         <height>80</height>
+                        <include content="Object_Control" condition="Skin.HasSetting(View.FullPanels)">
+                            <param name="control">image</param>
+                            <top>-10</top>
+                            <height>1</height>
+                            <texture colordiffuse="main_fg_12">common/white.png</texture>
+                        </include>
                         <include content="Object_InfoCircle_Text_Sub" condition="Skin.HasSetting(View.UseDetailedListLabels)">
                             <label>$PARAM[title]</label>
                         </include>
