@@ -92,7 +92,8 @@
                     <param name="icon">special://skin/extras/icons/layer-group.png</param>
                     <description>Default Setting Button</description>
                     <label>$VAR[Label_ColorPicker_Type]</label>
-                    <onclick condition="String.IsEqual(Window(Home).Property(ColorPicker_Type),Highlight)">SetProperty(ColorPicker_Type,Indicator,Home)</onclick>
+                    <onclick condition="String.IsEqual(Window(Home).Property(ColorPicker_Type),Highlight)">SetProperty(ColorPicker_Type,Gradient,Home)</onclick>
+                    <onclick condition="$EXP[Exp_GradientPicker]">SetProperty(ColorPicker_Type,Indicator,Home)</onclick>
                     <onclick condition="String.IsEqual(Window(Home).Property(ColorPicker_Type),Indicator)">SetProperty(ColorPicker_Type,series_premiere,Home)</onclick>
                     <onclick condition="String.IsEqual(Window(Home).Property(ColorPicker_Type),series_premiere)">SetProperty(ColorPicker_Type,season_premiere,Home)</onclick>
                     <onclick condition="String.IsEqual(Window(Home).Property(ColorPicker_Type),season_premiere)">SetProperty(ColorPicker_Type,mid_season_premiere,Home)</onclick>
@@ -117,8 +118,20 @@
                     <param name="control">radiobutton</param>
                     <param name="istext">true</param>
                     <param name="label">$LOCALIZE[31125]</param>
+                    <visible>!$EXP[Exp_GradientPicker]</visible>
                     <selected>!Skin.HasSetting(RevertSelectedText)</selected>
                     <onclick>Skin.ToggleSetting(RevertSelectedText)</onclick>
+                </include>
+                <include content="Button_Dialog">
+                    <param name="dialog">true</param>
+                    <param name="id">9010</param>
+                    <param name="groupid">9110</param>
+                    <param name="control">radiobutton</param>
+                    <param name="istext">true</param>
+                    <param name="label">$LOCALIZE[31232]</param>
+                    <visible>$EXP[Exp_GradientPicker]</visible>
+                    <selected>Skin.HasSetting(Gradient.Enabled)</selected>
+                    <onclick>Skin.ToggleSetting(Gradient.Enabled)</onclick>
                 </include>
             </control>
 
@@ -205,14 +218,18 @@
                     <control type="group">
                         <top>40</top>
                         <control type="image">
-                            <include>Texture_Box_Highlight_H</include>
-                            <visible>!String.IsEqual(Window(Home).Property(ColorPicker_Type),Highlight) | !Control.HasFocus(3000)</visible>
+                            <include content="Texture_Box_Highlight_H">
+                                <param name="gradient">false</param>
+                                <param name="colordiffuse">$VAR[ColorPreviewHighlight]</param>
+                            </include>
                         </control>
                         <control type="image">
                             <include content="Texture_Box_Highlight_H">
-                                <param name="colordiffuse">$INFO[Container(3000).ListItem.Label]</param>
+                                <param name="gradient">false</param>
+                                <param name="colordiffuse">$VAR[ColorPreviewGradient]</param>
+                                <param name="diffuse">common/gradient-h.png</param>
                             </include>
-                            <visible>String.IsEqual(Window(Home).Property(ColorPicker_Type),Highlight) + Control.HasFocus(3000)</visible>
+                            <visible>Skin.HasSetting(Gradient.Enabled) | $EXP[Exp_GradientPicker]</visible>
                         </control>
                         <control type="group">
                             <width>30%</width>
@@ -228,7 +245,7 @@
                         <control type="group">
                             <right>0</right>
                             <width>30%</width>
-                            <visible>String.IsEqual(Window(Home).Property(ColorPicker_Type),Gradient)</visible>
+                            <visible>$EXP[Exp_GradientPicker]</visible>
                             <control type="image">
                                 <centerleft>50%</centerleft>
                                 <centertop>50%</centertop>

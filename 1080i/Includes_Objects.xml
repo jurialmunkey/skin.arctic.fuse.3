@@ -60,7 +60,7 @@
         <lefttexture colordiffuse="$PARAM[colordiffuse]" border="$PARAM[border]">$PARAM[texture]</lefttexture>
     </include>
     <include name="Object_TextureProgressMid">
-        <midtexture colordiffuse="$PARAM[colordiffuse]" border="$PARAM[border]">$PARAM[texture]</midtexture>
+        <midtexture colordiffuse="$PARAM[colordiffuse]" diffuse="$PARAM[diffuse]" border="$PARAM[border]">$PARAM[texture]</midtexture>
     </include>
     <include name="Object_TextureProgressRight">
         <righttexture colordiffuse="$PARAM[colordiffuse]" border="$PARAM[border]">$PARAM[texture]</righttexture>
@@ -390,14 +390,12 @@
                     <param name="control">group</param>
                     <description>Busy animation</description>
                     <animation effect="rotate" condition="$PARAM[spinprogress]" start="0" end="360" loop="true" time="2000" center="auto">Conditional</animation>
-                    <control type="image">
-                        <include content="Texture_Progress_Circle">
-                            <param name="progress">$PARAM[progress]</param>
-                            <param name="flipx">true</param>
-                            <param name="flipy">true</param>
-                        </include>
-                        <aspectratio align="center" aligny="center">keep</aspectratio>
-                    </control>
+                    <include content="Texture_Progress_Circle">
+                        <param name="bordersize">0</param>
+                        <param name="progress">$PARAM[progress]</param>
+                        <param name="flipx">true</param>
+                        <param name="flipy">true</param>
+                    </include>
                 </include>
 
                 <include content="Object_Control" condition="$PARAM[haslabel]">
@@ -1723,6 +1721,54 @@
                 </control>
             </control>
         </definition>
+    </include>
+
+    <include name="Object_ProgressBar">
+        <param name="id">0</param>
+        <param name="overlay_visible">true</param>
+        <param name="menu">false</param>
+        <param name="segmented">false</param>
+        <param name="selected">false</param>
+        <param name="color">$VAR[ColorHighlight]</param>
+        <param name="background">progress/progress-nib.png</param>
+        <param name="border">12,0,12,0</param>
+        <param name="backcolor">00ffffff</param>
+        <definition>
+            <control type="group">
+                <nested />
+                <control type="progress" id="$PARAM[id]">
+                    <info>$PARAM[info]</info>
+                    <texturebg colordiffuse="$PARAM[backcolor]" border="$PARAM[border]">$PARAM[background]</texturebg>
+                    <include condition="$PARAM[menu]">Texture_Progress_Menu</include>
+                    <include content="Texture_Progress_Segmented" condition="$PARAM[segmented] + [!$EXP[Exp_Gradient] | $PARAM[selected]]">
+                        <param name="colordiffuse">$PARAM[color]</param>
+                    </include>
+                </control>
+                <include content="Object_ProgressBar_Overlay" condition="$EXP[Exp_Gradient] + ![$PARAM[selected]]">
+                    <param name="info">$PARAM[info]</param>
+                    <param name="percent">$PARAM[percent]</param>
+                    <param name="visible">$PARAM[overlay_visible]</param>
+                    <param name="background">$PARAM[background]</param>
+                    <param name="menu">$PARAM[menu]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Object_ProgressBar_Overlay">
+        <control type="progress">
+            <visible>$PARAM[visible]</visible>
+            <info>$PARAM[info]</info>
+            <texturebg colordiffuse="00ffffff">$PARAM[background]</texturebg>
+            <include content="Texture_Progress_Overlay">
+                <param name="menu">$PARAM[menu]</param>
+                <param name="color">$VAR[ColorGradient]</param>
+                <param name="diffuse">common/gradient-h.png</param>
+            </include>
+            <include content="Animation_Progress_Opacity">
+                <param name="percent">$PARAM[percent]</param>
+            </include>
+        </control>
     </include>
 
     <include name="Object_ProgressLine">
