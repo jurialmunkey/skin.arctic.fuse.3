@@ -1,15 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-    <defaultcontrol always="true">5</defaultcontrol>
+    <defaultcontrol always="true">15</defaultcontrol>
     <onload>CancelAlarm(osd_timeout,true)</onload>
+    <include>Animation_OSD_Dialog_WindowChange</include>
     <controls>
         <control type="group">
-            <left>view_pad</left>
-            <right>view_pad</right>
-            <include>DialogProcessInfo_Categories</include>
-            <include content="OSD_Stream_Spotlight">
-                <param name="header">$VAR[Label_PlayerProcess_Heading]</param>
-                <param name="hint">&#9650;&#9660;  $LOCALIZE[424]    &#9664;&#9654;  $LOCALIZE[31941]</param>
+            <visible>!Window.IsActive(1141)</visible>
+            <include>Animation_OSD_Dialog_VisibleChange</include>
+            <control type="group">
+                <include>OSD_Info_Dimensions</include>
+                <include content="OSD_View_Line">
+                    <param name="label">$LOCALIZE[10116]</param>
+                </include>
+                <include>OSD_Info_Tray</include>
+                <control type="group">
+                    <include>OSD_List_Dimensions</include>
+                    <control type="group">
+                        <left>view_pad</left>
+                        <right>view_pad</right>
+                        <top>view_pad</top>
+                        <height>view_landscape_item_h</height>
+                        <animation effect="slide" end="-600,0" time="400" tween="quadratic" reversible="false" condition="!Control.HasFocus(15) + Control.IsVisible(18)">Conditional</animation>
+                        <animation effect="slide" start="-600,0" time="400" tween="quadratic" reversible="false" condition="Control.HasFocus(15) + Control.IsVisible(18)">Conditional</animation>
+                        <include>Process_Cards</include>
+                    </control>
+                </control>
+            </control>
+
+            <include content="OSD_CastInfo_HintText" condition="!Skin.HasSetting(OSD.OnDown.Disable1141)">
+                <param name="label">$VAR[Label_OSD_HintText_VideoBookmarks]</param>
+                <param name="visible">Window.IsActive(DialogPlayerProcessInfo.xml)</param>
             </include>
         </control>
     </controls>

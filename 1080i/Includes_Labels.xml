@@ -834,9 +834,14 @@
         <value>SDR</value>
     </variable>
 
+    <variable name="Label_PlayerProcess_Resolution">
+        <value condition="!String.IsEmpty(Player.Process(videowidth)) + !String.IsEmpty(Player.Process(videoheight))">$INFO[Player.Process(videowidth)] × $INFO[Player.Process(videoheight)]</value>
+        <value>$INFO[VideoPlayer.VideoResolution]</value>
+    </variable>
+
     <variable name="Label_VideoHWDecoder">
         <value condition="Player.Process(videohwdecoder)">HW</value>
-        <value>SW</value>
+        <value condition="!String.IsEmpty(Player.Process(videodecoder))">SW</value>
     </variable>
 
     <!-- Amlogic process labels only exist on CoreELEC builds. Elsewhere an $INFO with a prefix prints the prefix alone, so use these with $VAR prefixes -->
@@ -869,18 +874,43 @@
         <value condition="!String.IsEmpty(PVR.ActStreamMux)">$INFO[PVR.ActStreamMux,$LOCALIZE[19100] ,]$INFO[PVR.ActStreamEncryptionName, • ,]</value>
         <value>$INFO[PVR.ActStreamEncryptionName]</value>
     </variable>
-    <!-- Player process info: the focused category list names the spotlight -->
-    <variable name="Label_PlayerProcess_Heading">
-        <value condition="Control.HasFocus(6)">$LOCALIZE[292] $LOCALIZE[31940]</value>
-        <value condition="Control.HasFocus(7)">$LOCALIZE[13000] $LOCALIZE[31940]</value>
-        <value condition="Control.HasFocus(8)">$LOCALIZE[31085] $LOCALIZE[31940]</value>
-        <value>$LOCALIZE[291] $LOCALIZE[31940]</value>
+    <variable name="Label_PlayerProcess_HDR">
+        <value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">Dolby Vision</value>
+        <value condition="!String.IsEmpty(VideoPlayer.HdrType)">[UPPERCASE]$INFO[VideoPlayer.HdrType][/UPPERCASE]</value>
+        <value condition="!String.IsEmpty(VideoPlayer.VideoCodec)">SDR</value>
     </variable>
 
-    <!-- Stream row title: slider rows show their name with the value on the right, and window and process rows keep their case -->
+    <variable name="Label_PlayerProcess_HDRTag">
+        <value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">DV</value>
+        <value>$VAR[Label_PlayerProcess_HDR]</value>
+    </variable>
+    <variable name="Label_PlayerProcess_VideoSummary">
+        <value condition="!String.IsEmpty(VideoPlayer.VideoCodec)">$VAR[Label_PlayerProcess_Resolution,, • ][UPPERCASE]$INFO[VideoPlayer.VideoCodec][/UPPERCASE]</value>
+        <value>$VAR[Label_PlayerProcess_Resolution]</value>
+    </variable>
+    <variable name="Label_PlayerProcess_AudioSummary">
+        <value condition="!String.IsEmpty(VideoPlayer.AudioChannels)">$VAR[Label_VideoPlayer_AudioChannels]$INFO[VideoPlayer.AudioCodec, • [UPPERCASE],[/UPPERCASE]]</value>
+        <value>[UPPERCASE]$INFO[VideoPlayer.AudioCodec][/UPPERCASE]</value>
+    </variable>
+
+    <!-- One OK message per card. Keep related values together and omit unavailable fields. -->
+    <variable name="Label_PlayerProcess_Video">
+        <value>$INFO[VideoPlayer.VideoCodec,[B]$LOCALIZE[21870][/B] [UPPERCASE],[/UPPERCASE]]$INFO[VideoPlayer.VideoBitrate, • , kb/s]$INFO[Player.Process(videodecoder),[CR][B]$LOCALIZE[31878][/B] ,]$VAR[Label_VideoHWDecoder, • $LOCALIZE[31031] ,]$VAR[Label_PlayerProcess_Resolution,[CR][B]$LOCALIZE[169][/B] ,]$INFO[Player.Process(videodar), • , $LOCALIZE[31260]]$INFO[Player.Process(videofps), • , $LOCALIZE[31259]]$VAR[Label_PlayerProcess_HDR, • ,]$INFO[Player.Process(pixformat),[CR][B]$LOCALIZE[31217][/B] ,]$VAR[Label_PlayerProcess_AmlogicPixFormat, ,]$INFO[Player.Process(deintmethod),[CR][B]$LOCALIZE[16020][/B] ,]$VAR[Label_PlayerProcess_AmlogicDisplayMode,[CR],]$VAR[Label_PlayerProcess_AmlogicEOTF, • ,]</value>
+    </variable>
+    <variable name="Label_PlayerProcess_Audio">
+        <value>$INFO[VideoPlayer.AudioCodec,[B]$LOCALIZE[21870][/B] [UPPERCASE],[/UPPERCASE]]$INFO[VideoPlayer.AudioBitrate, • , kb/s]$INFO[VideoPlayer.AudioLanguage, • ,]$INFO[Player.Process(audiodecoder),[CR][B]$LOCALIZE[31878][/B] ,]$VAR[Label_VideoPlayer_AudioChannels,[CR][B]$LOCALIZE[21444][/B] ,]$INFO[Player.Process(audiochannels), • ,]$INFO[Player.Process(audiosamplerate),[CR][B]$LOCALIZE[613][/B] , Hz]$INFO[Player.Process(audiobitspersample),[CR][B]$LOCALIZE[31066][/B] , $LOCALIZE[31263]]</value>
+    </variable>
+    <variable name="Label_PlayerProcess_System">
+        <value>$VAR[Label_PlayerProcess_CPU,[B]$LOCALIZE[31258][/B] ,]$INFO[System.Memory(used),[CR][B]$LOCALIZE[31149][/B] ,]$INFO[System.Memory(used.percent), • ,]$INFO[System.Memory(free),[CR][B]$LOCALIZE[158][/B] ,]$INFO[System.Memory(total),[CR][B]$LOCALIZE[22012][/B] ,]$VAR[Label_PlayerProcess_Channel,[CR],]$INFO[Player.FileNameAndPath,[CR][B]$LOCALIZE[561][/B][CR],]</value>
+    </variable>
+    <variable name="Label_PlayerProcess_LiveTV">
+        <value>$VAR[Label_PlayerProcess_Channel]$INFO[PVR.ActStreamDevice,[CR][B]$LOCALIZE[19006][/B] ,]$VAR[Label_PlayerProcess_PVRDevice, • ,]$INFO[PVR.ActStreamSignal,[CR][B]$LOCALIZE[19008][/B] ,]$INFO[PVR.ActStreamSNR, • [B]$LOCALIZE[19009][/B] ,]$INFO[PVR.ActStreamBer,[CR][B]$LOCALIZE[19010][/B] ,]$INFO[PVR.ActStreamUnc, • [B]$LOCALIZE[19011][/B] ,]$INFO[PVR.ActStreamServiceName,[CR][B]$LOCALIZE[19099][/B] ,]$VAR[Label_PlayerProcess_PVRService,[CR],]</value>
+    </variable>
+
+    <!-- Slider rows show their name with the value on the right. Window rows keep their case. -->
     <variable name="Label_StreamLanguage">
         <value condition="!String.IsEmpty(ListItem.Property(slider))">$INFO[ListItem.Label2]</value>
-        <value condition="!String.IsEmpty(ListItem.Property(window)) | $EXP[Exp_StreamRow_IsProcess]">$INFO[ListItem.Label]</value>
+        <value condition="!String.IsEmpty(ListItem.Property(window))">$INFO[ListItem.Label]</value>
         <value condition="!String.IsEmpty(ListItem.Label)">$INFO[ListItem.Label,[UPPERCASE],[/UPPERCASE]]</value>
         <value>UNK</value>
     </variable>
@@ -1429,7 +1459,6 @@
 
     <variable name="Label_StreamRow_Detail">
         <value condition="!String.IsEmpty(ListItem.Property(slider))">$INFO[ListItem.Property(detail)]</value>
-        <value condition="$EXP[Exp_StreamRow_IsProcess]">$INFO[ListItem.Property(hint)]$INFO[ListItem.Property(sub), • ,]</value>
         <value>$INFO[ListItem.Label2]</value>
     </variable>
 
