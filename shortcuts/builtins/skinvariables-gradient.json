@@ -1,8 +1,10 @@
 {
     "infolabels": {
+        "suffix": "$VAR[PaletteSuffix]",
+        "folder": "$VAR[PaletteFolder]",
         "highlight": "$VAR[ColorHighlight]",
         "gradient": "$VAR[ColorGradient]",
-        "previous": "Skin.String(Gradient.Palette)"
+        "previous": "Skin.String(Gradient.Palette{suffix})"
     },
     "values": {
         "path": ["special://skin/extras/gradient/"],
@@ -30,26 +32,28 @@
     "actions": [
         {
             "rules": [
-                "Skin.HasSetting(Gradient.Enabled)",
+                "Skin.HasSetting(Gradient.Enabled{suffix})",
+                "{folder}==fuse3{suffix}",
                 "{highlight}!=",
                 "{gradient}!=",
                 "{startup}==true||{palette}!={previous}"
             ],
             "value": [
-                "Skin.SetString(Gradient.Palette,{palette})",
-                "RunScript(script.texturemaker,folder=fuse3,fg={gradient},bg={highlight},{menu},{box},{circle},{circlebutton},{main},{white},{underline},{scrollh},{scrollv},{selectbox_thin},{loading-spinner},{circle_120}{reload})"
+                "Skin.SetString(Gradient.Palette{suffix},{palette})",
+                "RunScript(script.texturemaker,folder={folder},fg={gradient},bg={highlight},{menu},{box},{circle},{circlebutton},{main},{white},{underline},{scrollh},{scrollv},{selectbox_thin},{loading-spinner},{circle_120}{reload})"
             ]
         },
         {
             "rules": [
-                "!Skin.HasSetting(Gradient.Enabled)",
+                "!Skin.HasSetting(Gradient.Enabled{suffix})",
+                "{folder}==fuse3{suffix}",
                 "{highlight}!=",
                 "{gradient}!=",
                 "{startup}!=true",
                 "{previous}!="
             ],
             "value": [
-                "Skin.Reset(Gradient.Palette)",
+                "Skin.Reset(Gradient.Palette{suffix})",
                 "ReloadSkin()"
             ]
         }

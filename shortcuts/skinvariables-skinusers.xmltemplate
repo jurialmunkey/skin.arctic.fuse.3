@@ -1,4 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
     <include file="script-skinvariables-generator-includes-{slug}.xml" />
+
+    <!-- Named counterpart of Includes_DefaultPalette.xml. -->
+    <variable name="PaletteFolder">
+        <value>fuse3.{slug}</value>
+    </variable>
+
+    <variable name="ColorHighlight">
+        <value condition="!String.IsEmpty(Skin.String(focuscolor.name.{slug}))">$INFO[Skin.String(focuscolor.name.{slug})]</value>
+        <value>ffffffff</value>
+    </variable>
+
+    <variable name="ColorGradient">
+        <value condition="!String.IsEmpty(Skin.String(gradientcolor.name.{slug}))">$INFO[Skin.String(gradientcolor.name.{slug})]</value>
+        <value>ff00b8d4</value>
+    </variable>
+
+    <!-- Keep the loaded textures and their tint in sync while the picker edits the next palette. -->
+    <expression name="Exp_Gradient">!String.IsEmpty(Skin.String(Gradient.Palette.{slug}))</expression>
+    <expression name="Exp_GradientEnabled">Skin.HasSetting(Gradient.Enabled.{slug})</expression>
+    <expression name="Exp_RevertSelectedText">Skin.HasSetting(RevertSelectedText.{slug})</expression>
+
+    <expression name="Exp_ColourHighlight_IsAqua">[String.IsEqual(Skin.String(focuscolor.name.{slug}),ff00b8d4) + $EXP[Exp_RevertSelectedText]]</expression>
+    <expression name="Exp_ColourHighlight_IsTropical">[String.IsEqual(Skin.String(focuscolor.name.{slug}),fff4511e) + $EXP[Exp_RevertSelectedText]]</expression>
+
+    <expression name="Exp_ColourHighlight_IsWhite">[String.IsEmpty(Skin.String(focuscolor.name.{slug})) + !$EXP[Exp_RevertSelectedText]]</expression>
+    <expression name="Exp_ColourHighlight_IsMiami">[String.IsEqual(Skin.String(focuscolor.name.{slug}),ffe91e63) + $EXP[Exp_RevertSelectedText]]</expression>
+
+    <expression name="Exp_ColourHighlight_IsBlue">[String.IsEqual(Skin.String(focuscolor.name.{slug}),ff0091ea) + $EXP[Exp_RevertSelectedText]]</expression>
+    <expression name="Exp_ColourHighlight_IsPurple">[String.IsEqual(Skin.String(focuscolor.name.{slug}),ff5528a8) + $EXP[Exp_RevertSelectedText]]</expression>
+
+    <!-- Native focus textures need a literal path when Kodi loads the window. -->
+    <include name="Texture_Palette">
+        <include content="$PARAM[include]">
+            <param name="texture">special://profile/addon_data/script.texturemaker/fuse3.{slug}/$PARAM[texture]</param>
+            <param name="border">$PARAM[border]</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            <param name="flipx">$PARAM[flipx]</param>
+            <param name="flipy">false</param>
+            <param name="diffuse">$PARAM[diffuse]</param>
+            <param name="background">false</param>
+        </include>
+    </include>
 </includes>
