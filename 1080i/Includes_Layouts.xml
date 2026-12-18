@@ -1992,8 +1992,11 @@
         <param name="textcolor">main_fg</param>
         <param name="artwork">Layout_Card_Artwork</param>
         <param name="itemback">Object_ItemBack</param>
-        <!-- Drawn over the focus outline, like Almanac's art -->
+        <!-- The focus outline, and layers drawn over it like Almanac's labels -->
+        <param name="selectbox">Object_SelectBox</param>
         <param name="foreground">Object_Null</param>
+        <!-- Off when the foreground draws its own indicator -->
+        <param name="itemindicator">true</param>
         <param name="affix" />
         <definition>
             <control type="group">
@@ -2017,10 +2020,10 @@
                     </include>
                     <include content="Object_TraktOverlays" condition="$PARAM[indicator] + [Skin.HasSetting(Indicator.TraktWatchlist) | Skin.HasSetting(Indicator.TraktFavourites)]">
                     </include>
-                    <include condition="!$PARAM[selected]" content="Object_Indicator">
+                    <include condition="!$PARAM[selected] + $PARAM[itemindicator]" content="Object_Indicator">
                         <param name="affix">$PARAM[affix]</param>
                     </include>
-                    <include content="Object_SelectBox" condition="$PARAM[selected]">
+                    <include content="$PARAM[selectbox]" condition="$PARAM[selected]">
                         <param name="indicator">true</param>
                         <param name="focusbounce">false</param>
                     </include>
@@ -2029,6 +2032,7 @@
                 <include content="$PARAM[foreground]">
                     <param name="diffuse">$PARAM[diffuse]</param>
                     <param name="selected">$PARAM[selected]</param>
+                    <param name="affix">$PARAM[affix]</param>
                 </include>
             </control>
         </definition>
@@ -2114,25 +2118,50 @@
     <!-- Editorial: a magazine page on the double height card. The text column on the card backing at left, the fanart filling the right
          with its own right corners, and the poster standing on the seam between them -->
     <include name="Layout_Editorial_Artwork">
-        <!-- The dialog background page behind the text column is List_Editorial_Row_Backing in the widget label group behind the list,
-             as Kodi only fills the focused item's properties a frame late in the item layouts -->
-        <control type="group">
-            <left>view_editorial_seam</left>
-            <include content="Object_Layout_Image_Icon">
-                <param name="diffuse">$PARAM[diffuse]</param>
-                <param name="generic_size">large</param>
-                <param name="icon">$VAR[Image_Fanart]</param>
-                <param name="main_artwork">Art(fanart)</param>
-                <param name="aspectratio">scale</param>
+        <!-- Plot heights below the tagline and in its place (Layout_Editorial_Plot) -->
+        <param name="plot_h">230</param>
+        <param name="plot_full_h">340</param>
+        <!-- The fanart's left edge and the text column's width (the walls' 16:9 fanart moves the seam left) -->
+        <param name="seam">view_editorial_seam</param>
+        <param name="text_w">view_editorial_text_w</param>
+        <definition>
+            <!-- The dialog background page behind the text column is List_Editorial_Row_Backing in the widget label group behind the list,
+                 as Kodi only fills the focused item's properties a frame late in the item layouts -->
+            <control type="group">
+                <left>$PARAM[seam]</left>
+                <include content="Object_Layout_Image_Icon">
+                    <param name="diffuse">$PARAM[diffuse]</param>
+                    <param name="generic_size">large</param>
+                    <param name="icon">$VAR[Image_Fanart]</param>
+                    <param name="main_artwork">Art(fanart)</param>
+                    <param name="aspectratio">scale</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="include_labels">false</param>
+                </include>
+            </control>
+            <include content="Layout_Editorial_Poster">
                 <param name="selected">$PARAM[selected]</param>
-                <param name="include_labels">false</param>
+                <param name="seam">$PARAM[seam]</param>
             </include>
-        </control>
-        <include content="Layout_Editorial_Poster">
+            <include content="Layout_Editorial_Text">
+                <param name="selected">$PARAM[selected]</param>
+                <param name="text_w">$PARAM[text_w]</param>
+                <param name="plot_h">$PARAM[plot_h]</param>
+                <param name="plot_full_h">$PARAM[plot_full_h]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Editorial Wall: the shorter wall card's text column ends 180 sooner, so the plot holds 3 lines below the tagline and 6 in its place.
+         The fanart keeps 16:9 at the wall height, so the seam moves left and the text column widens -->
+    <include name="Layout_Editorial_Wall_Artwork">
+        <include content="Layout_Editorial_Artwork">
+            <param name="diffuse">$PARAM[diffuse]</param>
             <param name="selected">$PARAM[selected]</param>
-        </include>
-        <include content="Layout_Editorial_Text">
-            <param name="selected">$PARAM[selected]</param>
+            <param name="plot_h">113</param>
+            <param name="plot_full_h">230</param>
+            <param name="seam">view_editorial_wall_seam</param>
+            <param name="text_w">view_editorial_wall_text_w</param>
         </include>
     </include>
 
@@ -2140,7 +2169,7 @@
     <!-- as the select box only shadows the card -->
     <include name="Layout_Editorial_Poster">
         <control type="group">
-            <left>view_editorial_seam</left>
+            <left>$PARAM[seam]</left>
             <control type="group">
                 <centerleft>0</centerleft>
                 <width>view_poster_item_w</width>
@@ -2162,63 +2191,68 @@
     <!-- Editorial: genre kicker, title, tagline, plot and the lower label down the text column left of the poster.
          Without a tagline the plot moves up into its place -->
     <include name="Layout_Editorial_Text">
-        <control type="group">
-            <left>40</left>
-            <top>40</top>
-            <bottom>40</bottom>
-            <width>view_editorial_text_w</width>
-            <control type="label">
-                <height>20</height>
-                <font>font_itsy_bold_spaced</font>
-                <textcolor>dialog_fg_90</textcolor>
-                <label>$VAR[Label_Genre]</label>
-            </control>
-            <control type="textbox">
+        <param name="plot_h">230</param>
+        <param name="plot_full_h">340</param>
+        <param name="text_w">view_editorial_text_w</param>
+        <definition>
+            <control type="group">
+                <left>40</left>
                 <top>40</top>
-                <height>160</height>
-                <font>font_title_main</font>
-                <textcolor>dialog_fg_90</textcolor>
-                <label>$INFO[ListItem.Label]</label>
-                <visible>!$EXP[Exp_ListItem_HasClearlogo]</visible>
+                <bottom>40</bottom>
+                <width>$PARAM[text_w]</width>
+                <control type="label">
+                    <height>20</height>
+                    <font>font_itsy_bold_spaced</font>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <label>$VAR[Label_Genre]</label>
+                </control>
+                <control type="textbox">
+                    <top>40</top>
+                    <height>160</height>
+                    <font>font_title_main</font>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <label>$INFO[ListItem.Label]</label>
+                    <visible>!$EXP[Exp_ListItem_HasClearlogo]</visible>
+                </control>
+                <!-- The clearlogo in place of the title when the item has one -->
+                <control type="image">
+                    <top>40</top>
+                    <height>160</height>
+                    <aspectratio align="left" aligny="center">keep</aspectratio>
+                    <texture background="true">$VAR[Image_Clearlogo]</texture>
+                </control>
+                <control type="textbox">
+                    <top>220</top>
+                    <height>100</height>
+                    <font>font_head_light</font>
+                    <textcolor>dialog_fg_70</textcolor>
+                    <label>$INFO[ListItem.Tagline,“,”]</label>
+                </control>
+                <include content="Layout_Editorial_Plot">
+                    <param name="top">340</param>
+                    <param name="height">$PARAM[plot_h]</param>
+                    <param name="visible">!String.IsEmpty(ListItem.Tagline)</param>
+                    <param name="selected">$PARAM[selected]</param>
+                </include>
+                <include content="Layout_Editorial_Plot">
+                    <param name="top">220</param>
+                    <param name="height">$PARAM[plot_full_h]</param>
+                    <param name="visible">String.IsEmpty(ListItem.Tagline)</param>
+                    <param name="selected">$PARAM[selected]</param>
+                </include>
+                <control type="label">
+                    <bottom>0</bottom>
+                    <height>20</height>
+                    <font>font_itsy_bold_spaced</font>
+                    <textcolor>dialog_fg_70</textcolor>
+                    <label>$VAR[Label_Landscape_Lower]</label>
+                </control>
             </control>
-            <!-- The clearlogo in place of the title when the item has one -->
-            <control type="image">
-                <top>40</top>
-                <height>160</height>
-                <aspectratio align="left" aligny="center">keep</aspectratio>
-                <texture background="true">$VAR[Image_Clearlogo]</texture>
-            </control>
-            <control type="textbox">
-                <top>220</top>
-                <height>100</height>
-                <font>font_head_light</font>
-                <textcolor>dialog_fg_70</textcolor>
-                <label>$INFO[ListItem.Tagline,“,”]</label>
-            </control>
-            <include content="Layout_Editorial_Plot">
-                <param name="top">340</param>
-                <param name="height">230</param>
-                <param name="visible">!String.IsEmpty(ListItem.Tagline)</param>
-                <param name="selected">$PARAM[selected]</param>
-            </include>
-            <include content="Layout_Editorial_Plot">
-                <param name="top">220</param>
-                <param name="height">340</param>
-                <param name="visible">String.IsEmpty(ListItem.Tagline)</param>
-                <param name="selected">$PARAM[selected]</param>
-            </include>
-            <control type="label">
-                <bottom>0</bottom>
-                <height>20</height>
-                <font>font_itsy_bold_spaced</font>
-                <textcolor>dialog_fg_70</textcolor>
-                <label>$VAR[Label_Landscape_Lower]</label>
-            </control>
-        </control>
+        </definition>
     </include>
 
     <!-- Kodi draws a part line where the textbox height runs past whole lines of font_mini_plot (about 38 each, glyphs starting about 9 down),
-         so the height stops just past the last whole line: 150 for 4 lines, 230 for 6, 340 for 9. Showcase reuses it in main colours (Layout_Landscape_Plot) -->
+         so the height stops just past the last whole line: 113 for 3 lines, 150 for 4, 230 for 6, 340 for 9. Showcase reuses it in main colours (Layout_Landscape_Plot) -->
     <include name="Layout_Editorial_Plot">
         <param name="textcolor">dialog_fg_70</param>
         <param name="visible">true</param>
@@ -2265,17 +2299,23 @@
         </include>
     </include>
 
-    <!-- Almanac: the genre and year heading the column, then the title and tags below the art (Layout_Almanac_Art, drawn over the focus outline).
-         Focused, the column fills with the highlight like a full size panel and its labels take the selected text colour -->
-    <include name="Layout_Almanac_Artwork">
+    <!-- Almanac: the genre and year heading the column, then the title and tags below the art, drawn over the focus outline.
+         Focused, its labels take the selected text colour. The indicator floats on the art's bottom edge in both states -->
+    <include name="Layout_Almanac_Text">
         <param name="selected">false</param>
+        <param name="affix" />
         <definition>
-            <include content="Object_Control" condition="$PARAM[selected]">
-                <param name="control">image</param>
-                <include content="Texture_Box_Highlight_V">
-                    <param name="variant">-backing</param>
-                </include>
-            </include>
+            <control type="group">
+                <top>view_almanac_art_t</top>
+                <bottom>view_almanac_art_b</bottom>
+                <!-- Focused, the selectbox's hole shows the art 3 in from its edges, so the indicator follows that edge -->
+                <control type="group">
+                    <include content="Dimension_Padding" condition="$PARAM[selected]"><param name="pad">3</param></include>
+                    <include content="Object_Indicator">
+                        <param name="affix">$PARAM[affix]</param>
+                    </include>
+                </control>
+            </control>
             <include content="Layout_Almanac_Header">
                 <param name="selected">$PARAM[selected]</param>
             </include>
@@ -2285,13 +2325,13 @@
         </definition>
     </include>
 
-    <!-- Almanac: the keyart across the column with its own rounded corners and shadow, drawn over the focus outline by Layout_Card -->
+    <!-- Almanac: the keyart across the column with its own rounded corners and shadow, under the focus outline -->
     <include name="Layout_Almanac_Art">
         <param name="selected">false</param>
         <definition>
             <control type="group">
                 <top>view_almanac_art_t</top>
-                <height>view_almanac_art_h</height>
+                <bottom>view_almanac_art_b</bottom>
                 <include>Object_ItemBack</include>
                 <include content="Object_Layout_Image_Icon">
                     <param name="diffuse">$PARAM[diffuse]</param>
@@ -2304,6 +2344,26 @@
                 </include>
             </control>
         </definition>
+    </include>
+
+    <!-- Almanac: the focus outline over the art, filling the column with the highlight like a full size panel.
+         Its texture has a hole for the art, 3 inside its edges -->
+    <include name="Layout_Almanac_SelectBox">
+        <param name="texture">Texture_SelectBox_Almanac</param>
+        <definition>
+            <include content="Object_SelectBox">
+                <param name="focusbounce">$PARAM[focusbounce]</param>
+                <param name="texture">$PARAM[texture]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Almanac Wall: the focus outline with the hole for the shorter wall art -->
+    <include name="Layout_Almanac_Wall_SelectBox">
+        <include content="Layout_Almanac_SelectBox">
+            <param name="focusbounce">$PARAM[focusbounce]</param>
+            <param name="texture">Texture_SelectBox_Almanac_Wall</param>
+        </include>
     </include>
 
     <!-- Almanac: the genre kicker over the year, 40 down from the top of the column and inset 20 -->
@@ -2338,7 +2398,8 @@
         <param name="selected">false</param>
         <definition>
             <control type="group">
-                <top>580</top>
+                <bottom>0</bottom>
+                <height>view_almanac_labels_h</height>
                 <left>20</left>
                 <right>20</right>
                 <control type="textbox">
