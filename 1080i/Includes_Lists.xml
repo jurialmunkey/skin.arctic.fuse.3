@@ -349,7 +349,7 @@
         </definition>
     </include>
 
-    <!-- Gallery: a double height landscape card (Layout_Card with Gallery artwork) filling the row, 1 per row. Editorial reuses it with its own artwork -->
+    <!-- Gallery: a double height landscape card (Layout_Card with Gallery artwork) filling the row, 1 per row. Editorial, Triptych and Showcase reuse it with their own artwork, layouts and widths -->
     <!-- Its hitrect is kept before nested so it takes priority over the widget's poster height hitrect -->
     <include name="List_Gallery_Row">
         <param name="control">fixedlist</param>
@@ -357,24 +357,44 @@
         <param name="artwork">Layout_Gallery_Artwork</param>
         <param name="itemback">Object_ItemBack</param>
         <param name="diffuse">diffuse/gallery_w1760_h750.png</param>
+        <param name="item_w">view_banner_item_w</param>
+        <param name="itemlayout_w">view_banner_itemlayout_w</param>
+        <param name="movement">List_Banner_Row_Movement</param>
+        <!-- Showcase: Layout_Landscape at its artwork height, its labels and plot below -->
+        <param name="itemlayout_include">Layout_Card</param>
+        <param name="item_h">view_gallery_item_h</param>
+        <!-- Accordion: a wider focused layout of its own, like List_Shelf_Row -->
+        <param name="focusedlayout_custom">false</param>
         <definition>
             <include content="List_Core">
                 <param name="orientation">$PARAM[orientation]</param>
                 <param name="control">$PARAM[control]</param>
                 <param name="id">$PARAM[id]</param>
-                <param name="item_w">view_banner_item_w</param>
-                <param name="item_h">view_gallery_item_h</param>
-                <param name="itemlayout_w">view_banner_itemlayout_w</param>
+                <param name="item_w">$PARAM[item_w]</param>
+                <param name="item_h">$PARAM[item_h]</param>
+                <param name="itemlayout_w">$PARAM[itemlayout_w]</param>
                 <param name="itemlayout_h">view_gallery_itemlayout_h</param>
-                <param name="itemlayout_include">Layout_Card</param>
+                <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
                 <param name="artwork">$PARAM[artwork]</param>
                 <param name="itemback">$PARAM[itemback]</param>
+                <param name="foreground">$PARAM[foreground]</param>
                 <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="offset_y">$PARAM[offset_y]</param>
                 <param name="offset_x">$PARAM[offset_x]</param>
                 <param name="icon">$PARAM[icon]</param>
                 <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
                 <param name="hidden_button">$PARAM[hidden_button]</param>
+                <param name="generic_size">$PARAM[generic_size]</param>
+                <param name="include_detailed_labels">$PARAM[include_detailed_labels]</param>
+                <param name="plot">$PARAM[plot]</param>
+                <param name="panel">$PARAM[panel]</param>
+                <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
+                <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
+                <param name="focusedlayout_custom">$PARAM[focusedlayout_custom]</param>
+                <param name="focused_item_w">$PARAM[focused_item_w]</param>
+                <param name="focused_itemlayout_w">$PARAM[focused_itemlayout_w]</param>
+                <param name="focused_itemlayout_include">$PARAM[focused_itemlayout_include]</param>
+                <param name="focused_diffuse">$PARAM[focused_diffuse]</param>
                 <include content="Object_HitRect">
                     <param name="x">0</param>
                     <param name="y">130</param>
@@ -382,9 +402,69 @@
                     <param name="h">view_gallery_itemlayout_h</param>
                 </include>
                 <nested />
-                <include>List_Banner_Row_Movement</include>
+                <include content="$PARAM[movement]" />
             </include>
         </definition>
+    </include>
+
+    <!-- Triptych: the Gallery row as three tall panels on the Board widths. Diptych and Tetraptych reuse it with two and four panels across -->
+    <include name="List_Triptych_Row">
+        <param name="artwork">Layout_Triptych_Artwork</param>
+        <param name="diffuse">diffuse/triptych_w560_h750.png</param>
+        <param name="item_w">view_board_item_w</param>
+        <param name="itemlayout_w">view_board_itemlayout_w</param>
+        <param name="movement">List_Board_Row_Movement</param>
+        <definition>
+            <include content="List_Gallery_Row">
+                <param name="id">$PARAM[id]</param>
+                <param name="offset_x">$PARAM[offset_x]</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <param name="icon">$PARAM[icon]</param>
+                <param name="artwork">$PARAM[artwork]</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="item_w">$PARAM[item_w]</param>
+                <param name="itemlayout_w">$PARAM[itemlayout_w]</param>
+                <param name="movement">$PARAM[movement]</param>
+                <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
+                <param name="hidden_button">$PARAM[hidden_button]</param>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Diptych: the Triptych panels two across on the Gatefold widths -->
+    <include name="List_Diptych_Row">
+        <include content="List_Triptych_Row">
+            <param name="id">$PARAM[id]</param>
+            <param name="offset_x">$PARAM[offset_x]</param>
+            <param name="offset_y">$PARAM[offset_y]</param>
+            <param name="icon">$PARAM[icon]</param>
+            <param name="artwork">Layout_Diptych_Artwork</param>
+            <param name="diffuse">diffuse/diptych_w860_h750.png</param>
+            <param name="item_w">view_gatefold_item_w</param>
+            <param name="itemlayout_w">view_gatefold_itemlayout_w</param>
+            <param name="movement">List_Gatefold_Row_Movement</param>
+            <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
+            <param name="hidden_button">$PARAM[hidden_button]</param>
+            <nested />
+        </include>
+    </include>
+
+    <!-- Tetraptych: the Triptych panels four across on the Landscape widths -->
+    <include name="List_Tetraptych_Row">
+        <include content="List_Triptych_Row">
+            <param name="id">$PARAM[id]</param>
+            <param name="offset_x">$PARAM[offset_x]</param>
+            <param name="offset_y">$PARAM[offset_y]</param>
+            <param name="icon">$PARAM[icon]</param>
+            <param name="diffuse">diffuse/tetraptych_w410_h750.png</param>
+            <param name="item_w">view_landscape_item_w</param>
+            <param name="itemlayout_w">view_landscape_itemlayout_w</param>
+            <param name="movement">List_Landscape_Row_Movement</param>
+            <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
+            <param name="hidden_button">$PARAM[hidden_button]</param>
+            <nested />
+        </include>
     </include>
 
     <!-- Editorial: the Gallery row with the magazine page artwork, its fanart masked to the right of the seam -->
@@ -402,6 +482,77 @@
             <param name="hidden_button">$PARAM[hidden_button]</param>
             <nested />
         </include>
+    </include>
+
+    <!-- Showcase: the Gallery row as two large landscapes on the Gatefold widths, the title and details always below them with the plot under those.
+         Full size panels bring the labels and plot onto the card with the landscape at its top -->
+    <!-- Accordion: full height shelf spines with the focused item opened out to a 16:9 Gallery card, focus held at the left -->
+    <include name="List_Accordion_Row">
+        <include content="List_Gallery_Row">
+            <param name="id">$PARAM[id]</param>
+            <param name="offset_x">$PARAM[offset_x]</param>
+            <param name="offset_y">$PARAM[offset_y]</param>
+            <param name="icon">$PARAM[icon]</param>
+            <param name="itemlayout_include">Layout_Shelf</param>
+            <param name="diffuse">diffuse/shelf_w100_h750.png</param>
+            <param name="item_w">view_shelf_item_w</param>
+            <param name="itemlayout_w">view_shelf_itemlayout_w</param>
+            <param name="focusedlayout_custom">true</param>
+            <param name="focused_itemlayout_include">Layout_Card</param>
+            <param name="focused_diffuse">diffuse/landscape_w1333_h750.png</param>
+            <param name="focused_item_w">view_accordion_item_w</param>
+            <param name="focused_itemlayout_w">view_accordion_itemlayout_w</param>
+            <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
+            <param name="hidden_button">$PARAM[hidden_button]</param>
+            <nested />
+        </include>
+    </include>
+
+    <!-- Almanac: full height columns on the poster widths, 7 across, with the art at the top and the date, title and lower label below -->
+    <include name="List_Almanac_Row">
+        <include content="List_Gallery_Row">
+            <param name="id">$PARAM[id]</param>
+            <param name="offset_x">$PARAM[offset_x]</param>
+            <param name="offset_y">$PARAM[offset_y]</param>
+            <param name="icon">$PARAM[icon]</param>
+            <param name="artwork">Layout_Almanac_Artwork</param>
+            <param name="foreground">Layout_Almanac_Art</param>
+            <param name="diffuse">diffuse/almanac_w217_h440.png</param>
+            <param name="item_w">view_poster_item_w</param>
+            <param name="itemlayout_w">view_poster_itemlayout_w</param>
+            <param name="movement">List_Poster_Row_Movement</param>
+            <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
+            <param name="hidden_button">$PARAM[hidden_button]</param>
+            <nested />
+        </include>
+    </include>
+
+    <include name="List_Showcase_Row">
+        <!-- Full size panels skin setting: the item backing fills the itemlayout with the labels on it -->
+        <param name="panel">Skin.HasSetting(View.FullPanels)</param>
+        <definition>
+            <include content="List_Gallery_Row">
+                <param name="id">$PARAM[id]</param>
+                <param name="offset_x">$PARAM[offset_x]</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <param name="icon">$PARAM[icon]</param>
+                <param name="itemlayout_include">Layout_Landscape</param>
+                <param name="item_h">view_showcase_item_h</param>
+                <param name="diffuse">diffuse/landscape_w860_h484.png</param>
+                <param name="item_w">view_gatefold_item_w</param>
+                <param name="itemlayout_w">view_gatefold_itemlayout_w</param>
+                <param name="movement">List_Gatefold_Row_Movement</param>
+                <param name="generic_size">large</param>
+                <param name="include_detailed_labels">true</param>
+                <param name="plot">true</param>
+                <param name="panel">$PARAM[panel]</param>
+                <param name="panel_diffuse">diffuse/landscape_w860_h484_top.png</param>
+                <param name="panel_generic_diffuse">diffuse/diptych_w860_h750.png</param>
+                <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
+                <param name="hidden_button">$PARAM[hidden_button]</param>
+                <nested />
+            </include>
+        </definition>
     </include>
 
     <!-- Editorial: the dialog background page behind the cards, drawn in the widget label group so it sits behind the list.
@@ -1119,10 +1270,12 @@
                             <param name="poster_left">$PARAM[poster_left]</param>
                             <param name="artwork">$PARAM[artwork]</param>
                             <param name="itemback">$PARAM[itemback]</param>
+                            <param name="foreground">$PARAM[foreground]</param>
                             <param name="generic_size">$PARAM[generic_size]</param>
                             <param name="panel">$PARAM[panel]</param>
                             <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
                             <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
+                            <param name="plot">$PARAM[plot]</param>
                         </include>
                     </control>
                 </itemlayout>
@@ -1154,10 +1307,12 @@
                     <param name="poster_left">$PARAM[poster_left]</param>
                     <param name="artwork">$PARAM[artwork]</param>
                     <param name="itemback">$PARAM[itemback]</param>
+                    <param name="foreground">$PARAM[foreground]</param>
                     <param name="generic_size">$PARAM[generic_size]</param>
                     <param name="panel">$PARAM[panel]</param>
                     <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
                     <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
+                    <param name="plot">$PARAM[plot]</param>
                 </include>
                 <!-- Custom focused layout: a different item width and layout for the focused item (e.g. Shelf) -->
                 <include content="List_Core_FocusedLayout" condition="$PARAM[focusedlayout_custom]">
@@ -1188,10 +1343,12 @@
                     <param name="poster_left">$PARAM[poster_left]</param>
                     <param name="artwork">$PARAM[artwork]</param>
                     <param name="itemback">$PARAM[itemback]</param>
+                    <param name="foreground">$PARAM[foreground]</param>
                     <param name="generic_size">$PARAM[generic_size]</param>
                     <param name="panel">$PARAM[panel]</param>
                     <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
                     <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
+                    <param name="plot">$PARAM[plot]</param>
                 </include>
             </control>
         </definition>
@@ -1235,10 +1392,12 @@
                             <param name="poster_left">$PARAM[poster_left]</param>
                             <param name="artwork">$PARAM[artwork]</param>
                             <param name="itemback">$PARAM[itemback]</param>
+                            <param name="foreground">$PARAM[foreground]</param>
                             <param name="generic_size">$PARAM[generic_size]</param>
                             <param name="panel">$PARAM[panel]</param>
                             <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
                             <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
+                            <param name="plot">$PARAM[plot]</param>
                         </include>
                     </control>
                     <control type="group">
@@ -1264,10 +1423,12 @@
                             <param name="poster_left">$PARAM[poster_left]</param>
                             <param name="artwork">$PARAM[artwork]</param>
                             <param name="itemback">$PARAM[itemback]</param>
+                            <param name="foreground">$PARAM[foreground]</param>
                             <param name="generic_size">$PARAM[generic_size]</param>
                             <param name="panel">$PARAM[panel]</param>
                             <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
                             <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
+                            <param name="plot">$PARAM[plot]</param>
                         </include>
                     </control>
                 </control>
