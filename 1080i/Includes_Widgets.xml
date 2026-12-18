@@ -744,6 +744,18 @@
         </include>
     </include>
 
+    <include name="Widget_Busy_BlankItem_Gallery">
+        <include content="Widget_Busy_BlankItem">
+            <param name="item_w">view_banner_item_w</param>
+            <param name="item_h">view_gallery_item_h</param>
+            <param name="itemlayout_w">view_banner_itemlayout_w</param>
+            <param name="itemlayout_h">view_gallery_itemlayout_h</param>
+            <param name="second_row">false</param>
+            <param name="first_row">false</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+
     <include name="Widget_Busy_BlankItem_Circle">
         <include content="Widget_Busy_BlankItem">
             <param name="item_w">view_poster_item_h</param>
@@ -823,18 +835,7 @@
     </include>
 
     <include name="Widget_Busy_BlankItems__List_Gallery_Row">
-        <control type="group">
-            <width>1800</width>
-            <height>760</height>
-            <control type="group">
-                <left>40</left>
-                <top>40</top>
-                <include content="Object_ItemBack" >
-                    <param name="shadow_colordiffuse">shadow_soft</param>
-                    <param name="colordiffuse">$PARAM[colordiffuse]</param>
-                </include>
-            </control>
-        </control>
+        <include>Widget_Busy_BlankItem_Gallery</include>
     </include>
     <include name="Widget_Busy_BlankItems__List_Flyer_Row">
         <include>Widget_Busy_BlankItems__List_Poster_Row</include>
@@ -1152,6 +1153,7 @@
         <param name="busy_spinner">false</param>
         <param name="widgettop">widget_items_t</param>
         <param name="widgetheight">widget_items_h</param>
+        <param name="widgetspacer">false</param>
         <definition>
             <include content="Widget_Content">
                 <param name="id">$PARAM[id]</param>
@@ -1190,7 +1192,21 @@
                 <param name="widget_showoverlay">$PARAM[widget_showoverlay]</param>
                 <nested />
             </include>
+            <include content="Widget_Row_Spacer" condition="$PARAM[widgetspacer]">
+                <param name="id">$PARAM[id]</param>
+                <param name="visible">$PARAM[visible] + [Container($PARAM[id]).IsUpdating | !Integer.IsEqual(Container($PARAM[id]).NumItems,0) | $PARAM[altvisible]]</param>
+            </include>
         </definition>
+    </include>
+
+    <!-- Extra room below a double height row (Gallery), shown with its row; its own id keeps it from blocking grouplist movement -->
+    <!-- The row's list keeps the standard widget height: the grouplist scrolls a focused control into view by its whole height,
+         so a taller list would sit too high when moving down to it while moving up aligns its top -->
+    <include name="Widget_Row_Spacer">
+        <control type="group" id="58$PARAM[id]">
+            <height>widget_spacer_h_gallery</height>
+            <visible>$PARAM[visible]</visible>
+        </control>
     </include>
 
     <include name="Widget_Row">
@@ -1198,6 +1214,7 @@
         <param name="grouplistid">5000</param>
         <param name="widgetconstants_affix" />
         <param name="busy_spinner">false</param>
+        <param name="widgetspacer">false</param>
         <definition>
             <include content="_Widget_Row">
                 <param name="id">$PARAM[id]</param>
@@ -1226,6 +1243,7 @@
 
                 <param name="widgettop">widget_items_t$PARAM[widgetconstants_affix]</param>
                 <param name="labelheight">widget_label_h$PARAM[widgetconstants_affix]</param>
+                <param name="widgetspacer">$PARAM[widgetspacer]</param>
 
                 <include content="Action_Widget_OnBack">
                     <param name="id">$PARAM[id]</param>
