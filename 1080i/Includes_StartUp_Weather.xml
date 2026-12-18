@@ -1,46 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-    <include name="Animation_StartUp_Selection">
-        <include content="Animation_Fade_In">
-            <param name="type">Visible</param>
-            <param name="time">background_fadetime</param>
-        </include>
-        <include content="Animation_Fade_Out">
-            <param name="type">Hidden</param>
-            <param name="time">background_fadetime</param>
-        </include>
+    <include name="Background_StartUp_LakeBand">
+        <definition>
+            <control type="group">
+                <!-- The resource crops every Fuji lake plate to this band (manifest bounds 0,660,1920,420). -->
+                <top>660</top>
+                <height>420</height>
+                <nested />
+            </control>
+        </definition>
     </include>
 
     <include name="Background_StartUp_LakeRipple">
         <control type="image">
             <description>Alternating horizontal lake ripples</description>
-            <aspectratio align="center" aligny="center">scale</aspectratio>
+            <aspectratio>stretch</aspectratio>
             <texture diffuse="special://home/addons/resource.images.arctic.splash/resources/masks/fuji/lake-$PARAM[band].webp">$PARAM[texture]</texture>
-            <fadetime>background_fadetime</fadetime>
             <animation effect="slide" start="$PARAM[start],0" end="$PARAM[end],0" time="2300" tween="sine" easing="inout" pulse="true" condition="true" reversible="false">Conditional</animation>
         </control>
     </include>
 
     <include name="Background_StartUp_Lake">
-        <control type="image">
-            <description>Lake</description>
-            <aspectratio align="center" aligny="center">scale</aspectratio>
-            <texture diffuse="special://home/addons/resource.images.arctic.splash/resources/masks/fuji/lake.webp">$PARAM[texture]</texture>
-            <fadetime>background_fadetime</fadetime>
-        </control>
-        <!-- Shared diffuse masks combine the shoreline matte with ripple bands.
-             Opposing horizontal slides ripple the reflection without moving the bank. -->
-        <include content="Background_StartUp_LakeRipple">
-            <param name="texture">$PARAM[texture]</param>
-            <param name="band">odd</param>
-            <param name="start">-3</param>
-            <param name="end">3</param>
-        </include>
-        <include content="Background_StartUp_LakeRipple">
-            <param name="texture">$PARAM[texture]</param>
-            <param name="band">even</param>
-            <param name="start">3</param>
-            <param name="end">-3</param>
+        <include content="Background_StartUp_LakeBand">
+            <control type="image">
+                <description>Lake</description>
+                <aspectratio>stretch</aspectratio>
+                <texture>$PARAM[texture]</texture>
+            </control>
+            <!-- The lake plate carries the shoreline alpha; the ripple masks are thin
+                 horizontal bands stretched over it. Opposing horizontal slides ripple
+                 the reflection without moving the bank. -->
+            <include content="Background_StartUp_LakeRipple">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="band">odd</param>
+                <param name="start">-3</param>
+                <param name="end">3</param>
+            </include>
+            <include content="Background_StartUp_LakeRipple">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="band">even</param>
+                <param name="start">3</param>
+                <param name="end">-3</param>
+            </include>
         </include>
     </include>
 
@@ -53,7 +54,6 @@
                 <height>$PARAM[height]</height>
                 <aspectratio>stretch</aspectratio>
                 <texture flipy="$PARAM[flipy]" colordiffuse="$PARAM[colordiffuse]" diffuse="$PARAM[diffuse]">$PARAM[texture]</texture>
-                <fadetime>background_fadetime</fadetime>
             </control>
             <control type="image">
                 <left>1920</left>
@@ -61,7 +61,6 @@
                 <height>$PARAM[height]</height>
                 <aspectratio>stretch</aspectratio>
                 <texture flipx="true" flipy="$PARAM[flipy]" colordiffuse="$PARAM[colordiffuse]" diffuse="$PARAM[diffuse]">$PARAM[texture]</texture>
-                <fadetime>background_fadetime</fadetime>
             </control>
         </control>
     </include>
@@ -323,7 +322,6 @@
             <control type="image">
                 <aspectratio align="center" aligny="center">scale</aspectratio>
                 <texture colordiffuse="$PARAM[colordiffuse]" diffuse="$PARAM[diffuse]">$PARAM[texture]</texture>
-                <fadetime>background_fadetime</fadetime>
                 <animation type="Conditional" condition="$PARAM[visible]" reversible="false" loop="true">
                     <!-- Fade effects multiply: the first gates the attack, the second the decay. -->
                     <effect type="fade" start="0" end="100" time="30" delay="$PARAM[attack]" />

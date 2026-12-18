@@ -11,10 +11,14 @@
                 <!-- Registered hourly ripple strips retain bright reflected details.
                      Their shore guards cover the entire horizontal excursion. -->
                 <animation effect="slide" start="$PARAM[start],0" end="$PARAM[end],0" time="$PARAM[time]" tween="sine" easing="inout" pulse="true" condition="$EXP[Exp_StartUp_Scene_Selected_Countryside]" reversible="false">Conditional</animation>
+                <!-- The resource crops the pond strips to this band. -->
                 <include content="Background_StartUp_Scene_Image">
                     <param name="texture">special://home/addons/resource.images.arctic.splash/resources/scenes/countryside/effects/pond-v3/$PARAM[season]/$VAR[Image_StartUp_Scene_Layer_TimeHour]-$PARAM[band].webp</param>
-                    <param name="diffuse">special://home/addons/resource.images.arctic.splash/resources/masks/countryside/pond/$PARAM[season]-$PARAM[band].webp</param>
                     <param name="colordiffuse">$VAR[Color_StartUp_Scene_Countryside_Ripples]</param>
+                    <param name="left">870</param>
+                    <param name="top">630</param>
+                    <param name="width">1000</param>
+                    <param name="height">230</param>
                 </include>
             </control>
         </definition>
@@ -28,9 +32,8 @@
             <width>760</width>
             <height>420</height>
             <aspectratio>stretch</aspectratio>
-            <imagepath background="true" diffuse="special://home/addons/resource.images.arctic.splash/resources/masks/countryside/stream/$PARAM[season].webp">special://home/addons/resource.images.arctic.splash/resources/scenes/countryside/effects/stream-frames/$PARAM[season]/$VAR[Image_StartUp_Scene_Layer_TimeHour]/</imagepath>
+            <imagepath diffuse="special://home/addons/resource.images.arctic.splash/resources/masks/countryside/stream/$PARAM[season].webp">special://home/addons/resource.images.arctic.splash/resources/scenes/countryside/effects/stream-frames/$PARAM[season]/$VAR[Image_StartUp_Scene_Layer_TimeHour]/</imagepath>
             <timeperimage>80</timeperimage>
-            <fadetime>0</fadetime>
             <pauseatend>0</pauseatend>
             <randomize>false</randomize>
             <loop>yes</loop>
@@ -39,7 +42,6 @@
     <include name="Background_StartUp_Scene_Countryside_Water">
         <include content="Background_StartUp_Scene_Image">
             <param name="texture">special://home/addons/resource.images.arctic.splash/resources/scenes/countryside/layers/06-water-v3/$PARAM[season]/$VAR[Image_StartUp_Scene_Layer_BaseWeather]/$VAR[Image_StartUp_Scene_Layer_TimeHour].webp</param>
-            <param name="diffuse">special://home/addons/resource.images.arctic.splash/resources/masks/countryside/water/$PARAM[season].webp</param>
         </include>
         <!-- The registered water base carries hourly reflections beneath the loops. -->
         <include content="Background_StartUp_Scene_Countryside_Ripple">
@@ -63,23 +65,22 @@
             <param name="visible">$EXP[Exp_StartUp_Scene_Weather_Thunderstorm]</param>
             <param name="severe_visible">$EXP[Exp_StartUp_Scene_Weather_SevereThunderstorm]</param>
             <param name="texture">special://home/addons/resource.images.arctic.splash/resources/scenes/countryside/layers/06-water-v3/$PARAM[season]/thunderstorm/$VAR[Image_StartUp_Scene_Layer_TimeHour].webp</param>
-            <param name="diffuse">special://home/addons/resource.images.arctic.splash/resources/masks/countryside/water/$PARAM[season].webp</param>
         </include>
     </include>
     <include name="Background_StartUp_Scene_Countryside_Landscape">
         <include content="Background_StartUp_Scene_Image">
             <param name="texture">special://home/addons/resource.images.arctic.splash/resources/scenes/countryside/layers/09-lighting-v3/$PARAM[season]/$VAR[Image_StartUp_Scene_Layer_TimeHour].webp</param>
-            <param name="diffuse">special://home/addons/resource.images.arctic.splash/resources/masks/countryside/landscape/$PARAM[season].webp</param>
         </include>
         <include content="Background_StartUp_Scene_Countryside_Water">
             <param name="season">$PARAM[season]</param>
         </include>
         <include content="Background_StartUp_Scene_Image">
             <param name="texture">special://home/addons/resource.images.arctic.splash/resources/scenes/countryside/layers/07-foreground-v3/$PARAM[season]/$VAR[Image_StartUp_Scene_Layer_TimeHour].webp</param>
-            <param name="diffuse">special://home/addons/resource.images.arctic.splash/resources/masks/countryside/foreground/$PARAM[season].webp</param>
         </include>
         <include content="Background_StartUp_Scene_Image">
-            <param name="texture">special://home/addons/resource.images.arctic.splash/resources/shared/conditions/$VAR[Image_StartUp_Scene_Conditions].webp</param>
+            <param name="texture">common/white.png</param>
+            <param name="colordiffuse">$VAR[Color_StartUp_Scene_Conditions]</param>
+            <param name="visible">!$EXP[Exp_StartUp_Scene_BaseWeather_Clear]</param>
         </include>
         <include content="Background_StartUp_TextureDrift">
             <param name="visible">$EXP[Exp_StartUp_Scene_Weather_Hazy]</param>
@@ -93,7 +94,6 @@
             <control type="group">
                 <!-- Literal diffuse paths follow live season selection. -->
                 <visible>$EXP[Exp_StartUp_Scene_Season_$PARAM[season]]</visible>
-                <include>Animation_StartUp_Selection</include>
                 <include content="Background_StartUp_Scene_Countryside_Landscape">
                     <param name="season">$PARAM[season]</param>
                 </include>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window type="dialog" id="1141">
     <zorder>0</zorder>
-    <defaultcontrol always="true">6501</defaultcontrol>
+    <defaultcontrol always="true">6500</defaultcontrol>
     <onload>SetProperty(TMDbHelper.WidgetContainer,6501,1141)</onload>
-    <onload>Skin.SetString(VideoOSD.PersonCredits.CastCrew,cast)</onload>
+    <onload>SetFocus(6500,0,absolute)</onload>
     <include>Animation_OSD_Dialog_WindowChange</include>
     <controls>
         <control type="group">
@@ -12,9 +12,34 @@
             <control type="group">
                 <include>OSD_Info_Dimensions</include>
 
-                <include content="OSD_View_Line">
-                    <param name="label">[CAPITALIZE]$INFO[Skin.String(VideoOSD.PersonCredits.CastCrew)][/CAPITALIZE]$VAR[Label_OSD_Title, (,)]</param>
-                </include>
+                <!-- Cast / Crew Selector -->
+                <control type="group">
+                    <top>-140</top>
+                    <height>40</height>
+                    <control type="group">
+                        <left>view_pad</left>
+                        <include>View_Line_Divider</include>
+                    </control>
+                    <include content="Categories_Selector">
+                        <param name="id">6500</param>
+                        <param name="altfocusid">6500</param>
+                        <centertop>0</centertop>
+                        <height>80</height>
+                        <left>40</left>
+                        <onup>PreviousMenu</onup>
+                        <ondown>6501</ondown>
+                        <content>
+                            <item>
+                                <label>$LOCALIZE[206]</label>
+                                <property name="info">cast</property>
+                            </item>
+                            <item>
+                                <label>$LOCALIZE[31050]</label>
+                                <property name="info">crew</property>
+                            </item>
+                        </content>
+                    </include>
+                </control>
 
                 <!-- Cast Icon -->
                 <include content="OSD_Info_Tray">
@@ -35,10 +60,7 @@
 
                     <onfocus>SetProperty(TMDbHelper.WidgetContainer,6501,1141)</onfocus>
 
-                    <onup condition="Skin.String(VideoOSD.PersonCredits.CastCrew,cast)">PreviousMenu</onup>
-                    <onup condition="Skin.String(VideoOSD.PersonCredits.CastCrew,crew)">Skin.SetString(VideoOSD.PersonCredits.CastCrew,cast)</onup>
-                    <ondown condition="Skin.String(VideoOSD.PersonCredits.CastCrew,cast)">Skin.SetString(VideoOSD.PersonCredits.CastCrew,crew)</ondown>
-
+                    <onup>6500</onup>
 
                     <include>Animation_OSD_Dialog_VisibleChange</include>
 
@@ -47,7 +69,7 @@
                         <param name="id">6501</param>
                     </include>
 
-                    <onclick>SetProperty(VideoOSD.InfoDialog.Path,plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=person&amp;tmdb_id=$INFO[Container(9501).ListItem.Property(TMDb_ID)],Home)</onclick>
+                    <onclick>SetProperty(VideoOSD.InfoDialog.Path,plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=person&amp;tmdb_id=$INFO[Container(6501).ListItem.Property(TMDb_ID)],Home)</onclick>
                     <onclick>ActivateWindow(1193)</onclick>
                 </include>
             </control>

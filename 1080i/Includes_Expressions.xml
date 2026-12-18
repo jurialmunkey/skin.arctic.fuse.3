@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
+    <expression name="Exp_GradientPicker">String.IsEqual(Window(Home).Property(ColorPicker_Type),Gradient)</expression>
     <expression name="Exp_FocusStyle_Outlined">Skin.HasSetting(OutlinedFocusedStyle)</expression>
 
     <!-- Kodi 22 Piers. Features such as $MAP[] are only used when it is running -->
@@ -86,15 +87,6 @@
     <!-- ============== -->
     <expression name="Exp_DialogTheme_IsAdaptive">[$EXP[Exp_TMDbHelper_IsBlur] + Skin.String(Background.DialogImage,Adaptive)]</expression>
 
-    <expression name="Exp_ColourHighlight_IsAqua">[String.IsEqual(Skin.String(focuscolor.name),ff00b8d4) + Skin.HasSetting(RevertSelectedText)]</expression>
-    <expression name="Exp_ColourHighlight_IsTropical">[String.IsEqual(Skin.String(focuscolor.name),fff4511e) + Skin.HasSetting(RevertSelectedText)]</expression>
-
-    <expression name="Exp_ColourHighlight_IsWhite">[String.IsEmpty(Skin.String(focuscolor.name)) + !Skin.HasSetting(RevertSelectedText)]</expression>
-    <expression name="Exp_ColourHighlight_IsMiami">[String.IsEqual(Skin.String(focuscolor.name),ffe91e63) + Skin.HasSetting(RevertSelectedText)]</expression>
-
-    <expression name="Exp_ColourHighlight_IsBlue">[String.IsEqual(Skin.String(focuscolor.name),ff0091ea) + Skin.HasSetting(RevertSelectedText)]</expression>
-    <expression name="Exp_ColourHighlight_IsPurple">[String.IsEqual(Skin.String(focuscolor.name),ff5528a8) + Skin.HasSetting(RevertSelectedText)]</expression>
-
     <expression name="Exp_ColourPreset_BrightWhite">[$EXP[Exp_ColourHighlight_IsWhite] + [String.IsEmpty(Skin.String(Background.DialogImage)) | Skin.String(Background.DialogImage,Adaptive)] + [Skin.String(Background.Image,special://skin/extras/backgrounds/blur/purple_blur.jpg) | String.IsEmpty(Skin.String(Background.Image))]]</expression>
     <expression name="Exp_ColourPreset_MiamiVaporwave">[$EXP[Exp_ColourHighlight_IsMiami] + [String.IsEmpty(Skin.String(Background.DialogImage)) | Skin.String(Background.DialogImage,Adaptive)] + [Skin.String(Background.Image,special://skin/extras/backgrounds/blur/purple_blur.jpg) | String.IsEmpty(Skin.String(Background.Image))]]</expression>
     <expression name="Exp_ColourPreset_AquaClassic">[$EXP[Exp_ColourHighlight_IsAqua] + [Skin.String(Background.DialogImage,Green) | Skin.String(Background.DialogImage,Adaptive)] + Skin.String(Background.Image,special://skin/extras/backgrounds/blur/green_blur.jpg)]</expression>
@@ -175,6 +167,7 @@
     <expression name="Exp_SkinUser_AutoLoginPending">[!Skin.HasSetting(SkinUserLogin.Disabled) + !Skin.HasSetting(SkinUserLogin.StartupLoginScreen) + !String.IsEmpty(Skin.String(SkinUserLogin.AutoLogin)) + !String.IsEqual(Skin.String(SkinUserLogin.AutoLogin),Skin.String(SkinVariables.SkinUser)) + ![String.IsEqual(Skin.String(SkinUserLogin.AutoLogin),default) + [String.IsEmpty(Skin.String(SkinVariables.SkinUser)) | Skin.HasSetting(SkinVariables.SkinUsers.DisableDefaultUser)]]]</expression>
 
     <expression name="Exp_InfoDialogs_WidgetsGroup_HasFocus">[ControlGroup(5000).HasFocus()]</expression>
+    <expression name="Exp_InfoDialogs_ArtworkStacks">[![String.IsEqual(Skin.AspectRatio,16:10) | String.IsEqual(Skin.AspectRatio,3:2) | String.IsEqual(Skin.AspectRatio,4:3)]]</expression>
     <expression name="Exp_InfoDialogs_UsePersonArtwork">[String.IsEqual(ListItem.Property(tmdb_type),person) + !Skin.HasSetting(VideoInfo.Widgets.DisableOnlineGallery) + $EXP[Exp_TMDbHelper_IsData]]</expression>
     <expression name="Exp_InfoDialogs_CastCrew_IsCast">[String.IsEqual(Container(5029).ListItem.Property(crew_type),Cast)]</expression>
     <expression name="Exp_InfoDialogs_UseOnlineCast">[!Skin.HasSetting(Info.UseLocalCast) + $EXP[Exp_TMDbHelper_IsData]]</expression>
@@ -252,6 +245,8 @@
     <expression name="Exp_ListItem_IsSingleLabel">[String.IsEmpty(ListItem.Label2) | String.IsEqual(ListItem.Label2,ListItem.Label)] + String.IsEmpty(ListItem.Property(Event.Description))</expression>
 
     <expression name="Exp_ListItem_HasBanner">[!String.IsEmpty(ListItem.Art(banner)) | !String.IsEmpty(ListItem.Art(season.banner)) | !String.IsEmpty(ListItem.Art(tvshow.banner))]</expression>
+    <!-- Any clearlogo that Image_Clearlogo shows -->
+    <expression name="Exp_ListItem_HasClearlogo">[!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(ListItem.Art(artist.clearlogo))]</expression>
 
     <!-- Library types that the hub Play action and Browse action overrides apply to -->
     <expression name="Exp_Widget_Action_IsLibraryType">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)]</expression>
@@ -279,11 +274,13 @@
 
     <expression name="Exp_OSD_PVRChannelSwitch">[VideoPlayer.Content(livetv) + [!String.IsEmpty(PVR.ChannelNumberInput) | Player.ShowInfo]]</expression>
 
+    <expression name="Exp_PVRChannelsOSD_NowPlaying">String.IsEmpty(Container(4000).ListItem.FolderPath)</expression>
+
     <expression name="Exp_OSD_DelayInfo_Timing">[[System.IdleTime(3)] | [System.IdleTime(2) + Skin.String(OSD.AutoOnPause.Delay,2s)] | [System.IdleTime(1) + Skin.String(OSD.AutoOnPause.Delay,1s)] | [System.IdleTime(0) + Skin.String(OSD.AutoOnPause.Delay,0s)]]</expression>
 
     <expression name="Exp_OSD_DelayInfo">[$EXP[Exp_OSD_DelayInfo_Timing] + Skin.String(OSD.AutoOnPause,Info) + Player.Paused + !$EXP[Exp_InfoDialogs]]</expression>
 
-    <expression name="Exp_OSD_QuickInfo">[$EXP[Exp_OSD_PVRChannelSwitch] | Window.IsActive(fullscreeninfo) | $EXP[Exp_OSD_DelayInfo]]</expression>
+    <expression name="Exp_OSD_QuickInfo">!Window.IsVisible(DialogPlayerProcessInfo.xml) + [$EXP[Exp_OSD_PVRChannelSwitch] | Window.IsActive(fullscreeninfo) | $EXP[Exp_OSD_DelayInfo]]</expression>
 
     <expression name="Exp_DialogSlider_AudioDelay">String.IsEqual(Control.GetLabel(10),$LOCALIZE[297])</expression>
     <expression name="Exp_DialogSlider_SubtitleDelay">String.IsEqual(Control.GetLabel(10),$LOCALIZE[22006])</expression>
@@ -307,17 +304,14 @@
     <expression name="Exp_DialogSlider_RulerSpeed">[[!Window.IsVisible(1149) + $EXP[Exp_DialogSlider_LeftScale]] | [Window.IsVisible(1149) + !Player.TempoEnabled]]</expression>
     <expression name="Exp_OSD_StreamRows">[Window.IsVisible(1146) | Window.IsVisible(1147) | Window.IsVisible(1148)]</expression>
     <expression name="Exp_DialogSelect_Standard">[!Window.IsActive(12015) + ![Window.IsDialogTopMost(gamevideofilter) | Window.IsDialogTopMost(gamestretchmode) | Window.IsDialogTopMost(gamesaves) | Window.IsDialogTopMost(gamevideorotation) | Window.IsDialogTopMost(ingamesaves)]]</expression>
-    <expression name="Exp_OSD_DialogSelect">[Window.IsVisible(fullscreenvideo) + Window.IsVisible(DialogSelect.xml) + $EXP[Exp_DialogSelect_Standard]]</expression>
-    <expression name="Exp_OSD_DialogSubtitles">[Window.IsVisible(fullscreenvideo) + Window.IsVisible(DialogSubtitles.xml)]</expression>
     <expression name="Exp_DialogSubtitles_NoResults">Integer.IsEqual(Container(120).NumItems,0)</expression>
-    <expression name="Exp_DialogSubtitles_HasPages">Integer.IsGreater(Container(120).NumPages,1)</expression>
-    <!-- A spotlight dialog other than the topmost one is open, or one stream dialog is switching to another. A dialog opening is topmost, so it only finds the one it opens over.
-         Switching stream dialogs closes the old one first, so the placeholder buttons mark the switch instead -->
-    <expression name="Exp_OSD_SpotlightBelow">[[Window.IsVisible(DialogSettings.xml) + !Window.IsDialogTopMost(DialogSettings.xml)] | [Window.IsVisible(DialogPlayerProcessInfo.xml) + !Window.IsDialogTopMost(DialogPlayerProcessInfo.xml)] | [Window.IsVisible(1146) + !Window.IsDialogTopMost(1146)] | [Window.IsVisible(1147) + !Window.IsDialogTopMost(1147)] | [Window.IsVisible(1148) + !Window.IsDialogTopMost(1148)] | [$EXP[Exp_OSD_DialogSelect] + !Window.IsDialogTopMost(DialogSelect.xml)] | [$EXP[Exp_OSD_DialogSubtitles] + !Window.IsDialogTopMost(DialogSubtitles.xml)] | !String.IsEmpty(Window(Home).Property(OSD.StreamSwitch))]</expression>
-    <expression name="Exp_OSD_SpotlightList">[Window.IsVisible(DialogSettings.xml) | Window.IsVisible(DialogPlayerProcessInfo.xml) | $EXP[Exp_OSD_StreamRows] | $EXP[Exp_OSD_DialogSelect] | $EXP[Exp_OSD_DialogSubtitles]]</expression>
+    <expression name="Exp_OSD_StreamCovered">[Window.IsVisible(DialogSettings.xml) | Window.IsVisible(DialogSubtitles.xml) | [Window.IsVisible(DialogSelect.xml) + $EXP[Exp_DialogSelect_Standard]]]</expression>
+    <!-- Switching between the info and stream card dialogs: buttons 6005-6008 open them once the previous one has closed -->
+    <expression name="Exp_OSD_CardSwitch">Integer.IsGreater(Window(Home).Property(OSD.FocusOnClose),6004)</expression>
+    <!-- Visible rather than active so it covers the close animation -->
+    <expression name="Exp_OSD_CardDialog">[Window.IsVisible(1145) | Window.IsVisible(1146) | Window.IsVisible(1147) | Window.IsVisible(1148) | $EXP[Exp_OSD_CardSwitch]]</expression>
     <expression name="Exp_StreamRow_IsStream">!String.IsEmpty(ListItem.Property(isfolder))</expression>
-    <expression name="Exp_StreamRow_IsProcess">!String.IsEmpty(ListItem.Property(hint))</expression>
-    <expression name="Exp_OSD_HideControls">[Window.IsActive(1140) | Window.IsActive(1141) | Window.IsActive(1142) | Window.IsActive(videobookmarks) | Window.IsActive(pvrosdguide) | Window.IsActive(pvrosdchannels) | Window.IsActive(script-upnext-stillwatching.xml) | Window.IsActive(script-upnext-upnext.xml) | Window.IsActive(script-jellyfin-skip.xml)]</expression>
+    <expression name="Exp_OSD_HideControls">[Window.IsActive(1140) | Window.IsActive(1141) | Window.IsActive(1142) | Window.IsActive(videobookmarks) | Window.IsVisible(DialogPlayerProcessInfo.xml) | Window.IsActive(pvrosdguide) | Window.IsActive(pvrosdchannels) | Window.IsActive(script-upnext-stillwatching.xml) | Window.IsActive(script-upnext-upnext.xml) | Window.IsActive(script-jellyfin-skip.xml)]</expression>
 
     <!-- ==== -->
     <!-- Misc -->

@@ -1,0 +1,52 @@
+<contents>
+    <value name="comments">Side menu submenu arrows: Exp_Home_Submenu_Arrow_Top_ and the window is true when its menu item is in the top half of the side menu (the middle item counts as top), so the arrow of its submenu sits at the top of the dialog edge. The side menu holds search, home, the enabled hubs and power. For the enabled hub numbered j of the E enabled hubs, the items before it outnumber those after it by the search and power settings alone when E - 2j is 0 or -1</value>
+    <template>generator/data/parts/submenu_arrow_group.xmltemplate</template>
+    <value name="parts_hubs">
+        <items menu="hubs">
+            <item>
+                <template>+</template>
+                <condition>{item_disabled}!=True</condition>
+                <enumitem name="parts_count">submenu_arrow_count</enumitem>
+            </item>
+        </items>
+    </value>
+    <rules name="parts_arrow_top">
+        <rule>
+            <condition>{parts_hubs}!=</condition>
+            <value>true</value>
+        </rule>
+        <rule>
+            <condition>True</condition>
+            <value>!$EXP[Exp_Hubs_Search_Enabled] | $EXP[Exp_Hubs_Power_IsEnabled]</value>
+        </rule>
+    </rules>
+    <value name="includes_part">
+        <items menu="hubs">
+            <item>
+                <template>generator/data/parts/submenu_arrow_expression.xmltemplate</template>
+                <condition>{item_disabled}!=True</condition>
+                <enumitem name="parts_count">submenu_arrow_count</enumitem>
+                <enumitem name="parts_index">submenu_arrow_index</enumitem>
+                <value name="parts_offset">$MATH[{parts_count} - {parts_index} - {parts_index} - {parts_index}]</value>
+                <rules name="parts_arrow_top">
+                    <rule>
+                        <condition>{parts_offset}==0</condition>
+                        <value>!$EXP[Exp_Hubs_Search_Enabled] | $EXP[Exp_Hubs_Power_IsEnabled]</value>
+                    </rule>
+                    <rule>
+                        <condition>{parts_offset}==-1</condition>
+                        <value>!$EXP[Exp_Hubs_Search_Enabled] + $EXP[Exp_Hubs_Power_IsEnabled]</value>
+                    </rule>
+                    <rule>
+                        <condition>{parts_offset}&lt;&lt;-</condition>
+                        <value>false</value>
+                    </rule>
+                    <rule>
+                        <condition>True</condition>
+                        <value>true</value>
+                    </rule>
+                </rules>
+            </item>
+        </items>
+    </value>
+</contents>

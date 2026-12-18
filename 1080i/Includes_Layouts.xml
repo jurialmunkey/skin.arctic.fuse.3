@@ -18,6 +18,7 @@
                         <height>10</height>
                         <include content="Texture_FocusStyle">
                             <param name="texture">scrollv</param>
+                            <param name="axis">v</param>
                             <param name="border">4</param>
                         </include>
                         <visible>$PARAM[selected]</visible>
@@ -951,7 +952,7 @@
                 <height>$PARAM[item_h]</height>
 
                 <animation effect="fadediffuse" start="ffffffff" end="FFBF0000" condition="String.IsEqual(ListItem.Property(disabled),True)">Conditional</animation>
-                <animation effect="fadediffuse" start="ffffffff" end="ff333333" condition="!String.IsEqual(ListItem.Property(disabled),True) + $PARAM[selected] + !Skin.HasSetting(RevertSelectedText)">Conditional</animation>
+                <animation effect="fadediffuse" start="ffffffff" end="ff333333" condition="!String.IsEqual(ListItem.Property(disabled),True) + $PARAM[selected] + !$EXP[Exp_RevertSelectedText]">Conditional</animation>
                 <animation effect="fadediffuse" start="ffffffff" end="$PARAM[textcolor]" condition="!String.IsEqual(ListItem.Property(disabled),True) + ![$PARAM[selected]]">Conditional</animation>
 
                 <control type="group">
@@ -1621,119 +1622,6 @@
         </definition>
     </include>
 
-    <!-- OSD subtitle result: flag over language, the wrapped release name, then SYNC and CC tags and the rating -->
-    <include name="Layout_DialogSubtitles_OSD">
-        <param name="selected">false</param>
-        <definition>
-            <control type="group">
-                <width>$PARAM[item_w]</width>
-                <height>$PARAM[item_h]</height>
-                <include content="Object_Control" condition="$PARAM[selected]">
-                    <param name="control">image</param>
-                    <include>Texture_Menu_Highlight_H</include>
-                </include>
-                <control type="group">
-                    <left>20</left>
-                    <width>80</width>
-                    <control type="image">
-                        <centerleft>50%</centerleft>
-                        <top>16</top>
-                        <width>60</width>
-                        <height>40</height>
-                        <aspectratio>keep</aspectratio>
-                        <texture fallback="flags/color/language/unk.png">$INFO[ListItem.Thumb,flags/color/language/,.png]</texture>
-                    </control>
-                    <control type="label">
-                        <include condition="$PARAM[selected]">Color_SelectedText</include>
-                        <left>-20</left>
-                        <right>-20</right>
-                        <top>60</top>
-                        <height>20</height>
-                        <align>center</align>
-                        <aligny>center</aligny>
-                        <font>font_hint</font>
-                        <textcolor>main_fg_70</textcolor>
-                        <selectedcolor>main_fg_70</selectedcolor>
-                        <label>$INFO[ListItem.Label]</label>
-                    </control>
-                </control>
-                <include content="Object_Control">
-                    <param name="control">textbox</param>
-                    <include condition="$PARAM[selected]">Color_SelectedText</include>
-                    <left>120</left>
-                    <right>360</right>
-                    <centertop>50%</centertop>
-                    <height>95</height>
-                    <aligny>center</aligny>
-                    <font>font_mini</font>
-                    <textcolor>main_fg_100</textcolor>
-                    <selectedcolor>main_fg_100</selectedcolor>
-                    <autoscroll>false</autoscroll>
-                    <label>$INFO[ListItem.Label2]</label>
-                </include>
-                <include content="Layout_DialogSubtitles_OSD_Tag">
-                    <param name="label">&#x2002;SYNC&#x2000;</param>
-                    <param name="property">sync</param>
-                    <param name="selected">$PARAM[selected]</param>
-                    <param name="right">280</param>
-                    <param name="width">100</param>
-                </include>
-                <include content="Layout_DialogSubtitles_OSD_Tag">
-                    <param name="label">&#x2002;CC&#x2000;</param>
-                    <param name="property">hearing_imp</param>
-                    <param name="selected">$PARAM[selected]</param>
-                    <param name="right">220</param>
-                    <param name="width">60</param>
-                </include>
-                <control type="group">
-                    <right>40</right>
-                    <width>180</width>
-                    <centertop>50%</centertop>
-                    <height>48</height>
-                    <include content="Object_StarRating_Row">
-                        <param name="selected">$PARAM[selected]</param>
-                        <param name="size">48</param>
-                        <param name="right_2">30</param>
-                        <param name="right_3">60</param>
-                        <param name="right_4">90</param>
-                        <param name="right_5">120</param>
-                    </include>
-                </control>
-            </control>
-        </definition>
-    </include>
-
-    <!-- A SYNC or CC tag, dimmed when the item's property is off. property: the ListItem property -->
-    <include name="Layout_DialogSubtitles_OSD_Tag">
-        <param name="selected">false</param>
-        <definition>
-            <control type="group">
-                <right>$PARAM[right]</right>
-                <width>$PARAM[width]</width>
-                <centertop>50%</centertop>
-                <height>40</height>
-                <include content="Object_Tags">
-                    <param name="label">$PARAM[label]</param>
-                    <param name="selected">$PARAM[selected]</param>
-                    <param name="align">right</param>
-                    <visible>ListItem.property($PARAM[property])</visible>
-                </include>
-                <include content="Object_Tags" condition="!$PARAM[selected]">
-                    <param name="label">$PARAM[label]</param>
-                    <param name="textcolor">main_fg_30</param>
-                    <param name="align">right</param>
-                    <visible>!ListItem.property($PARAM[property])</visible>
-                </include>
-                <include content="Object_Tags" condition="$PARAM[selected]">
-                    <param name="label">$PARAM[label]</param>
-                    <param name="textcolor">$VAR[ColorSelected_30]</param>
-                    <param name="align">right</param>
-                    <visible>!ListItem.property($PARAM[property])</visible>
-                </include>
-            </control>
-        </definition>
-    </include>
-
     <include name="Layout_DialogSelect">
         <param name="detailed">false</param>
         <param name="selected">false</param>
@@ -2097,19 +1985,25 @@
         </definition>
     </include>
 
-    <!-- Card frame (item back, indicators and select box) around an artwork include: Card, Gatefold -->
+    <!-- Card frame (item back, indicators and select box) around an artwork include: Card, Gatefold, Gallery, Editorial -->
     <include name="Layout_Card">
         <param name="selected">false</param>
         <param name="diffuse">diffuse/card_w731_h310.png</param>
         <param name="textcolor">main_fg</param>
         <param name="artwork">Layout_Card_Artwork</param>
+        <param name="itemback">Object_ItemBack</param>
+        <!-- The focus outline, and layers drawn over it like Almanac's labels -->
+        <param name="selectbox">Object_SelectBox</param>
+        <param name="foreground">Object_Null</param>
+        <!-- Off when the foreground draws its own indicator -->
+        <param name="itemindicator">true</param>
         <param name="affix" />
         <definition>
             <control type="group">
                 <width>$PARAM[item_w]</width>
                 <height>$PARAM[item_h]</height>
                 <control type="group">
-                    <include content="Object_ItemBack">
+                    <include content="$PARAM[itemback]">
                         <param name="selected">$PARAM[selected]</param>
                         <param name="shadow_colordiffuse">$PARAM[shadow_colordiffuse]</param>
                     </include>
@@ -2126,14 +2020,20 @@
                     </include>
                     <include content="Object_TraktOverlays" condition="$PARAM[indicator] + [Skin.HasSetting(Indicator.TraktWatchlist) | Skin.HasSetting(Indicator.TraktFavourites)]">
                     </include>
-                    <include condition="!$PARAM[selected]" content="Object_Indicator">
+                    <include condition="!$PARAM[selected] + $PARAM[itemindicator]" content="Object_Indicator">
                         <param name="affix">$PARAM[affix]</param>
                     </include>
-                    <include content="Object_SelectBox" condition="$PARAM[selected]">
+                    <include content="$PARAM[selectbox]" condition="$PARAM[selected]">
                         <param name="indicator">true</param>
                         <param name="focusbounce">false</param>
                     </include>
                 </control>
+
+                <include content="$PARAM[foreground]">
+                    <param name="diffuse">$PARAM[diffuse]</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="affix">$PARAM[affix]</param>
+                </include>
             </control>
         </definition>
     </include>
@@ -2192,34 +2092,375 @@
         </control>
     </include>
 
-    <include name="Layout_Gallery">
-        <param name="selected">false</param>
-        <param name="diffuse">diffuse/landscape_w1680_h670.png</param>
+    <!-- Gallery: fanart filling the double height card with flyer style labels over its fade -->
+    <include name="Layout_Gallery_Artwork">
+        <include content="Object_Layout_Image_Icon">
+            <param name="diffuse">$PARAM[diffuse]</param>
+            <param name="generic_size">large</param>
+            <param name="icon">$VAR[Image_Fanart]</param>
+            <param name="main_artwork">Art(fanart)</param>
+            <param name="aspectratio">scale</param>
+            <param name="selected">$PARAM[selected]</param>
+            <param name="include_labels">false</param>
+        </include>
+        <include content="Layout_Labels">
+            <param name="top">-80</param>
+            <param name="left">20</param>
+            <param name="right">20</param>
+            <param name="item_h">$PARAM[item_h]</param>
+            <param name="textcolor">main_fg</param>
+            <param name="fade">true</param>
+            <param name="fade_texture">common/poster_fade_br.png</param>
+            <param name="include_detailed_labels">true</param>
+        </include>
+    </include>
+
+    <!-- Editorial: a magazine page on the double height card. The text column on the card backing at left, the fanart filling the right
+         with its own right corners, and the poster standing on the seam between them -->
+    <include name="Layout_Editorial_Artwork">
+        <!-- Plot heights below the tagline and in its place (Layout_Editorial_Plot) -->
+        <param name="plot_h">230</param>
+        <param name="plot_full_h">340</param>
+        <!-- The fanart's left edge and the text column's width (the walls' 16:9 fanart moves the seam left) -->
+        <param name="seam">view_editorial_seam</param>
+        <param name="text_w">view_editorial_text_w</param>
+        <definition>
+            <!-- The dialog background page behind the text column is List_Editorial_Row_Backing in the widget label group behind the list,
+                 as Kodi only fills the focused item's properties a frame late in the item layouts -->
+            <control type="group">
+                <left>$PARAM[seam]</left>
+                <include content="Object_Layout_Image_Icon">
+                    <param name="diffuse">$PARAM[diffuse]</param>
+                    <param name="generic_size">large</param>
+                    <param name="icon">$VAR[Image_Fanart]</param>
+                    <param name="main_artwork">Art(fanart)</param>
+                    <param name="aspectratio">scale</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="include_labels">false</param>
+                </include>
+            </control>
+            <include content="Layout_Editorial_Poster">
+                <param name="selected">$PARAM[selected]</param>
+                <param name="seam">$PARAM[seam]</param>
+            </include>
+            <include content="Layout_Editorial_Text">
+                <param name="selected">$PARAM[selected]</param>
+                <param name="text_w">$PARAM[text_w]</param>
+                <param name="plot_h">$PARAM[plot_h]</param>
+                <param name="plot_full_h">$PARAM[plot_full_h]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Editorial Wall: the shorter wall card's text column ends 180 sooner, so the plot holds 3 lines below the tagline and 6 in its place.
+         The fanart keeps 16:9 at the wall height, so the seam moves left and the text column widens -->
+    <include name="Layout_Editorial_Wall_Artwork">
+        <include content="Layout_Editorial_Artwork">
+            <param name="diffuse">$PARAM[diffuse]</param>
+            <param name="selected">$PARAM[selected]</param>
+            <param name="plot_h">113</param>
+            <param name="plot_full_h">230</param>
+            <param name="seam">view_editorial_wall_seam</param>
+            <param name="text_w">view_editorial_wall_text_w</param>
+        </include>
+    </include>
+
+    <!-- Editorial: the poster centred on the seam, standing 40 above the bottom of the card. It keeps its shadow when the card is focused -->
+    <!-- as the select box only shadows the card -->
+    <include name="Layout_Editorial_Poster">
+        <control type="group">
+            <left>$PARAM[seam]</left>
+            <control type="group">
+                <centerleft>0</centerleft>
+                <width>view_poster_item_w</width>
+                <height>view_poster_item_h</height>
+                <bottom>40</bottom>
+                <include>Object_ItemBack</include>
+                <include content="Object_Layout_Image_Icon">
+                    <param name="diffuse">diffuse/poster_w217_h310.png</param>
+                    <param name="generic_size">medium</param>
+                    <param name="icon">$VAR[Image_Poster]</param>
+                    <param name="aspectratio">scale</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="include_labels">false</param>
+                </include>
+            </control>
+        </control>
+    </include>
+
+    <!-- Editorial: genre kicker, title, tagline, plot and the lower label down the text column left of the poster.
+         Without a tagline the plot moves up into its place -->
+    <include name="Layout_Editorial_Text">
+        <param name="plot_h">230</param>
+        <param name="plot_full_h">340</param>
+        <param name="text_w">view_editorial_text_w</param>
         <definition>
             <control type="group">
-                <width>$PARAM[item_w]</width>
-                <height>$PARAM[item_h]</height>
-                <control type="group">
-                    <control type="image">
-                        <include>Texture_Shadow_40</include>
-                        <texture colordiffuse="black" border="20">common/box.png</texture>
-                    </control>
-                    <control type="image">
-                        <include content="Dimension_Padding">
-                            <param name="pad">40</param>
-                        </include>
-                        <aspectratio scalediffuse="false">keep</aspectratio>
-                        <texture background="true" diffuse="diffuse/landscape_w1680_h670.png">$INFO[ListItem.Icon]</texture>
-                    </control>
+                <left>40</left>
+                <top>40</top>
+                <bottom>40</bottom>
+                <width>$PARAM[text_w]</width>
+                <control type="label">
+                    <height>20</height>
+                    <font>font_itsy_bold_spaced</font>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <label>$VAR[Label_Genre]</label>
                 </control>
-                <control type="group">
-                    <include content="Object_SelectBox" condition="$PARAM[selected]">
-                        <param name="indicator">false</param>
-                        <param name="focusbounce">false</param>
-                    </include>
+                <control type="textbox">
+                    <top>40</top>
+                    <height>160</height>
+                    <font>font_title_main</font>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <label>$INFO[ListItem.Label]</label>
+                    <visible>!$EXP[Exp_ListItem_HasClearlogo]</visible>
+                </control>
+                <!-- The clearlogo in place of the title when the item has one -->
+                <control type="image">
+                    <top>40</top>
+                    <height>160</height>
+                    <aspectratio align="left" aligny="center">keep</aspectratio>
+                    <texture background="true">$VAR[Image_Clearlogo]</texture>
+                </control>
+                <control type="textbox">
+                    <top>220</top>
+                    <height>100</height>
+                    <font>font_head_light</font>
+                    <textcolor>dialog_fg_70</textcolor>
+                    <label>$INFO[ListItem.Tagline,“,”]</label>
+                </control>
+                <include content="Layout_Editorial_Plot">
+                    <param name="top">340</param>
+                    <param name="height">$PARAM[plot_h]</param>
+                    <param name="visible">!String.IsEmpty(ListItem.Tagline)</param>
+                    <param name="selected">$PARAM[selected]</param>
+                </include>
+                <include content="Layout_Editorial_Plot">
+                    <param name="top">220</param>
+                    <param name="height">$PARAM[plot_full_h]</param>
+                    <param name="visible">String.IsEmpty(ListItem.Tagline)</param>
+                    <param name="selected">$PARAM[selected]</param>
+                </include>
+                <control type="label">
+                    <bottom>0</bottom>
+                    <height>20</height>
+                    <font>font_itsy_bold_spaced</font>
+                    <textcolor>dialog_fg_70</textcolor>
+                    <label>$VAR[Label_Landscape_Lower]</label>
                 </control>
             </control>
         </definition>
+    </include>
+
+    <!-- Kodi draws a part line where the textbox height runs past whole lines of font_mini_plot (about 38 each, glyphs starting about 9 down),
+         so the height stops just past the last whole line: 113 for 3 lines, 150 for 4, 230 for 6, 340 for 9. Showcase reuses it in main colours (Layout_Landscape_Plot) -->
+    <include name="Layout_Editorial_Plot">
+        <param name="textcolor">dialog_fg_70</param>
+        <param name="visible">true</param>
+        <definition>
+            <control type="textbox">
+                <nested />
+                <top>$PARAM[top]</top>
+                <height>$PARAM[height]</height>
+                <font>font_mini_plot</font>
+                <textcolor>$PARAM[textcolor]</textcolor>
+                <label>$VAR[Label_Landscape_Plot]</label>
+                <autoscroll delay="6000" time="3000" repeat="10000">!Skin.HasSetting(Textboxes.DisableAutoscroll) + $PARAM[selected]</autoscroll>
+                <visible>$PARAM[visible]</visible>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Triptych: keyart, or fanart without it, cropped to a tall panel with the clearlogo, or the title without one, centred over its fade above the lower label -->
+    <include name="Layout_Triptych_Artwork">
+        <param name="icon">$VAR[Image_Keyart]</param>
+        <definition>
+            <include content="Object_Layout_Image_Icon">
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="generic_size">large</param>
+                <param name="icon">$PARAM[icon]</param>
+                <param name="main_artwork">Art(fanart)</param>
+                <param name="aspectratio">scale</param>
+                <param name="selected">$PARAM[selected]</param>
+                <param name="include_labels">false</param>
+            </include>
+            <control type="image">
+                <texture border="20" colordiffuse="e7000000">common/poster_fade.png</texture>
+            </control>
+            <include>Layout_Triptych_Labels</include>
+        </definition>
+    </include>
+
+    <!-- Diptych: the Triptych panel with the fanart only, as the wider panel suits the landscape art over the portrait keyart -->
+    <include name="Layout_Diptych_Artwork">
+        <include content="Layout_Triptych_Artwork">
+            <param name="diffuse">$PARAM[diffuse]</param>
+            <param name="selected">$PARAM[selected]</param>
+            <param name="icon">$VAR[Image_Fanart]</param>
+        </include>
+    </include>
+
+    <!-- Almanac: the genre and year heading the column, then the title and tags below the art, drawn over the focus outline.
+         Focused, its labels take the selected text colour. The indicator floats on the art's bottom edge in both states -->
+    <include name="Layout_Almanac_Text">
+        <param name="selected">false</param>
+        <param name="affix" />
+        <definition>
+            <control type="group">
+                <top>view_almanac_art_t</top>
+                <bottom>view_almanac_art_b</bottom>
+                <!-- Focused, the selectbox's hole shows the art 3 in from its edges, so the indicator follows that edge -->
+                <control type="group">
+                    <include content="Dimension_Padding" condition="$PARAM[selected]"><param name="pad">3</param></include>
+                    <include content="Object_Indicator">
+                        <param name="affix">$PARAM[affix]</param>
+                    </include>
+                </control>
+            </control>
+            <include content="Layout_Almanac_Header">
+                <param name="selected">$PARAM[selected]</param>
+            </include>
+            <include content="Layout_Almanac_Labels">
+                <param name="selected">$PARAM[selected]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Almanac: the keyart across the column with its own rounded corners and shadow, under the focus outline -->
+    <include name="Layout_Almanac_Art">
+        <param name="selected">false</param>
+        <definition>
+            <control type="group">
+                <top>view_almanac_art_t</top>
+                <bottom>view_almanac_art_b</bottom>
+                <include>Object_ItemBack</include>
+                <include content="Object_Layout_Image_Icon">
+                    <param name="diffuse">$PARAM[diffuse]</param>
+                    <param name="generic_size">medium</param>
+                    <param name="icon">$VAR[Image_Keyart]</param>
+                    <param name="main_artwork">Art(fanart)</param>
+                    <param name="aspectratio">scale</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="include_labels">false</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Almanac: the focus outline over the art, filling the column with the highlight like a full size panel.
+         Its texture has a hole for the art, 3 inside its edges -->
+    <include name="Layout_Almanac_SelectBox">
+        <param name="texture">Texture_SelectBox_Almanac</param>
+        <definition>
+            <include content="Object_SelectBox">
+                <param name="focusbounce">$PARAM[focusbounce]</param>
+                <param name="texture">$PARAM[texture]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Almanac Wall: the focus outline with the hole for the shorter wall art -->
+    <include name="Layout_Almanac_Wall_SelectBox">
+        <include content="Layout_Almanac_SelectBox">
+            <param name="focusbounce">$PARAM[focusbounce]</param>
+            <param name="texture">Texture_SelectBox_Almanac_Wall</param>
+        </include>
+    </include>
+
+    <!-- Almanac: the genre kicker over the year, 40 down from the top of the column and inset 20 -->
+    <include name="Layout_Almanac_Header">
+        <param name="selected">false</param>
+        <definition>
+            <control type="group">
+                <top>40</top>
+                <left>20</left>
+                <right>20</right>
+                <control type="label">
+                    <height>20</height>
+                    <font>font_itsy_bold_spaced</font>
+                    <include condition="$PARAM[selected]">Color_SelectedText</include>
+                    <textcolor>main_fg_70</textcolor>
+                    <label>$VAR[Label_Genre]</label>
+                </control>
+                <control type="label">
+                    <top>20</top>
+                    <height>40</height>
+                    <font>font_head_bold</font>
+                    <include condition="$PARAM[selected]">Color_SelectedText</include>
+                    <textcolor>main_fg_90</textcolor>
+                    <label>$INFO[ListItem.Year]</label>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Almanac: two lines of title (font_mini_bold lines are about 29, so 60 holds two whole lines), the lower label and the rating and runtime tags, 20 below the art -->
+    <include name="Layout_Almanac_Labels">
+        <param name="selected">false</param>
+        <definition>
+            <control type="group">
+                <bottom>0</bottom>
+                <height>view_almanac_labels_h</height>
+                <left>20</left>
+                <right>20</right>
+                <control type="textbox">
+                    <height>60</height>
+                    <font>font_mini_bold</font>
+                    <include condition="$PARAM[selected]">Color_SelectedText</include>
+                    <textcolor>main_fg_90</textcolor>
+                    <label>$INFO[ListItem.Label]</label>
+                </control>
+                <control type="label">
+                    <top>80</top>
+                    <height>20</height>
+                    <font>font_itsy_bold_spaced</font>
+                    <include condition="$PARAM[selected]">Color_SelectedText</include>
+                    <textcolor>main_fg_70</textcolor>
+                    <label>$VAR[Label_Landscape_Lower]</label>
+                </control>
+                <include content="Object_Tags">
+                    <param name="textcolor">main_fg_70</param>
+                    <param name="label">$VAR[Label_Almanac_Tags]</param>
+                    <param name="align">right</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <top>120</top>
+                    <height>40</height>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Triptych: the lower label 40 above the bottom with the logo or title standing 20 above it, inset 40 from the sides -->
+    <include name="Layout_Triptych_Labels">
+        <control type="group">
+            <left>40</left>
+            <right>40</right>
+            <bottom>40</bottom>
+            <height>220</height>
+            <control type="image">
+                <bottom>40</bottom>
+                <height>160</height>
+                <aspectratio align="center" aligny="bottom">keep</aspectratio>
+                <texture background="true">$VAR[Image_Clearlogo]</texture>
+            </control>
+            <control type="textbox">
+                <bottom>40</bottom>
+                <height>80</height>
+                <font>font_main_bold</font>
+                <align>center</align>
+                <aligny>bottom</aligny>
+                <textcolor>main_fg_90</textcolor>
+                <label>$INFO[ListItem.Label]</label>
+                <visible>!$EXP[Exp_ListItem_HasClearlogo]</visible>
+            </control>
+            <control type="label">
+                <bottom>0</bottom>
+                <height>20</height>
+                <font>font_itsy_bold_spaced</font>
+                <align>center</align>
+                <textcolor>main_fg_70</textcolor>
+                <label>$VAR[Label_Landscape_Lower]</label>
+            </control>
+        </control>
     </include>
 
     <include name="Layout_Poster">
@@ -2435,6 +2676,7 @@
                         <texture diffuse="$PARAM[diffuse]" colordiffuse="shadow_hard">common/white.png</texture>
                     </control>
                     <include content="Layout_Shelf_Title">
+                        <param name="offset">view_poster_itemlayout_w</param>
                     </include>
                 </control>
                 <control type="label">
@@ -2456,20 +2698,21 @@
     </include>
 
     <!-- Clearlogo turned a quarter turn clockwise to read down the spine -->
+    <!-- Kodi clips the turned clearlogo by its unturned box, which overhangs the spine, so it crops near the list edges.
+         Two copies laid out a poster's width (offset) to either side slide back into place: clipping goes by the laid out
+         position, so near each edge one copy is clipped away while the other stays whole. Their whole ranges overlap in the middle,
+         where both draw; a wider offset leaves a gap where both crop (the Accordion card's width did) -->
     <!-- Without a clearlogo the title is shown upright and wrapped -->
     <include name="Layout_Shelf_Title">
         <definition>
-            <control type="group">
-                <centerleft>50%</centerleft>
-                <centertop>125</centertop>
-                <width>210</width>
-                <height>60</height>
-                <animation effect="rotate" end="-90" center="auto" condition="true">Conditional</animation>
-                <control type="image">
-                    <texture background="true">$VAR[Image_Clearlogo]</texture>
-                    <aspectratio>keep</aspectratio>
-                </control>
-            </control>
+            <include content="Layout_Shelf_Title_Logo">
+                <param name="left">$PARAM[offset]</param>
+                <param name="right">-$PARAM[offset]</param>
+            </include>
+            <include content="Layout_Shelf_Title_Logo">
+                <param name="left">-$PARAM[offset]</param>
+                <param name="right">$PARAM[offset]</param>
+            </include>
             <control type="textbox">
                 <left>10</left>
                 <right>10</right>
@@ -2481,6 +2724,29 @@
                 <textcolor>main_fg_90</textcolor>
                 <label>$INFO[ListItem.Label]</label>
                 <visible>String.IsEmpty(ListItem.Art(clearlogo)) + String.IsEmpty(ListItem.Art(tvshow.clearlogo)) + String.IsEmpty(ListItem.Art(artist.clearlogo))</visible>
+            </control>
+        </definition>
+    </include>
+
+    <!-- One copy of the turned clearlogo, laid out on the spine moved by left and right, then slid back by right onto the spine.
+         The slide sits outside the turned group, where a sideways slide would move it down the spine instead -->
+    <include name="Layout_Shelf_Title_Logo">
+        <definition>
+            <control type="group">
+                <left>$PARAM[left]</left>
+                <right>$PARAM[right]</right>
+                <animation effect="slide" start="0" end="$PARAM[right],0" time="0" condition="true">Conditional</animation>
+                <control type="group">
+                    <centerleft>50%</centerleft>
+                    <centertop>125</centertop>
+                    <width>210</width>
+                    <height>60</height>
+                    <animation effect="rotate" end="-90" center="auto" condition="true">Conditional</animation>
+                    <control type="image">
+                        <texture background="true">$VAR[Image_Clearlogo]</texture>
+                        <aspectratio>keep</aspectratio>
+                    </control>
+                </control>
             </control>
         </definition>
     </include>
@@ -2964,19 +3230,25 @@
         </definition>
     </include>
 
-    <!-- Labels on a full size panel, inset 20 and centred below the artwork. Hidden while the default icon tile fills the panel when its style carries its own title (quarter, divided, plinth) like a poster -->
+    <!-- Labels on a full size panel, inset 20 and centred below the artwork. Hidden while the default icon tile fills the panel when its style carries its own title (quarter, divided, plinth) like a poster.
+         Not centred, they sit 20 below the artwork with nested content (Showcase's plot) below them -->
     <include name="Layout_Panel_Labels">
         <param name="main_artwork">Art(poster)</param>
         <param name="include_generic">true</param>
         <!-- Focused items sit on the highlight backing, so the labels take the selected text colour -->
         <param name="selected">false</param>
+        <param name="centred">true</param>
+        <param name="include_detailed_labels">Skin.HasSetting(View.UseDetailedListLabels)</param>
         <definition>
             <control type="group">
                 <include content="Object_Visible" condition="$PARAM[include_generic] + $EXP[Exp_Generic_HasLabel]">
                     <param name="visible">![$EXP[Exp_ListItem_IsGenericType] | [String.IsEmpty(ListItem.$PARAM[main_artwork]) + $EXP[Exp_ListItem_HasDefaultIcon]]]</param>
                 </include>
+                <nested />
                 <include content="Layout_Labels">
-                    <param name="panel">true</param>
+                    <param name="panel">$PARAM[centred]</param>
+                    <param name="top">20</param>
+                    <param name="include_detailed_labels">$PARAM[include_detailed_labels]</param>
                     <param name="selected">$PARAM[selected]</param>
                     <param name="left">20</param>
                     <param name="right">20</param>
@@ -2990,44 +3262,102 @@
         </definition>
     </include>
 
-    <!-- Title over detail. Placed beside the tag and value labels in one group, so Kodi pairs them with those right aligned labels and shortens the title or detail only where they meet -->
-    <include name="Layout_StreamRow_Text">
-        <param name="selected">false</param>
-        <param name="left">0</param>
-        <param name="visible">true</param>
+    <!-- Stream card top row: the language flag with the radio circle at the right edge. Custom items show their icon instead -->
+    <include name="Layout_StreamCard_Badge">
         <definition>
-            <control type="label">
-                <include condition="$PARAM[selected]">Color_SelectedText</include>
-                <!-- Rows without a detail line centre their title -->
-                <animation effect="slide" end="0,15" condition="[!String.IsEmpty(ListItem.Property(slider)) + String.IsEmpty(ListItem.Property(detail))] | [String.IsEmpty(ListItem.Property(slider)) + !$EXP[Exp_StreamRow_IsProcess] + String.IsEmpty(ListItem.Label2)]">Conditional</animation>
-                <left>$PARAM[left]</left>
-                <right>0</right>
-                <top>10</top>
-                <height>30</height>
-                <aligny>center</aligny>
-                <font>font_main_bold</font>
-                <textcolor>main_fg_100</textcolor>
-                <label>$VAR[Label_StreamLanguage]</label>
-                <visible>$PARAM[visible]</visible>
-            </control>
-            <control type="label">
-                <include condition="$PARAM[selected]">Color_SelectedText</include>
-                <left>$PARAM[left]</left>
-                <right>0</right>
-                <top>40</top>
-                <height>30</height>
-                <aligny>center</aligny>
-                <font>font_tiny</font>
-                <textcolor>main_fg_70</textcolor>
-                <label>$VAR[Label_StreamRow_Detail]</label>
-                <visible>$PARAM[visible]</visible>
+            <control type="group">
+                <height>60</height>
+                <control type="group">
+                    <visible>$EXP[Exp_StreamRow_IsStream]</visible>
+                    <control type="image">
+                        <width>90</width>
+                        <aspectratio align="left">keep</aspectratio>
+                        <texture fallback="flags/color/language/unk.png">$INFO[ListItem.Property(language),flags/color/language/,.png]</texture>
+                    </control>
+                    <control type="group">
+                        <right>14</right>
+                        <width>0</width>
+                        <include content="Part_List_Checkmark" condition="$PARAM[selected]">
+                            <param name="colordiffuse_off">$VAR[ColorSelected]</param>
+                            <param name="colordiffuse_on">$VAR[ColorSelected]</param>
+                            <param name="selected">[!String.IsEmpty(ListItem.Property(iscurrent)) + $PARAM[misc]]</param>
+                        </include>
+                        <include content="Part_List_Checkmark" condition="!$PARAM[selected]">
+                            <param name="colordiffuse_off">main_fg_70</param>
+                            <param name="colordiffuse_on">main_fg_100</param>
+                            <param name="selected">[!String.IsEmpty(ListItem.Property(iscurrent)) + $PARAM[misc]]</param>
+                        </include>
+                    </control>
+                </control>
+                <control type="image">
+                    <left>-10</left>
+                    <width>60</width>
+                    <aspectratio align="left">keep</aspectratio>
+                    <include condition="$PARAM[selected]">Color_SelectedImage</include>
+                    <colordiffuse>main_fg_90</colordiffuse>
+                    <texture>$INFO[ListItem.Icon]</texture>
+                    <visible>!$EXP[Exp_StreamRow_IsStream]</visible>
+                </control>
             </control>
         </definition>
     </include>
 
-    <!-- Player stream row: tick, flag or icon, title over the detail, and stream tags or the value on the right.
+    <!-- Stream card stats, in the Process_Stat style of the player process info cards.
+         Streams show their title, then codec and channels on the bottom row. Custom items show their value, then their detail, each under the label the item sets in its valuelabel and detaillabel properties -->
+    <include name="Layout_StreamCard_Stats">
+        <definition>
+            <include content="Process_Stat">
+                <param name="label">$LOCALIZE[369]</param>
+                <param name="value">$INFO[ListItem.Label2]</param>
+                <param name="info">ListItem.Label2</param>
+                <param name="selected">$PARAM[selected]</param>
+                <top>150</top>
+                <height>50</height>
+                <visible>$EXP[Exp_StreamRow_IsStream]</visible>
+            </include>
+            <include content="Process_Stat">
+                <param name="label">$LOCALIZE[21446]</param>
+                <param name="value">$VAR[Label_ListItem_StreamCodec]</param>
+                <param name="info">ListItem.Property(codec)</param>
+                <param name="selected">$PARAM[selected]</param>
+                <bottom>0</bottom>
+                <height>50</height>
+                <visible>$EXP[Exp_StreamRow_IsStream]</visible>
+            </include>
+            <include content="Process_Stat">
+                <param name="label">$LOCALIZE[14301]</param>
+                <param name="value">$VAR[Label_ListItem_StreamChannels]</param>
+                <param name="info">ListItem.Property(channels)</param>
+                <param name="align">right</param>
+                <param name="selected">$PARAM[selected]</param>
+                <bottom>0</bottom>
+                <height>50</height>
+                <visible>$EXP[Exp_StreamRow_IsStream]</visible>
+            </include>
+            <include content="Process_Stat">
+                <param name="label">$INFO[ListItem.Property(valuelabel)]</param>
+                <param name="value">$INFO[ListItem.Label]</param>
+                <param name="info">ListItem.Label</param>
+                <param name="selected">$PARAM[selected]</param>
+                <top>150</top>
+                <height>50</height>
+                <visible>!$EXP[Exp_StreamRow_IsStream]</visible>
+            </include>
+            <include content="Process_Stat">
+                <param name="label">$INFO[ListItem.Property(detaillabel)]</param>
+                <param name="value">$INFO[ListItem.Property(detail)]</param>
+                <param name="info">ListItem.Property(detail)</param>
+                <param name="selected">$PARAM[selected]</param>
+                <bottom>0</bottom>
+                <height>50</height>
+                <visible>!$EXP[Exp_StreamRow_IsStream]</visible>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Player stream card at poster height: flag and radio circle or the item's icon, the title with the status tags over a divider, then stats. Backed and highlighted like the player process info cards.
          misc: condition that the current stream is switched on (subtitles can be off) -->
-    <include name="Layout_StreamRow">
+    <include name="Layout_StreamCard">
         <param name="selected">false</param>
         <param name="misc">true</param>
         <definition>
@@ -3035,76 +3365,63 @@
                 <width>$PARAM[item_w]</width>
                 <height>$PARAM[item_h]</height>
 
+                <include content="Object_ItemBack">
+                    <param name="selected">$PARAM[selected]</param>
+                </include>
                 <include content="Object_Control" condition="$PARAM[selected]">
                     <param name="control">image</param>
-                    <include>Texture_Menu_Highlight_H</include>
+                    <include content="Texture_Box_Highlight_V">
+                        <param name="variant">-backing</param>
+                    </include>
                 </include>
 
-                <!-- Stream rows show a radio circle and flag. Custom rows put their icon in the radio's place -->
                 <control type="group">
-                    <left>60</left>
-                    <width>0</width>
-                    <visible>$EXP[Exp_StreamRow_IsStream]</visible>
-                    <include content="Part_List_Checkmark" condition="$PARAM[selected]">
-                        <param name="colordiffuse_off">$VAR[ColorSelected]</param>
-                        <param name="colordiffuse_on">$VAR[ColorSelected]</param>
-                        <param name="selected">[!String.IsEmpty(ListItem.Property(iscurrent)) + $PARAM[misc]]</param>
-                    </include>
-                    <include content="Part_List_Checkmark" condition="!$PARAM[selected]">
-                        <param name="colordiffuse_off">main_fg_70</param>
-                        <param name="colordiffuse_on">main_fg_100</param>
-                        <param name="selected">[!String.IsEmpty(ListItem.Property(iscurrent)) + $PARAM[misc]]</param>
-                    </include>
-                </control>
-
-                <control type="image">
-                    <left>90</left>
-                    <centertop>50%</centertop>
-                    <width>60</width>
-                    <height>40</height>
-                    <aspectratio>keep</aspectratio>
-                    <texture fallback="flags/color/language/unk.png">$INFO[ListItem.Property(language),flags/color/language/,.png]</texture>
-                    <visible>$EXP[Exp_StreamRow_IsStream]</visible>
-                </control>
-                <control type="image">
-                    <include condition="$PARAM[selected]">Color_SelectedImage</include>
-                    <left>40</left>
-                    <centertop>50%</centertop>
-                    <width>40</width>
-                    <height>40</height>
-                    <bordersize>-8</bordersize>
-                    <aspectratio>keep</aspectratio>
-                    <colordiffuse>main_fg_100</colordiffuse>
-                    <texture>$INFO[ListItem.Icon]</texture>
-                    <visible>!$EXP[Exp_StreamRow_IsStream]</visible>
-                </control>
-
-                <!-- Text, tags and the slider value share one group level. Custom rows have no flag, so their text starts in its space -->
-                <include content="Object_Tags">
-                    <param name="label">$VAR[Label_StreamRow_Tags]</param>
-                    <param name="selected">$PARAM[selected]</param>
-                    <param name="align">right</param>
-                    <left>100</left>
-                    <right>40</right>
-                    <include content="Layout_StreamRow_Text">
+                    <left>30</left>
+                    <right>30</right>
+                    <top>20</top>
+                    <bottom>20</bottom>
+                    <include content="Layout_StreamCard_Badge">
                         <param name="selected">$PARAM[selected]</param>
-                        <param name="left">60</param>
-                        <param name="visible">$EXP[Exp_StreamRow_IsStream]</param>
-                    </include>
-                    <include content="Layout_StreamRow_Text">
-                        <param name="selected">$PARAM[selected]</param>
-                        <param name="visible">!$EXP[Exp_StreamRow_IsStream]</param>
+                        <param name="misc">$PARAM[misc]</param>
                     </include>
                     <control type="label">
+                        <top>70</top>
+                        <height>40</height>
+                        <font>font_midi_bold</font>
                         <include condition="$PARAM[selected]">Color_SelectedText</include>
-                        <align>right</align>
-                        <aligny>center</aligny>
-                        <font>font_main_bold</font>
                         <textcolor>main_fg_100</textcolor>
-                        <label>$INFO[ListItem.Label]</label>
-                        <visible>!String.IsEmpty(ListItem.Property(slider))</visible>
+                        <label>$VAR[Label_StreamCard_Title]</label>
                     </control>
-                </include>
+                    <!-- Streams put their status tags beside the short language code. Custom items put their own tags on the bottom row -->
+                    <include content="Object_Tags">
+                        <param name="label">$VAR[Label_StreamRow_Status]</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="align">right</param>
+                        <top>70</top>
+                        <height>40</height>
+                        <visible>$EXP[Exp_StreamRow_IsStream]</visible>
+                    </include>
+                    <include content="Object_Tags">
+                        <param name="label">$INFO[ListItem.Property(tags)]</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="align">right</param>
+                        <bottom>0</bottom>
+                        <height>50</height>
+                        <visible>!$EXP[Exp_StreamRow_IsStream]</visible>
+                    </include>
+                    <control type="image">
+                        <top>120</top>
+                        <height>1</height>
+                        <include content="Color_SelectedImage" condition="$PARAM[selected]">
+                            <param name="variant">_30</param>
+                        </include>
+                        <colordiffuse>main_fg_12</colordiffuse>
+                        <texture>common/white.png</texture>
+                    </control>
+                    <include content="Layout_StreamCard_Stats">
+                        <param name="selected">$PARAM[selected]</param>
+                    </include>
+                </control>
             </control>
         </definition>
     </include>
@@ -3126,6 +3443,9 @@
         <!-- The default icon tile fills the whole panel like a poster when its style carries the title -->
         <param name="panel_generic_diffuse">diffuse/landscape_w410_h310.png</param>
         <param name="panel_bottom">40</param>
+        <param name="include_detailed_labels">Skin.HasSetting(View.UseDetailedListLabels)</param>
+        <!-- Showcase: the plot below the labels, which then sit at the top of a full size panel instead of centred in it -->
+        <param name="plot">false</param>
         <definition>
             <control type="group">
 
@@ -3191,6 +3511,12 @@
                     <param name="affix">$PARAM[affix]</param>
                     <param name="textcolor">$PARAM[textcolor]</param>
                     <param name="use_label2">$PARAM[use_label2]</param>
+                    <param name="include_detailed_labels">$PARAM[include_detailed_labels]</param>
+                </include>
+
+                <include content="Layout_Landscape_Plot" condition="![$PARAM[detailed]] + ![$PARAM[panel]] + $PARAM[plot]">
+                    <param name="item_h">$PARAM[item_h]</param>
+                    <param name="selected">$PARAM[selected]</param>
                 </include>
 
                 <include content="Layout_Panel_Labels" condition="![$PARAM[detailed]] + $PARAM[panel]">
@@ -3201,12 +3527,46 @@
                     <param name="affix">$PARAM[affix]</param>
                     <param name="textcolor">$PARAM[textcolor]</param>
                     <param name="use_label2">$PARAM[use_label2]</param>
+                    <param name="include_detailed_labels">$PARAM[include_detailed_labels]</param>
+                    <param name="centred">![$PARAM[plot]]</param>
+                    <include content="Layout_Landscape_Plot" condition="$PARAM[plot]">
+                        <param name="item_h">$PARAM[item_h]</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="panel">true</param>
+                    </include>
                 </include>
 
                 <include content="Object_SelectBox" condition="$PARAM[selected]">
                     <param name="affix">$PARAM[affix]</param>
                     <param name="indicator">true</param>
                     <param name="focusbounce">true</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Showcase plot below the labels under the artwork: the labels fill 10 to 90 below it, or 20 to 100 inset 20 on a full size panel,
+         where focused items sit on the highlight backing so the plot takes the selected text colour like the labels -->
+    <include name="Layout_Landscape_Plot">
+        <param name="panel">false</param>
+        <param name="selected">false</param>
+        <definition>
+            <control type="group">
+                <top>$PARAM[item_h]</top>
+                <include content="Layout_Editorial_Plot" condition="![$PARAM[panel]]">
+                    <param name="top">90</param>
+                    <param name="height">view_showcase_plot_h</param>
+                    <param name="textcolor">main_fg_70</param>
+                    <param name="selected">$PARAM[selected]</param>
+                </include>
+                <include content="Layout_Editorial_Plot" condition="$PARAM[panel]">
+                    <param name="top">100</param>
+                    <param name="height">view_showcase_plot_h</param>
+                    <param name="textcolor">main_fg_70</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <left>20</left>
+                    <right>20</right>
+                    <include condition="$PARAM[selected]">Color_SelectedText</include>
                 </include>
             </control>
         </definition>

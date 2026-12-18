@@ -51,6 +51,8 @@
         <bordertexture colordiffuse="shadow_soft">shadows/circle_provider.png</bordertexture>
     </include>
 
+    <!-- TextureMaker +multiply preserves outline shading. Its RGBA masks in extras/gradient
+         use square-root alpha because TextureMaker applies the mask alpha twice. -->
     <!-- Focus textures are resolved on window load; changing FocusStyle reloads the skin. -->
     <include name="Texture_FocusStyle">
         <param name="include">Object_Texture</param>
@@ -58,11 +60,13 @@
         <param name="texture">menu</param>
         <param name="variant" />
         <param name="border">40</param>
-        <param name="colordiffuse">$VAR[ColorHighlight]</param>
+        <param name="colordiffuse">$VAR[ColorFocusTexture]</param>
         <param name="flipx">false</param>
         <param name="diffuse"></param>
+        <param name="gradient">true</param>
+        <param name="axis">h</param>
         <definition>
-            <include content="$PARAM[include]" condition="!$EXP[Exp_FocusStyle_Outlined]">
+            <include content="$PARAM[include]" condition="![$EXP[Exp_Gradient] + $PARAM[gradient]] + !$EXP[Exp_FocusStyle_Outlined]">
                 <param name="texture">$PARAM[directory]/$PARAM[texture].png</param>
                 <param name="border">$PARAM[border]</param>
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
@@ -71,7 +75,7 @@
                 <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="background">false</param>
             </include>
-            <include content="$PARAM[include]" condition="$EXP[Exp_FocusStyle_Outlined]">
+            <include content="$PARAM[include]" condition="![$EXP[Exp_Gradient] + $PARAM[gradient]] + $EXP[Exp_FocusStyle_Outlined]">
                 <param name="texture">$PARAM[directory]/$PARAM[texture]$PARAM[variant]-focus-outlined.png</param>
                 <param name="border">$PARAM[border]</param>
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
@@ -79,6 +83,22 @@
                 <param name="flipy">false</param>
                 <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="background">false</param>
+            </include>
+            <include content="Texture_Palette" condition="[$EXP[Exp_Gradient] + $PARAM[gradient]] + !$EXP[Exp_FocusStyle_Outlined]">
+                <param name="include">$PARAM[include]</param>
+                <param name="texture">$PARAM[texture]_$PARAM[axis].png</param>
+                <param name="border">$PARAM[border]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="flipx">$PARAM[flipx]</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
+            </include>
+            <include content="Texture_Palette" condition="[$EXP[Exp_Gradient] + $PARAM[gradient]] + $EXP[Exp_FocusStyle_Outlined]">
+                <param name="include">$PARAM[include]</param>
+                <param name="texture">$PARAM[texture]$PARAM[variant]-focus-outlined_$PARAM[axis].png</param>
+                <param name="border">$PARAM[border]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="flipx">$PARAM[flipx]</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
             </include>
         </definition>
     </include>
@@ -162,37 +182,64 @@
     </include>
 
 
+    <!-- Both layers use the same percentage and orientation. The angular mask
+         wraps just before the rounded starting cap to keep it in the highlight colour. -->
     <include name="Texture_Progress_Circle">
         <param name="progress">Player.Progress</param>
-        <param name="colordiffuse">$VAR[ColorHighlight]</param>
         <param name="flipx">false</param>
         <param name="flipy">false</param>
+        <param name="bordersize">-4</param>
         <definition>
-            <include content="Object_Texture" condition="!$EXP[Exp_FocusStyle_Outlined]">
-                <param name="texture">$INFO[$PARAM[progress],progress/circle/p,.png]</param>
-                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            <include content="Texture_Progress_Arc">
+                <param name="progress">$PARAM[progress]</param>
+                <param name="color">$VAR[ColorHighlight]</param>
                 <param name="flipx">$PARAM[flipx]</param>
                 <param name="flipy">$PARAM[flipy]</param>
-                <param name="border">0</param>
-                <param name="background">false</param>
-                <param name="diffuse" />
+                <param name="bordersize">$PARAM[bordersize]</param>
             </include>
-            <include content="Object_Texture" condition="$EXP[Exp_FocusStyle_Outlined]">
-                <param name="texture">$INFO[$PARAM[progress],progress/circle-outlined/p,.png]</param>
-                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            <include content="Texture_Progress_Arc" condition="$EXP[Exp_Gradient]">
+                <param name="progress">$PARAM[progress]</param>
+                <param name="color">$VAR[ColorGradient]</param>
+                <param name="diffuse">progress/gradient-angular.png</param>
                 <param name="flipx">$PARAM[flipx]</param>
                 <param name="flipy">$PARAM[flipy]</param>
-                <param name="border">0</param>
-                <param name="background">false</param>
-                <param name="diffuse" />
+                <param name="bordersize">$PARAM[bordersize]</param>
             </include>
         </definition>
+    </include>
+
+    <include name="Texture_Progress_Arc">
+        <param name="diffuse" />
+        <definition>
+            <control type="image">
+                <bordersize>$PARAM[bordersize]</bordersize>
+                <include content="Texture_Progress_Arc_Image" condition="!$EXP[Exp_FocusStyle_Outlined]">
+                    <param name="texture">$INFO[$PARAM[progress],progress/circle/p,.png]</param>
+                    <param name="diffuse">$PARAM[diffuse]</param>
+                    <param name="flipx">$PARAM[flipx]</param>
+                    <param name="flipy">$PARAM[flipy]</param>
+                </include>
+                <include content="Texture_Progress_Arc_Image" condition="$EXP[Exp_FocusStyle_Outlined]">
+                    <param name="texture">$INFO[$PARAM[progress],progress/circle-outlined/p,.png]</param>
+                    <param name="diffuse">$PARAM[diffuse]</param>
+                    <param name="flipx">$PARAM[flipx]</param>
+                    <param name="flipy">$PARAM[flipy]</param>
+                </include>
+                <colordiffuse>$PARAM[color]</colordiffuse>
+                <aspectratio align="center" aligny="center">keep</aspectratio>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Texture_Progress_Arc_Image">
+        <texture diffuse="$PARAM[diffuse]" flipx="$PARAM[flipx]" flipy="$PARAM[flipy]">$PARAM[texture]</texture>
     </include>
 
     <include name="Texture_Progress_Mid">
         <param name="colordiffuse">$VAR[ColorHighlight]</param>
         <definition>
             <include content="Texture_FocusStyle">
+                <param name="gradient">false</param>
                 <param name="include">Object_TextureProgressMid</param>
                 <param name="directory">progress</param>
                 <param name="texture">progress-nib</param>
@@ -202,10 +249,41 @@
         </definition>
     </include>
 
+    <include name="Texture_Progress_Menu">
+        <param name="color">$VAR[ColorHighlight]</param>
+        <param name="diffuse" />
+        <definition>
+            <include content="Texture_FocusStyle">
+                <param name="gradient">false</param>
+                <param name="include">Object_TextureProgressMid</param>
+                <param name="colordiffuse">$PARAM[color]</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- A full-width source leaves room between the two fixed caps for diffuse UVs. -->
+    <include name="Texture_Progress_Overlay">
+        <include content="Texture_Progress_Menu" condition="$PARAM[menu]">
+            <param name="color">$PARAM[color]</param>
+            <param name="diffuse">$PARAM[diffuse]</param>
+        </include>
+        <include content="Texture_FocusStyle" condition="!$PARAM[menu]">
+            <param name="gradient">false</param>
+            <param name="include">Object_TextureProgressMid</param>
+            <param name="directory">progress</param>
+            <param name="texture">bar</param>
+            <param name="border">12,0,12,0</param>
+            <param name="colordiffuse">$PARAM[color]</param>
+            <param name="diffuse">$PARAM[diffuse]</param>
+        </include>
+    </include>
+
     <include name="Texture_Progress_Segmented">
         <param name="colordiffuse">$VAR[ColorHighlight]</param>
         <definition>
             <include content="Texture_FocusStyle">
+                <param name="gradient">false</param>
                 <param name="include">Object_TextureProgressLeft</param>
                 <param name="directory">progress</param>
                 <param name="texture">progress-left</param>
@@ -213,6 +291,7 @@
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
             </include>
             <include content="Texture_FocusStyle">
+                <param name="gradient">false</param>
                 <param name="include">Object_TextureProgressMid</param>
                 <param name="directory">progress</param>
                 <param name="texture">progress-end</param>
@@ -220,6 +299,7 @@
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
             </include>
             <include content="Texture_FocusStyle">
+                <param name="gradient">false</param>
                 <param name="include">Object_TextureProgressRight</param>
                 <param name="directory">progress</param>
                 <param name="texture">progress-right</param>
@@ -233,6 +313,7 @@
         <param name="colordiffuse">$VAR[ColorHighlight]</param>
         <definition>
             <include content="Texture_FocusStyle">
+                <param name="gradient">false</param>
                 <param name="include">Object_TextureSliderNibFocus</param>
                 <param name="directory">slider</param>
                 <param name="texture">slider_nib</param>
@@ -266,6 +347,7 @@
         <include content="Texture_FocusStyle">
             <param name="include">Object_TextureSliderBarFocus</param>
             <param name="texture">scrollv</param>
+            <param name="axis">v</param>
             <param name="border">4</param>
         </include>
     </include>
@@ -273,6 +355,7 @@
         <include content="Texture_FocusStyle">
             <param name="include">Object_TextureSliderBar</param>
             <param name="texture">scrollv</param>
+            <param name="axis">v</param>
             <param name="border">4</param>
         </include>
     </include>
@@ -280,11 +363,17 @@
         <include>Texture_Menu_Highlight_H</include>
     </include>
     <include name="Texture_Box_Highlight_H">
+        <param name="axis">h</param>
+        <param name="gradient">true</param>
+        <param name="diffuse" />
         <param name="variant" />
-        <param name="colordiffuse">$VAR[ColorHighlight]</param>
+        <param name="colordiffuse">$VAR[ColorFocusTexture]</param>
         <definition>
             <include content="Texture_FocusStyle">
                 <param name="texture">box</param>
+                <param name="gradient">$PARAM[gradient]</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="axis">$PARAM[axis]</param>
                 <param name="variant">$PARAM[variant]</param>
                 <param name="border">20</param>
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
@@ -295,6 +384,7 @@
         <param name="variant" />
         <definition>
             <include content="Texture_Box_Highlight_H">
+                <param name="axis">v</param>
                 <param name="variant">$PARAM[variant]</param>
             </include>
         </definition>
@@ -308,28 +398,33 @@
         </definition>
     </include>
     <include name="Texture_Circle_Highlight_H">
-        <include content="Texture_FocusStyle">
-            <param name="texture">circle</param>
-            <param name="border">0</param>
-        </include>
+        <param name="include">Object_Texture</param>
+        <definition>
+            <include content="Texture_FocusStyle">
+                <param name="include">$PARAM[include]</param>
+                <param name="texture">circle</param>
+                <param name="axis">v</param>
+                <param name="border">0</param>
+            </include>
+        </definition>
     </include>
     <include name="Texture_Circle_Highlight_V">
         <include>Texture_Circle_Highlight_H</include>
     </include>
-    <include name="Texture_Circle_Highlight_Focus_V">
-        <include content="Texture_FocusStyle">
+    <include name="Texture_Circle_Highlight_Focus_H">
+        <include content="Texture_Circle_Highlight_H">
             <param name="include">Object_TextureFocus</param>
-            <param name="texture">circle</param>
-            <param name="border">0</param>
         </include>
     </include>
-    <include name="Texture_CircleButtonDialog_Highlight_Focus_V">
+    <include name="Texture_CircleButtonDialog_Highlight_Focus_H">
         <include content="Texture_FocusStyle">
             <param name="include">Object_TextureFocus</param>
             <param name="texture">circlebutton</param>
-            <param name="border">80</param>
+            <param name="axis">v</param>
+            <param name="border">0</param>
         </include>
     </include>
+    <!-- The indicator joins the bottom edge of the selectbox at the solid highlight colour. -->
     <include name="Texture_Indicator_Highlight">
         <param name="variant" />
         <param name="colordiffuse">$VAR[ColorHighlight]</param>
@@ -337,6 +432,7 @@
             <include content="Texture_FocusStyle">
                 <param name="directory">indicator</param>
                 <param name="texture">circle-fo</param>
+                <param name="gradient">false</param>
                 <param name="variant">$PARAM[variant]</param>
                 <param name="border">0</param>
                 <param name="colordiffuse">$PARAM[colordiffuse]</param>
@@ -347,11 +443,29 @@
     <include name="Texture_SelectBox_Thin">
         <include content="Texture_FocusStyle">
             <param name="texture">selectbox_thin</param>
+            <param name="axis">v</param>
             <param name="border">20</param>
         </include>
     </include>
+    <!-- Almanac: the highlight fill and outline at the column's own size with a hole for the art, so it has no border -->
+    <include name="Texture_SelectBox_Almanac">
+        <param name="texture">selectbox_almanac</param>
+        <definition>
+            <include content="Texture_FocusStyle">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="axis">v</param>
+                <param name="border">0</param>
+            </include>
+        </definition>
+    </include>
+    <!-- Almanac Wall: the same with the hole for the shorter wall art -->
+    <include name="Texture_SelectBox_Almanac_Wall">
+        <include content="Texture_SelectBox_Almanac">
+            <param name="texture">selectbox_almanac_wall</param>
+        </include>
+    </include>
     <include name="Texture_KeyboardButton">
-        <include>Texture_Circle_Highlight_Focus_V</include>
+        <include>Texture_Circle_Highlight_Focus_H</include>
     </include>
     <include name="Texture_Button">
         <texturenofocus colordiffuse="dialog_fg_06" border="40">common/menu.png</texturenofocus>
@@ -373,6 +487,7 @@
             <include content="Texture_FocusStyle">
                 <param name="directory">dialog</param>
                 <param name="texture">loading-spinner</param>
+                <param name="axis">v</param>
                 <param name="border">0</param>
             </include>
             <aspectratio>keep</aspectratio>

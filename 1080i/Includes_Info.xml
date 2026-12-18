@@ -449,6 +449,29 @@
         </definition>
     </include>
 
+    <!-- MPAA value and caption for the Flag info line style. On Piers it is labelled through MPAA_Region, the map from the
+         Includes_Region_ file loaded for the region set in Kodi. Earlier versions have no $MAP[] and show the MPAA label as it is -->
+    <include name="Info_Line_Caption_MPAA">
+        <definition>
+            <include content="Info_Line_Caption" condition="!$EXP[Exp_Kodi_IsPiers]">
+                <param name="visible">$PARAM[visible]</param>
+                <param name="label">$INFO[$PARAM[source].MPAA]</param>
+                <param name="caption">$PARAM[caption]</param>
+                <param name="tint">$PARAM[tint]</param>
+                <param name="min_width">$PARAM[min_width]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            </include>
+            <include content="Info_Line_Caption" condition="$EXP[Exp_Kodi_IsPiers]">
+                <param name="visible">$PARAM[visible]</param>
+                <param name="label">$MAP[MPAA_Region,$PARAM[source].MPAA]</param>
+                <param name="caption">$PARAM[caption]</param>
+                <param name="tint">$PARAM[tint]</param>
+                <param name="min_width">$PARAM[min_width]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            </include>
+        </definition>
+    </include>
+
     <!-- Caption label for Info_Line_Caption. top: offset from the line's centre -->
     <include name="Info_Line_Caption_Label">
         <definition>
@@ -580,10 +603,12 @@
         <param name="width">71</param>
         <param name="height">48</param>
         <param name="left">0</param>
+        <param name="align">center</param>
+        <param name="colordiffuse">white</param>
         <definition>
             <control type="image">
-                <texture background="true" fallback="$PARAM[fallback]">$PARAM[flag]</texture>
-                <aspectratio>keep</aspectratio>
+                <texture background="true" fallback="$PARAM[fallback]" colordiffuse="$PARAM[colordiffuse]">$PARAM[flag]</texture>
+                <aspectratio align="$PARAM[align]">keep</aspectratio>
                 <height>$PARAM[height]</height>
                 <width>$PARAM[width]</width>
                 <left>$PARAM[left]</left>
@@ -959,11 +984,12 @@
         </control>
     </include>
 
-    <!-- Star rating drawn straight on the info line. left: -10 after a divider, 0 when the stars follow a flag directly -->
+    <!-- Star rating drawn straight on the info line. left: -10 after a divider, 0 when the stars follow a flag directly.
+         colordiffuse: the full colour name, gold yellow_star for Flag style with colour ratings -->
     <include name="Info_Line_StarRating_Stars">
         <definition>
             <include content="Info_StarRating">
-                <param name="colordiffuse">$PARAM[colordiffuse]_90</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
                 <param name="rating">$PARAM[rating]</param>
                 <left>$PARAM[left]</left>
                 <height>44</height>
@@ -985,13 +1011,19 @@
                 <param name="visible">$PARAM[visible]</param>
             </include>
             <include content="Info_Line_StarRating_Stars" condition="!$PARAM[tags] + $PARAM[divider]">
-                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]_90</param>
                 <param name="rating">$PARAM[rating]</param>
                 <param name="visible">$PARAM[visible]</param>
                 <param name="left">-10</param>
             </include>
-            <include content="Info_Line_StarRating_Stars" condition="!$PARAM[tags] + !$PARAM[divider]">
-                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            <include content="Info_Line_StarRating_Stars" condition="!$PARAM[tags] + !$PARAM[divider] + !Skin.HasSetting(Ratings.EnableColor)">
+                <param name="colordiffuse">$PARAM[colordiffuse]_90</param>
+                <param name="rating">$PARAM[rating]</param>
+                <param name="visible">$PARAM[visible]</param>
+                <param name="left">-6</param>
+            </include>
+            <include content="Info_Line_StarRating_Stars" condition="!$PARAM[tags] + !$PARAM[divider] + Skin.HasSetting(Ratings.EnableColor)">
+                <param name="colordiffuse">yellow_star</param>
                 <param name="rating">$PARAM[rating]</param>
                 <param name="visible">$PARAM[visible]</param>
                 <param name="left">-6</param>

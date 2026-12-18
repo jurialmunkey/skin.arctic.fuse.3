@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
     <zorder>0</zorder>
-    <defaultcontrol always="true">11</defaultcontrol>
+    <defaultcontrol always="true">4000</defaultcontrol>
     <include>Animation_OSD_Dialog_WindowChange</include>
     <onload>SetProperty(TMDbHelper.WidgetContainer,11)</onload>
     <controls>
@@ -13,7 +13,7 @@
                 <right>view_pad</right>
                 <width>view_landscape_item_w</width>
                 <height>view_landscape_item_h</height>
-                <visible>Integer.IsEqual(Container(11).NumItems,0)</visible>
+                <visible>Integer.IsEqual(Container(11).NumItems,0) + $EXP[Exp_PVRChannelsOSD_NowPlaying]</visible>
                 <include>Object_ItemBack</include>
                 <control type="image">
                     <width>128</width>
@@ -24,29 +24,63 @@
                 </control>
             </control>
 
-            <!-- Episodes List -->
+            <!-- Now Playing Channels List -->
             <include content="List_Landscape_Row">
                 <param name="orientation">horizontal</param>
                 <param name="control">fixedlist</param>
                 <param name="id">11</param>
                 <include>OSD_List_Dimensions</include>
-                <onup>PreviousMenu</onup>
-                <ondown>4000</ondown>
+                <onup>4000</onup>
+                <visible>$EXP[Exp_PVRChannelsOSD_NowPlaying]</visible>
             </include>
 
-            <control type="button" id="4000">
-                <top>340</top>
-                <left>60</left>
-                <height>80</height>
-                <width>440</width>
-                <onup>11</onup>
-                <texturenofocus />
-                <onclick>NextChannelGroup</onclick>
-                <onclick>SetFocus(4000)</onclick>
-                <onright>NextChannelGroup</onright>
-                <onright>SetFocus(4000)</onright>
-                <onleft>PreviousChannelGroup</onleft>
-                <onleft>SetFocus(4000)</onleft>
+            <!-- Channel Group List -->
+            <include content="List_Landscape_Row">
+                <param name="orientation">horizontal</param>
+                <param name="control">fixedlist</param>
+                <param name="id">4001</param>
+                <content target="tvchannels">$INFO[Container(4000).ListItem.FolderPath]</content>
+                <include>OSD_List_Dimensions</include>
+                <onup>4000</onup>
+                <visible>!$EXP[Exp_PVRChannelsOSD_NowPlaying]</visible>
+                <include content="Animation_ConditionalFade">
+                    <param name="condition">Container(4001).IsUpdating</param>
+                </include>
+            </include>
+
+            <include content="Widget_Busy">
+                <param name="visible">Container(4001).IsUpdating + !$EXP[Exp_PVRChannelsOSD_NowPlaying]</param>
+                <param name="include">List_Landscape_Row</param>
+                <left>view_pad</left>
+                <top>-150</top>
+            </include>
+
+            <!-- Channel Group Selector -->
+            <control type="group">
+                <top>-140</top>
+                <height>40</height>
+                <control type="group">
+                    <left>view_pad</left>
+                    <include>View_Line_Divider</include>
+                </control>
+                <include content="Categories_Selector">
+                    <param name="id">4000</param>
+                    <param name="altfocusid">4000</param>
+                    <centertop>0</centertop>
+                    <height>80</height>
+                    <left>40</left>
+                    <onup>PreviousMenu</onup>
+                    <ondown condition="$EXP[Exp_PVRChannelsOSD_NowPlaying]">11</ondown>
+                    <ondown condition="!$EXP[Exp_PVRChannelsOSD_NowPlaying]">4001</ondown>
+                    <onclick condition="$EXP[Exp_PVRChannelsOSD_NowPlaying]">SetFocus(11)</onclick>
+                    <onclick condition="!$EXP[Exp_PVRChannelsOSD_NowPlaying]">SetFocus(4001)</onclick>
+                    <content>
+                        <item>
+                            <label>$LOCALIZE[31244]</label>
+                        </item>
+                    </content>
+                    <content>pvr://channels/tv/</content>
+                </include>
             </control>
 
             <!-- Playing Icon and Details -->
@@ -56,23 +90,15 @@
                 <param name="name">$INFO[VideoPlayer.ChannelGroup,$LOCALIZE[19141]: ,]</param>
                 <param name="text">$VAR[Label_Plot_C11]</param>
                 <param name="fallback_icon">-</param>
-                <param name="textcolor_top">main_fg_90</param>
-                <param name="textcolor_sub">main_fg_70</param>
-                <param name="visible">!Control.HasFocus(4000)</param>
+                <param name="visible">$EXP[Exp_PVRChannelsOSD_NowPlaying]</param>
             </include>
             <include content="OSD_Info_Tray">
-                <param name="icon">$INFO[Container(11).ListItem.Icon]</param>
-                <param name="role">$INFO[Container(11).ListItem.ChannelName]</param>
-                <param name="name">$INFO[VideoPlayer.ChannelGroup,$LOCALIZE[19141]: ,]</param>
-                <param name="text">$VAR[Label_Plot_C11]</param>
+                <param name="icon">$INFO[Container(4001).ListItem.Icon]</param>
+                <param name="role">$INFO[Container(4001).ListItem.ChannelName]</param>
+                <param name="name">$INFO[Container(4000).ListItem.Label,$LOCALIZE[19141]: ,]</param>
+                <param name="text">$INFO[Container(4001).ListItem.Plot]</param>
                 <param name="fallback_icon">-</param>
-                <param name="textcolor_top">$VAR[ColorSelected]</param>
-                <param name="textcolor_sub">$VAR[ColorSelected]</param>
-                <param name="visible">Control.HasFocus(4000)</param>
-            </include>
-
-            <include content="OSD_View_Line">
-                <param name="label">$LOCALIZE[31244]</param>
+                <param name="visible">!$EXP[Exp_PVRChannelsOSD_NowPlaying]</param>
             </include>
         </control>
     </controls>

@@ -144,9 +144,15 @@
         <param name="home_switcher">false</param>
         <param name="include_action">Object_Null</param>
         <param name="include_content">Object_Null</param>
+        <!-- Include drawn behind the list (Editorial's page: List_Editorial_Wall_Backing) -->
+        <param name="backing">Object_Null</param>
         <definition>
             <control type="group">
                 <height>1080</height>
+                <include content="$PARAM[backing]">
+                    <param name="id">$PARAM[id]</param>
+                    <param name="visible">$PARAM[visible]</param>
+                </include>
                 <include content="List_Wall_Panel">
                     <param name="id">$PARAM[id]</param>
                     <param name="include">$PARAM[include]</param>
@@ -515,6 +521,7 @@
                         <include content="Texture_FocusStyle">
                             <param name="directory">diffuse/circle</param>
                             <param name="texture">circle_120</param>
+                            <param name="axis">v</param>
                             <param name="border">0</param>
                         </include>
                     </control>
@@ -1131,7 +1138,9 @@
             <control type="group">
                 <visible>$PARAM[condition]</visible>
                 <include>Background_StartUp</include>
-                <control type="videowindow" />
+                <control type="videowindow">
+                    <visible>[!String.IsEmpty(Skin.String(Startup.VideoPath)) + Player.HasVideo + String.IsEqual(Skin.String(Startup.VideoPath),Player.FileNameAndPath)]</visible>
+                </control>
                 <include>Object_StartUp_Weather</include>
                 <control type="group">
                     <include>Animation_StartUp_Offset</include>
@@ -1192,7 +1201,7 @@
     <include name="Hub_LiveTV_Window">
         <definition>
             <include content="Object_Hidden_List">
-                <param name="id">509</param>
+                <param name="id">308</param>
                 <content>pvr://channels/tv/</content>
             </include>
             <include content="Hub_Prefab_Window">
