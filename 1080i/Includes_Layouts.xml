@@ -2878,44 +2878,102 @@
         </definition>
     </include>
 
-    <!-- Title over detail. Placed beside the tag and value labels in one group, so Kodi pairs them with those right aligned labels and shortens the title or detail only where they meet -->
-    <include name="Layout_StreamRow_Text">
-        <param name="selected">false</param>
-        <param name="left">0</param>
-        <param name="visible">true</param>
+    <!-- Stream card top row: the language flag with the radio circle at the right edge. Custom items show their icon instead -->
+    <include name="Layout_StreamCard_Badge">
         <definition>
-            <control type="label">
-                <include condition="$PARAM[selected]">Color_SelectedText</include>
-                <!-- Rows without a detail line centre their title -->
-                <animation effect="slide" end="0,15" condition="[!String.IsEmpty(ListItem.Property(slider)) + String.IsEmpty(ListItem.Property(detail))] | [String.IsEmpty(ListItem.Property(slider)) + String.IsEmpty(ListItem.Label2)]">Conditional</animation>
-                <left>$PARAM[left]</left>
-                <right>0</right>
-                <top>10</top>
-                <height>30</height>
-                <aligny>center</aligny>
-                <font>font_main_bold</font>
-                <textcolor>$PARAM[fg]_100</textcolor>
-                <label>$VAR[Label_StreamLanguage]</label>
-                <visible>$PARAM[visible]</visible>
-            </control>
-            <control type="label">
-                <include condition="$PARAM[selected]">Color_SelectedText</include>
-                <left>$PARAM[left]</left>
-                <right>0</right>
-                <top>40</top>
-                <height>30</height>
-                <aligny>center</aligny>
-                <font>font_tiny</font>
-                <textcolor>$PARAM[fg]_70</textcolor>
-                <label>$VAR[Label_StreamRow_Detail]</label>
-                <visible>$PARAM[visible]</visible>
+            <control type="group">
+                <height>60</height>
+                <control type="group">
+                    <visible>$EXP[Exp_StreamRow_IsStream]</visible>
+                    <control type="image">
+                        <width>90</width>
+                        <aspectratio align="left">keep</aspectratio>
+                        <texture fallback="flags/color/language/unk.png">$INFO[ListItem.Property(language),flags/color/language/,.png]</texture>
+                    </control>
+                    <control type="group">
+                        <right>14</right>
+                        <width>0</width>
+                        <include content="Part_List_Checkmark" condition="$PARAM[selected]">
+                            <param name="colordiffuse_off">$VAR[ColorSelected]</param>
+                            <param name="colordiffuse_on">$VAR[ColorSelected]</param>
+                            <param name="selected">[!String.IsEmpty(ListItem.Property(iscurrent)) + $PARAM[misc]]</param>
+                        </include>
+                        <include content="Part_List_Checkmark" condition="!$PARAM[selected]">
+                            <param name="colordiffuse_off">main_fg_70</param>
+                            <param name="colordiffuse_on">main_fg_100</param>
+                            <param name="selected">[!String.IsEmpty(ListItem.Property(iscurrent)) + $PARAM[misc]]</param>
+                        </include>
+                    </control>
+                </control>
+                <control type="image">
+                    <left>-10</left>
+                    <width>60</width>
+                    <aspectratio align="left">keep</aspectratio>
+                    <include condition="$PARAM[selected]">Color_SelectedImage</include>
+                    <colordiffuse>main_fg_90</colordiffuse>
+                    <texture>$INFO[ListItem.Icon]</texture>
+                    <visible>!$EXP[Exp_StreamRow_IsStream]</visible>
+                </control>
             </control>
         </definition>
     </include>
 
-    <!-- Player stream row: tick, flag or icon, title over the detail, and stream tags or the value on the right.
+    <!-- Stream card stats, in the Process_Stat style of the player process info cards.
+         Streams show their title, then codec and channels on the bottom row. Custom items show their value, then their detail, each under the label the item sets in its valuelabel and detaillabel properties -->
+    <include name="Layout_StreamCard_Stats">
+        <definition>
+            <include content="Process_Stat">
+                <param name="label">$LOCALIZE[369]</param>
+                <param name="value">$INFO[ListItem.Label2]</param>
+                <param name="info">ListItem.Label2</param>
+                <param name="selected">$PARAM[selected]</param>
+                <top>150</top>
+                <height>50</height>
+                <visible>$EXP[Exp_StreamRow_IsStream]</visible>
+            </include>
+            <include content="Process_Stat">
+                <param name="label">$LOCALIZE[21446]</param>
+                <param name="value">$VAR[Label_ListItem_StreamCodec]</param>
+                <param name="info">ListItem.Property(codec)</param>
+                <param name="selected">$PARAM[selected]</param>
+                <bottom>0</bottom>
+                <height>50</height>
+                <visible>$EXP[Exp_StreamRow_IsStream]</visible>
+            </include>
+            <include content="Process_Stat">
+                <param name="label">$LOCALIZE[14301]</param>
+                <param name="value">$VAR[Label_ListItem_StreamChannels]</param>
+                <param name="info">ListItem.Property(channels)</param>
+                <param name="align">right</param>
+                <param name="selected">$PARAM[selected]</param>
+                <bottom>0</bottom>
+                <height>50</height>
+                <visible>$EXP[Exp_StreamRow_IsStream]</visible>
+            </include>
+            <include content="Process_Stat">
+                <param name="label">$INFO[ListItem.Property(valuelabel)]</param>
+                <param name="value">$INFO[ListItem.Label]</param>
+                <param name="info">ListItem.Label</param>
+                <param name="selected">$PARAM[selected]</param>
+                <top>150</top>
+                <height>50</height>
+                <visible>!$EXP[Exp_StreamRow_IsStream]</visible>
+            </include>
+            <include content="Process_Stat">
+                <param name="label">$INFO[ListItem.Property(detaillabel)]</param>
+                <param name="value">$INFO[ListItem.Property(detail)]</param>
+                <param name="info">ListItem.Property(detail)</param>
+                <param name="selected">$PARAM[selected]</param>
+                <bottom>0</bottom>
+                <height>50</height>
+                <visible>!$EXP[Exp_StreamRow_IsStream]</visible>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Player stream card at poster height: flag and radio circle or the item's icon, the title with the status tags over a divider, then stats. Backed and highlighted like the player process info cards.
          misc: condition that the current stream is switched on (subtitles can be off) -->
-    <include name="Layout_StreamRow">
+    <include name="Layout_StreamCard">
         <param name="selected">false</param>
         <param name="misc">true</param>
         <definition>
@@ -2923,79 +2981,63 @@
                 <width>$PARAM[item_w]</width>
                 <height>$PARAM[item_h]</height>
 
+                <include content="Object_ItemBack">
+                    <param name="selected">$PARAM[selected]</param>
+                </include>
                 <include content="Object_Control" condition="$PARAM[selected]">
                     <param name="control">image</param>
-                    <include>Texture_Menu_Highlight_H</include>
+                    <include content="Texture_Box_Highlight_V">
+                        <param name="variant">-backing</param>
+                    </include>
                 </include>
 
-                <!-- Stream rows show a radio circle and flag. Custom rows put their icon in the radio's place -->
                 <control type="group">
-                    <left>60</left>
-                    <width>0</width>
-                    <visible>$EXP[Exp_StreamRow_IsStream]</visible>
-                    <include content="Part_List_Checkmark" condition="$PARAM[selected]">
-                        <param name="colordiffuse_off">$VAR[ColorSelected]</param>
-                        <param name="colordiffuse_on">$VAR[ColorSelected]</param>
-                        <param name="selected">[!String.IsEmpty(ListItem.Property(iscurrent)) + $PARAM[misc]]</param>
-                    </include>
-                    <include content="Part_List_Checkmark" condition="!$PARAM[selected]">
-                        <param name="colordiffuse_off">$PARAM[fg]_70</param>
-                        <param name="colordiffuse_on">$PARAM[fg]_100</param>
-                        <param name="selected">[!String.IsEmpty(ListItem.Property(iscurrent)) + $PARAM[misc]]</param>
-                    </include>
-                </control>
-
-                <control type="image">
-                    <left>90</left>
-                    <centertop>50%</centertop>
-                    <width>60</width>
-                    <height>40</height>
-                    <aspectratio>keep</aspectratio>
-                    <texture fallback="flags/color/language/unk.png">$INFO[ListItem.Property(language),flags/color/language/,.png]</texture>
-                    <visible>$EXP[Exp_StreamRow_IsStream]</visible>
-                </control>
-                <control type="image">
-                    <include condition="$PARAM[selected]">Color_SelectedImage</include>
-                    <left>40</left>
-                    <centertop>50%</centertop>
-                    <width>40</width>
-                    <height>40</height>
-                    <bordersize>-8</bordersize>
-                    <aspectratio>keep</aspectratio>
-                    <colordiffuse>$PARAM[fg]_100</colordiffuse>
-                    <texture>$INFO[ListItem.Icon]</texture>
-                    <visible>!$EXP[Exp_StreamRow_IsStream]</visible>
-                </control>
-
-                <!-- Text, tags and the slider value share one group level. Custom rows have no flag, so their text starts in its space -->
-                <include content="Object_Tags">
-                    <param name="textcolor">$PARAM[fg]_90</param>
-                    <param name="label">$VAR[Label_StreamRow_Tags]</param>
-                    <param name="selected">$PARAM[selected]</param>
-                    <param name="align">right</param>
-                    <left>100</left>
-                    <right>40</right>
-                    <include content="Layout_StreamRow_Text">
-                        <param name="fg">$PARAM[fg]</param>
+                    <left>30</left>
+                    <right>30</right>
+                    <top>20</top>
+                    <bottom>20</bottom>
+                    <include content="Layout_StreamCard_Badge">
                         <param name="selected">$PARAM[selected]</param>
-                        <param name="left">60</param>
-                        <param name="visible">$EXP[Exp_StreamRow_IsStream]</param>
-                    </include>
-                    <include content="Layout_StreamRow_Text">
-                        <param name="fg">$PARAM[fg]</param>
-                        <param name="selected">$PARAM[selected]</param>
-                        <param name="visible">!$EXP[Exp_StreamRow_IsStream]</param>
+                        <param name="misc">$PARAM[misc]</param>
                     </include>
                     <control type="label">
+                        <top>70</top>
+                        <height>40</height>
+                        <font>font_midi_bold</font>
                         <include condition="$PARAM[selected]">Color_SelectedText</include>
-                        <align>right</align>
-                        <aligny>center</aligny>
-                        <font>font_main_bold</font>
-                        <textcolor>$PARAM[fg]_100</textcolor>
-                        <label>$INFO[ListItem.Label]</label>
-                        <visible>!String.IsEmpty(ListItem.Property(slider))</visible>
+                        <textcolor>main_fg_100</textcolor>
+                        <label>$VAR[Label_StreamCard_Title]</label>
                     </control>
-                </include>
+                    <!-- Streams put their status tags beside the short language code. Custom items put their own tags on the bottom row -->
+                    <include content="Object_Tags">
+                        <param name="label">$VAR[Label_StreamRow_Status]</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="align">right</param>
+                        <top>70</top>
+                        <height>40</height>
+                        <visible>$EXP[Exp_StreamRow_IsStream]</visible>
+                    </include>
+                    <include content="Object_Tags">
+                        <param name="label">$INFO[ListItem.Property(tags)]</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="align">right</param>
+                        <bottom>0</bottom>
+                        <height>50</height>
+                        <visible>!$EXP[Exp_StreamRow_IsStream]</visible>
+                    </include>
+                    <control type="image">
+                        <top>120</top>
+                        <height>1</height>
+                        <include content="Color_SelectedImage" condition="$PARAM[selected]">
+                            <param name="variant">_30</param>
+                        </include>
+                        <colordiffuse>main_fg_12</colordiffuse>
+                        <texture>common/white.png</texture>
+                    </control>
+                    <include content="Layout_StreamCard_Stats">
+                        <param name="selected">$PARAM[selected]</param>
+                    </include>
+                </control>
             </control>
         </definition>
     </include>

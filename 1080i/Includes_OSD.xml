@@ -309,7 +309,7 @@
         <control type="group">
             <include>Animation_OSD_Fullscreen_Change</include>
             <visible>Window.IsActive(DialogSeekBar.xml) | Window.IsVisible(1152)</visible>
-            <visible>Window.IsActive(1140) | Window.IsActive(1141) | Window.IsActive(1142) | Window.IsActive(1145) | Window.IsVisible(videobookmarks) | Window.IsVisible(DialogPlayerProcessInfo.xml) | Window.IsVisible(pvrosdguide) | Window.IsVisible(pvrosdchannels) | Window.IsVisible(1152) | Window.IsActive(script-upnext-stillwatching.xml) | Window.IsActive(script-upnext-upnext.xml) | Window.IsActive(script-jellyfin-skip.xml)</visible>
+            <visible>Window.IsActive(1140) | Window.IsActive(1141) | Window.IsActive(1142) | $EXP[Exp_OSD_CardDialog] | Window.IsVisible(videobookmarks) | Window.IsVisible(DialogPlayerProcessInfo.xml) | Window.IsVisible(pvrosdguide) | Window.IsVisible(pvrosdchannels) | Window.IsVisible(1152) | Window.IsActive(script-upnext-stillwatching.xml) | Window.IsActive(script-upnext-upnext.xml) | Window.IsActive(script-jellyfin-skip.xml)</visible>
             <include content="OSD_BackgroundFade_Bottom">
                 <param name="height">0</param>
             </include>
@@ -355,30 +355,6 @@
         </control>
     </include>
 
-    <!-- Small label above the list with its item count. list: the list's control id -->
-    <include name="OSD_Heading">
-        <definition>
-            <control type="label">
-                <top>120</top>
-                <height>40</height>
-                <align>right</align>
-                <font>font_hint_bold</font>
-                <textcolor>main_fg_50</textcolor>
-                <label>$INFO[Container($PARAM[list]).NumItems,, $LOCALIZE[31022]]</label>
-            </control>
-        </definition>
-    </include>
-
-    <include name="OSD_Scrollbar">
-        <definition>
-            <include content="Part_Scrollbar">
-                <param name="id">$PARAM[id]</param>
-                <nested />
-                <texturesliderbar colordiffuse="main_fg_30" border="4">scrollbar/scrollv_line.png</texturesliderbar>
-            </include>
-        </definition>
-    </include>
-
     <include name="OSD_Spotlight">
         <param name="label" />
         <param name="hint">&#9650;&#9660;  $LOCALIZE[424]</param>
@@ -386,13 +362,13 @@
             <control type="group">
                 <bottom>300</bottom>
                 <height>180</height>
-                <control type="image">
+                <!-- <control type="image">
                     <top>0</top>
                     <right>0</right>
                     <width>80</width>
                     <height>2</height>
                     <texture colordiffuse="main_fg_30">common/white.png</texture>
-                </control>
+                </control> -->
                 <control type="label" id="$PARAM[id]">
                     <top>20</top>
                     <height>120</height>
@@ -413,205 +389,92 @@
         </definition>
     </include>
 
-    <include name="OSD_Stream_Row">
+    <!-- Stream cards at poster height under a right aligned view line, above the OSD controls and seekbar. The view line sits where the other OSD dialogs put theirs. Spans the screen from the caller's view_pad group.
+         The list shows four cards against the right view_pad edge and slides right when there are fewer, so the cards stay right aligned.
+         The list is 20px larger than the cards on each side so their shadows are not clipped without showing the shadow of the next card; arrows in the margins show there are more cards to either side -->
+    <include name="OSD_Stream_Cards">
         <param name="enabled">true</param>
-        <param name="onleft">noop</param>
-        <param name="onright">noop</param>
-        <param name="scrollbar">61</param>
-        <param name="visible_animation">true</param>
         <definition>
-            <visible>!$EXP[Exp_OSD_StreamCovered]</visible>
+            <left>-view_pad</left>
+            <right>-view_pad</right>
+            <bottom>240</bottom>
+            <height>view_poster_item_h</height>
+            <visible>!$EXP[Exp_OSD_StreamCovered] + !$EXP[Exp_OSD_SliderVisible]</visible>
             <include content="Animation_SlideIn_Dialog">
-                <param name="visible_condition">$PARAM[visible_animation]</param>
+                <param name="posy">48</param>
+                <param name="windowopen_condition">!$EXP[Exp_OSD_CardSwitch]</param>
             </include>
-            <animation effect="fade" start="100" end="0" condition="Integer.IsEqual(Container($PARAM[id]).NumItems,0)">Conditional</animation>
-
-            <control type="group">
-                <include content="OSD_Stream_ListSlide">
-                    <param name="id">$PARAM[id]</param>
-                </include>
-                <include content="OSD_Heading">
-                    <param name="list">$PARAM[id]</param>
-                </include>
-            </control>
-
-            <include content="OSD_Stream_List">
-                <param name="id">$PARAM[id]</param>
-                <param name="enabled">$PARAM[enabled]</param>
-                <param name="fg">main_fg</param>
-                <right>-40</right>
-                <width>osd_streamrow_w</width>
-                <top>180</top>
-                <height>400</height>
-                <pagecontrol>$PARAM[scrollbar]</pagecontrol>
-                <ondown>$PARAM[buttonid]</ondown>
-                <onup>noop</onup>
-                <onleft>$PARAM[onleft]</onleft>
-                <onright>$PARAM[onright]</onright>
-                <include content="OSD_Stream_ListSlide">
-                    <param name="id">$PARAM[id]</param>
-                </include>
-                <nested />
+            <include content="OSD_View_Line">
+                <param name="label">$PARAM[label]</param>
+                <param name="top">-70</param>
+                <param name="align">right</param>
             </include>
-
-            <include content="OSD_Scrollbar">
-                <param name="id">$PARAM[scrollbar]</param>
-                <top>180</top>
-                <bottom>500</bottom>
-                <centerright>-60</centerright>
-            </include>
-        </definition>
-    </include>
-
-    <!-- Kept out of the list's group with no Visible animation, so it stays put when a slider opens and the slider shows the same spotlight in its place -->
-    <include name="OSD_Stream_Spotlight">
-        <param name="hint">&#9650;&#9660;  $LOCALIZE[424]</param>
-        <definition>
-            <control type="group">
-                <visible>!$EXP[Exp_OSD_StreamCovered] + !$EXP[Exp_OSD_SliderVisible]</visible>
-                <include content="Animation_SlideIn_Dialog">
-                    <param name="visible_condition">false</param>
-                </include>
-                <include content="OSD_Spotlight">
-                    <param name="id">0</param>
-                    <param name="label">$PARAM[header]</param>
-                    <param name="hint">$PARAM[hint]</param>
-                </include>
-            </control>
-        </definition>
-    </include>
-
-    <!-- Short lists sit one 80px row lower for each row under five, so they end just above the spotlight -->
-    <include name="OSD_Stream_ListSlide">
-        <definition>
-            <animation effect="slide" end="0,320" condition="Integer.IsEqual(Container($PARAM[id]).NumItems,1)">Conditional</animation>
-            <animation effect="slide" end="0,240" condition="Integer.IsEqual(Container($PARAM[id]).NumItems,2)">Conditional</animation>
-            <animation effect="slide" end="0,160" condition="Integer.IsEqual(Container($PARAM[id]).NumItems,3)">Conditional</animation>
-            <animation effect="slide" end="0,80" condition="Integer.IsEqual(Container($PARAM[id]).NumItems,4)">Conditional</animation>
-        </definition>
-    </include>
-
-    <include name="OSD_Stream_List">
-        <definition>
             <include content="List_Core">
-                <param name="orientation">vertical</param>
                 <param name="id">$PARAM[id]</param>
-                <param name="item_w">osd_streamrow_w</param>
-                <param name="item_h">osd_streamrow_h</param>
-                <param name="itemlayout_w">osd_streamrow_w</param>
-                <param name="itemlayout_h">osd_streamrow_h</param>
-                <param name="itemlayout_include">Layout_StreamRow</param>
-                <param name="offset_x">0</param>
-                <param name="offset_y">0</param>
+                <param name="item_w">320</param>
+                <param name="item_h">view_poster_item_h</param>
+                <param name="itemlayout_w">360</param>
+                <param name="itemlayout_h">350</param>
+                <param name="itemlayout_include">Layout_StreamCard</param>
+                <param name="offset_x">20</param>
+                <param name="offset_y">20</param>
                 <param name="misc">$PARAM[enabled]</param>
                 <param name="preloaditems">0</param>
-                <param name="fg">$PARAM[fg]</param>
-                <nested />
-            </include>
-        </definition>
-    </include>
-
-    <include name="OSD_Stream_Popup">
-        <param name="enabled">true</param>
-        <definition>
-            <right>-view_pad</right>
-            <width>920</width>
-            <bottom>200</bottom>
-            <height>600</height>
-            <visible>!$EXP[Exp_OSD_StreamCovered] + !$EXP[Exp_OSD_SliderVisible]</visible>
-            <include>Animation_SlideIn_Dialog</include>
-            <include content="OSD_Stream_Popup_Background">
-                <param name="arrow">$PARAM[arrow]</param>
-                <param name="id">$PARAM[id]</param>
-            </include>
-            <include content="OSD_Stream_List">
-                <param name="id">$PARAM[id]</param>
-                <param name="enabled">$PARAM[enabled]</param>
-                <param name="fg">dialog_fg</param>
-                <left>60</left>
+                <include content="Animation_List_AlignRight">
+                    <param name="id">$PARAM[id]</param>
+                    <param name="item_w">360</param>
+                </include>
                 <right>60</right>
-                <top>60</top>
-                <bottom>60</bottom>
-                <pagecontrol>61</pagecontrol>
+                <width>1440</width>
+                <top>-20</top>
+                <bottom>-20</bottom>
                 <ondown>$PARAM[buttonid]</ondown>
                 <onup>$PARAM[buttonid]</onup>
                 <onback>$PARAM[buttonid]</onback>
-                <onleft>$PARAM[buttonid]</onleft>
-                <onright condition="Control.IsVisible(61)">61</onright>
-                <onright condition="!Control.IsVisible(61)">$PARAM[buttonid]</onright>
-                <include content="OSD_Stream_Popup_Slide">
-                    <param name="id">$PARAM[id]</param>
-                </include>
                 <nested />
             </include>
-            <include content="Part_Scrollbar">
-                <param name="id">61</param>
-                <centerright>40</centerright>
-                <top>60</top>
-                <bottom>60</bottom>
-                <onleft>$PARAM[id]</onleft>
-                <onright>$PARAM[buttonid]</onright>
-                <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,6)</visible>
+            <include content="OSD_Cards_Arrows">
+                <param name="id">$PARAM[id]</param>
+                <param name="right">view_pad</param>
             </include>
         </definition>
     </include>
 
-    <include name="OSD_Stream_Popup_Background">
+    <!-- Shows there are more cards on one side of a card list or grouplist -->
+    <include name="OSD_Cards_Arrow">
+        <control type="image">
+            <nested />
+            <centertop>50%</centertop>
+            <width>20</width>
+            <height>40</height>
+            <aspectratio>keep</aspectratio>
+            <texture colordiffuse="main_fg_70" flipx="$PARAM[flipx]">arrows/arrow-240.png</texture>
+            <visible>$PARAM[visible]</visible>
+        </control>
+    </include>
+
+    <!-- Arrows in the margins either side of the cards, which span the width of four stream cards against the right edge -->
+    <include name="OSD_Cards_Arrows">
+        <param name="right">0</param>
         <definition>
             <control type="group">
-                <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,5)</visible>
-                <top>0</top>
-                <include>Part_Background_Panel</include>
-            </control>
-            <control type="group">
-                <visible>Integer.IsEqual(Container($PARAM[id]).NumItems,5)</visible>
-                <top>80</top>
-                <include>Part_Background_Panel</include>
-            </control>
-            <control type="group">
-                <visible>Integer.IsEqual(Container($PARAM[id]).NumItems,4)</visible>
-                <top>160</top>
-                <include>Part_Background_Panel</include>
-            </control>
-            <control type="group">
-                <visible>Integer.IsEqual(Container($PARAM[id]).NumItems,3)</visible>
-                <top>240</top>
-                <include>Part_Background_Panel</include>
-            </control>
-            <control type="group">
-                <visible>Integer.IsEqual(Container($PARAM[id]).NumItems,2)</visible>
-                <top>320</top>
-                <include>Part_Background_Panel</include>
-            </control>
-            <control type="group">
-                <visible>Integer.IsEqual(Container($PARAM[id]).NumItems,1)</visible>
-                <top>400</top>
-                <include>Part_Background_Panel</include>
-            </control>
-            <control type="group">
-                <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
-                <include content="Dimension_Padding">
-                    <param name="pad">40</param>
+                <right>$PARAM[right]</right>
+                <width>1400</width>
+                <include content="OSD_Cards_Arrow">
+                    <param name="flipx">true</param>
+                    <param name="visible">Container($PARAM[id]).HasPrevious</param>
+                    <centerleft>-40</centerleft>
                 </include>
-                <include content="Part_Background_Arrow">
-                    <param name="edge">bottom</param>
-                    <param name="arrow">bottom-$PARAM[arrow]</param>
+                <include content="OSD_Cards_Arrow">
+                    <param name="flipx">false</param>
+                    <param name="visible">Container($PARAM[id]).HasNext</param>
+                    <centerright>-40</centerright>
                 </include>
             </control>
         </definition>
     </include>
 
-    <include name="OSD_Stream_Popup_Slide">
-        <definition>
-            <animation effect="slide" end="0,400" condition="Integer.IsEqual(Container($PARAM[id]).NumItems,1)">Conditional</animation>
-            <animation effect="slide" end="0,320" condition="Integer.IsEqual(Container($PARAM[id]).NumItems,2)">Conditional</animation>
-            <animation effect="slide" end="0,240" condition="Integer.IsEqual(Container($PARAM[id]).NumItems,3)">Conditional</animation>
-            <animation effect="slide" end="0,160" condition="Integer.IsEqual(Container($PARAM[id]).NumItems,4)">Conditional</animation>
-            <animation effect="slide" end="0,80" condition="Integer.IsEqual(Container($PARAM[id]).NumItems,5)">Conditional</animation>
-        </definition>
-    </include>
-
-    <!-- Download row after the offset row, opening Kodi's subtitle search -->
+    <!-- Download card after the offset card, opening Kodi's subtitle search -->
     <include name="OSD_Stream_DownloadRow">
         <content>
             <item>
@@ -630,18 +493,19 @@
         <param name="download">false</param>
         <definition>
             <control type="group">
-                <include content="OSD_Stream_Popup">
-                    <param name="arrow">$PARAM[arrow]</param>
+                <include content="OSD_Stream_Cards">
+                    <param name="label">$PARAM[label]</param>
                     <param name="id">$PARAM[id]</param>
                     <param name="buttonid">$PARAM[buttonid]</param>
                     <param name="enabled">$PARAM[enabled]</param>
                     <content>plugin://script.skinvariables?info=get_player_streams&amp;stream_type=$PARAM[stream_type]&amp;reload=$INFO[Window.Property(UID)]</content>
-                    <!-- Offset row after the streams. The list's own onclick overrides item onclicks, so the row names its slider action in a property instead -->
+                    <!-- Offset card after the streams. The list's own onclick overrides item onclicks, so the card names its slider action in a property instead -->
                     <content>
                         <item>
                             <label>$INFO[Container($PARAM[id]1).ListItem.Label]</label>
                             <label2>$PARAM[slider_header]</label2>
                             <icon>special://skin/extras/icons/stopwatch.png</icon>
+                            <property name="valuelabel">$LOCALIZE[303]</property>
                             <property name="slider">$PARAM[slider]</property>
                             <visible>$PARAM[enabled]</visible>
                         </item>
@@ -652,7 +516,7 @@
                     <onclick condition="$PARAM[toggle] + !String.IsEmpty(ListItem.Property(iscurrent))">Action(ShowSubtitles)</onclick>
                     <onclick condition="![$PARAM[toggle] + !String.IsEmpty(ListItem.Property(iscurrent))] + String.IsEmpty(ListItem.Property(slider)) + String.IsEmpty(ListItem.Property(window))">Runscript(script.skinvariables,$PARAM[method]=$INFO[ListItem.Property(index)],reload_property=UID)</onclick>
                 </include>
-                <!-- The offset row's value: the delay in milliseconds, for example "+100 ms" -->
+                <!-- The offset card's value: the delay in milliseconds, for example "+100 ms" -->
                 <include content="Object_Hidden_List">
                     <param name="id">$PARAM[id]1</param>
                     <content>plugin://script.skinvariables?info=get_delay_label&amp;value=$INFO[$PARAM[slider_value]]</content>
@@ -675,9 +539,11 @@
         <param name="icon_colordiffuse">main_fg_70</param>
         <param name="iconoffset_condition">false</param>
         <param name="itemgap_mod">-</param>
+        <param name="hidden">false</param>
         <definition>
             <control type="group" id="$PARAM[groupid]">
                 <animation effect="fade" start="100" end="30" condition="!Control.IsEnabled($PARAM[id])" reversible="false">Conditional</animation>
+                <animation effect="fade" start="100" end="0" time="0" condition="$PARAM[hidden]">Conditional</animation>
                 <left>$PARAM[itemgap_mod]$PARAM[itemgap]</left>
                 <width>0</width>
                 <control type="group">
@@ -1183,8 +1049,11 @@
     </include>
 
     <include name="OSD_HideControls">
-        <animation effect="fade" time="200" start="100" end="0" condition="$EXP[Exp_OSD_HideControls]" reversible="false">Conditional</animation>
-        <animation effect="fade" time="200" delay="200" end="100" start="0" condition="!$EXP[Exp_OSD_HideControls]" reversible="false">Conditional</animation>
+        <param name="condition">$EXP[Exp_OSD_HideControls]</param>
+        <definition>
+            <animation effect="fade" time="200" start="100" end="0" condition="$PARAM[condition]" reversible="false">Conditional</animation>
+            <animation effect="fade" time="200" delay="200" end="100" start="0" condition="![$PARAM[condition]]" reversible="false">Conditional</animation>
+        </definition>
     </include>
 
     <include name="OSD_CloseOnMouseOver">
@@ -1227,7 +1096,8 @@
         </control>
     </include>
 
-    <!-- Close this dialog and focus the corresponding VideoOSD button. -->
+    <!-- Close this dialog, then OSD_CustomDialog_FocusHandover focuses the corresponding VideoOSD button.
+         Focus waits for the unload: while the close animation runs, SetFocus still lands in this dialog and refocusing this button would close again in a loop -->
     <include name="OSD_CustomDialog_FakeButton">
         <definition>
             <control type="button" id="600$PARAM[id]">
@@ -1236,10 +1106,24 @@
                 <texturenofocus />
                 <font />
                 <label />
+                <onfocus>SetProperty(OSD.FocusOnClose,600$PARAM[id],Home)</onfocus>
                 <onfocus>Close</onfocus>
-                <onfocus>SetFocus(600$PARAM[id])</onfocus>
             </control>
         </definition>
+    </include>
+
+    <!-- Window level in every dialog using OSD_CustomDialog_GroupList. Onunload runs after the close animation, once the dialog has left the dialog stack.
+         The next dialog clears the property on load, so it is still set when that dialog opens (see Exp_OSD_CardSwitch) -->
+    <include name="OSD_CustomDialog_FocusHandover">
+        <onload>ClearProperty(OSD.FocusOnClose,Home)</onload>
+        <onunload condition="!String.IsEmpty(Window(Home).Property(OSD.FocusOnClose))">SetFocus($INFO[Window(Home).Property(OSD.FocusOnClose)])</onunload>
+    </include>
+
+    <!-- Moves the stream list to the current stream when the selector opens, or to the start while the streams are still loading, then hands focus back to the selector's button -->
+    <include name="OSD_Stream_Selector_OnLoad">
+        <onload condition="!String.IsEmpty(Container($PARAM[id]2).ListItem.Label)">SetFocus($PARAM[id],$INFO[Container($PARAM[id]2).ListItem.Label],absolute)</onload>
+        <onload condition="String.IsEmpty(Container($PARAM[id]2).ListItem.Label)">SetFocus($PARAM[id],0,absolute)</onload>
+        <onload>SetFocus($PARAM[buttonid])</onload>
     </include>
 
     <include name="OSD_CustomDialog_RealButton">
