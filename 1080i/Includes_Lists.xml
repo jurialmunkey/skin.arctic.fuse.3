@@ -349,12 +349,13 @@
         </definition>
     </include>
 
-    <!-- Gallery: a double height landscape card (Layout_Card with Gallery artwork) filling the row, 1 per row -->
+    <!-- Gallery: a double height landscape card (Layout_Card with Gallery artwork) filling the row, 1 per row. Editorial reuses it with its own artwork -->
     <!-- Its hitrect is kept before nested so it takes priority over the widget's poster height hitrect -->
     <include name="List_Gallery_Row">
         <param name="control">fixedlist</param>
         <param name="orientation">horizontal</param>
         <param name="artwork">Layout_Gallery_Artwork</param>
+        <param name="itemback">Object_ItemBack</param>
         <param name="diffuse">diffuse/gallery_w1760_h750.png</param>
         <definition>
             <include content="List_Core">
@@ -367,6 +368,7 @@
                 <param name="itemlayout_h">view_gallery_itemlayout_h</param>
                 <param name="itemlayout_include">Layout_Card</param>
                 <param name="artwork">$PARAM[artwork]</param>
+                <param name="itemback">$PARAM[itemback]</param>
                 <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="offset_y">$PARAM[offset_y]</param>
                 <param name="offset_x">$PARAM[offset_x]</param>
@@ -382,6 +384,66 @@
                 <nested />
                 <include>List_Banner_Row_Movement</include>
             </include>
+        </definition>
+    </include>
+
+    <!-- Editorial: the Gallery row with the magazine page artwork, its fanart masked to the right of the seam -->
+    <include name="List_Editorial_Row">
+        <include content="List_Gallery_Row">
+            <param name="id">$PARAM[id]</param>
+            <param name="offset_x">$PARAM[offset_x]</param>
+            <param name="offset_y">$PARAM[offset_y]</param>
+            <param name="icon">$PARAM[icon]</param>
+            <param name="artwork">Layout_Editorial_Artwork</param>
+            <!-- No translucent card fill over the dialog background page behind the list; the page draws the card's shadow -->
+            <param name="itemback">Object_Null</param>
+            <param name="diffuse">diffuse/editorial_w1060_h750.png</param>
+            <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
+            <param name="hidden_button">$PARAM[hidden_button]</param>
+            <nested />
+        </include>
+    </include>
+
+    <!-- Editorial: the dialog background page behind the cards, drawn in the widget label group so it sits behind the list.
+         The item layouts get the focused item's properties a frame late, so the page lives outside them and follows the list instead.
+         Kodi flags a move for one frame, so each slide rests at no offset and restarts from a card's width away when the flag resets it,
+         following the list's scroll. The neighbour pages carry the outgoing card and back the cards peeking in at the screen edges -->
+    <include name="List_Editorial_Row_Backing">
+        <control type="group">
+            <top>view_editorial_backing_t</top>
+            <width>view_banner_item_w</width>
+            <height>view_gallery_item_h</height>
+            <visible>!Integer.IsEqual(Container($PARAM[id]).NumItems,0)</visible>
+            <animation effect="slide" start="view_banner_itemlayout_w" end="0" time="400" tween="quadratic" easing="out" reversible="false" condition="!Container($PARAM[id]).OnNext">Conditional</animation>
+            <animation effect="slide" start="-view_banner_itemlayout_w" end="0" time="400" tween="quadratic" easing="out" reversible="false" condition="!Container($PARAM[id]).OnPrevious">Conditional</animation>
+            <include content="List_Editorial_Row_Backing_Page">
+                <param name="left">-view_banner_itemlayout_w</param>
+                <param name="visible">!String.IsEmpty(Container($PARAM[id]).ListItemNoWrap(-1).Label)</param>
+            </include>
+            <include content="List_Editorial_Row_Backing_Page" />
+            <include content="List_Editorial_Row_Backing_Page">
+                <param name="left">view_banner_itemlayout_w</param>
+                <param name="visible">!String.IsEmpty(Container($PARAM[id]).ListItemNoWrap(1).Label)</param>
+            </include>
+        </control>
+    </include>
+
+    <!-- One card's page: the dialog background with glass and shadow, like the artwork side of the context menu and plot dialogs.
+         Editorial cards drop their own translucent fill and shadow so the page shows as it does in those dialogs -->
+    <include name="List_Editorial_Row_Backing_Page">
+        <param name="left">0</param>
+        <param name="visible">true</param>
+        <definition>
+            <control type="group">
+                <left>$PARAM[left]</left>
+                <width>view_banner_item_w</width>
+                <visible>$PARAM[visible]</visible>
+                <include content="Part_Background_Blur">
+                    <param name="shadow">true</param>
+                    <param name="transparency">false</param>
+                </include>
+                <include>Part_Background_Glass</include>
+            </control>
         </definition>
     </include>
 
@@ -1056,6 +1118,7 @@
                             <param name="behind">$PARAM[behind]</param>
                             <param name="poster_left">$PARAM[poster_left]</param>
                             <param name="artwork">$PARAM[artwork]</param>
+                            <param name="itemback">$PARAM[itemback]</param>
                             <param name="generic_size">$PARAM[generic_size]</param>
                             <param name="panel">$PARAM[panel]</param>
                             <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
@@ -1090,6 +1153,7 @@
                     <param name="behind">$PARAM[behind]</param>
                     <param name="poster_left">$PARAM[poster_left]</param>
                     <param name="artwork">$PARAM[artwork]</param>
+                    <param name="itemback">$PARAM[itemback]</param>
                     <param name="generic_size">$PARAM[generic_size]</param>
                     <param name="panel">$PARAM[panel]</param>
                     <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
@@ -1123,6 +1187,7 @@
                     <param name="behind">$PARAM[behind]</param>
                     <param name="poster_left">$PARAM[poster_left]</param>
                     <param name="artwork">$PARAM[artwork]</param>
+                    <param name="itemback">$PARAM[itemback]</param>
                     <param name="generic_size">$PARAM[generic_size]</param>
                     <param name="panel">$PARAM[panel]</param>
                     <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
@@ -1169,6 +1234,7 @@
                             <param name="behind">$PARAM[behind]</param>
                             <param name="poster_left">$PARAM[poster_left]</param>
                             <param name="artwork">$PARAM[artwork]</param>
+                            <param name="itemback">$PARAM[itemback]</param>
                             <param name="generic_size">$PARAM[generic_size]</param>
                             <param name="panel">$PARAM[panel]</param>
                             <param name="panel_diffuse">$PARAM[panel_diffuse]</param>
@@ -1197,6 +1263,7 @@
                             <param name="behind">$PARAM[behind]</param>
                             <param name="poster_left">$PARAM[poster_left]</param>
                             <param name="artwork">$PARAM[artwork]</param>
+                            <param name="itemback">$PARAM[itemback]</param>
                             <param name="generic_size">$PARAM[generic_size]</param>
                             <param name="panel">$PARAM[panel]</param>
                             <param name="panel_diffuse">$PARAM[panel_diffuse]</param>

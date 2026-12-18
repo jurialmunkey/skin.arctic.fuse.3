@@ -1985,19 +1985,20 @@
         </definition>
     </include>
 
-    <!-- Card frame (item back, indicators and select box) around an artwork include: Card, Gatefold, Gallery -->
+    <!-- Card frame (item back, indicators and select box) around an artwork include: Card, Gatefold, Gallery, Editorial -->
     <include name="Layout_Card">
         <param name="selected">false</param>
         <param name="diffuse">diffuse/card_w731_h310.png</param>
         <param name="textcolor">main_fg</param>
         <param name="artwork">Layout_Card_Artwork</param>
+        <param name="itemback">Object_ItemBack</param>
         <param name="affix" />
         <definition>
             <control type="group">
                 <width>$PARAM[item_w]</width>
                 <height>$PARAM[item_h]</height>
                 <control type="group">
-                    <include content="Object_ItemBack">
+                    <include content="$PARAM[itemback]">
                         <param name="selected">$PARAM[selected]</param>
                         <param name="shadow_colordiffuse">$PARAM[shadow_colordiffuse]</param>
                     </include>
@@ -2101,6 +2102,118 @@
             <param name="fade_texture">common/poster_fade_br.png</param>
             <param name="include_detailed_labels">true</param>
         </include>
+    </include>
+
+    <!-- Editorial: a magazine page on the double height card. The text column on the card backing at left, the fanart filling the right
+         with its own right corners, and the poster standing on the seam between them -->
+    <include name="Layout_Editorial_Artwork">
+        <!-- The dialog background page behind the text column is List_Editorial_Row_Backing in the widget label group behind the list,
+             as Kodi only fills the focused item's properties a frame late in the item layouts -->
+        <control type="group">
+            <left>view_editorial_seam</left>
+            <include content="Object_Layout_Image_Icon">
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="generic_size">large</param>
+                <param name="icon">$VAR[Image_Fanart]</param>
+                <param name="main_artwork">Art(fanart)</param>
+                <param name="aspectratio">scale</param>
+                <param name="selected">$PARAM[selected]</param>
+                <param name="include_labels">false</param>
+            </include>
+        </control>
+        <include content="Layout_Editorial_Poster">
+            <param name="selected">$PARAM[selected]</param>
+        </include>
+        <include content="Layout_Editorial_Text">
+            <param name="selected">$PARAM[selected]</param>
+        </include>
+    </include>
+
+    <!-- Editorial: the poster centred on the seam, standing 40 above the bottom of the card. It keeps its shadow when the card is focused -->
+    <!-- as the select box only shadows the card -->
+    <include name="Layout_Editorial_Poster">
+        <control type="group">
+            <left>view_editorial_seam</left>
+            <control type="group">
+                <centerleft>0</centerleft>
+                <width>view_poster_item_w</width>
+                <height>view_poster_item_h</height>
+                <bottom>40</bottom>
+                <include>Object_ItemBack</include>
+                <include content="Object_Layout_Image_Icon">
+                    <param name="diffuse">diffuse/poster_w217_h310.png</param>
+                    <param name="generic_size">medium</param>
+                    <param name="icon">$VAR[Image_Poster]</param>
+                    <param name="aspectratio">scale</param>
+                    <param name="selected">$PARAM[selected]</param>
+                    <param name="include_labels">false</param>
+                </include>
+            </control>
+        </control>
+    </include>
+
+    <!-- Editorial: genre kicker, title, tagline, plot and the lower label down the text column left of the poster.
+         Without a tagline the plot moves up into its place -->
+    <include name="Layout_Editorial_Text">
+        <control type="group">
+            <left>40</left>
+            <top>40</top>
+            <bottom>40</bottom>
+            <width>view_editorial_text_w</width>
+            <control type="label">
+                <height>20</height>
+                <font>font_itsy_bold_spaced</font>
+                <textcolor>dialog_fg_90</textcolor>
+                <label>$VAR[Label_Genre]</label>
+            </control>
+            <control type="textbox">
+                <top>40</top>
+                <height>160</height>
+                <font>font_title_main</font>
+                <textcolor>dialog_fg_90</textcolor>
+                <label>$INFO[ListItem.Label]</label>
+            </control>
+            <control type="textbox">
+                <top>220</top>
+                <height>100</height>
+                <font>font_head_light</font>
+                <textcolor>dialog_fg_70</textcolor>
+                <label>$INFO[ListItem.Tagline,“,”]</label>
+            </control>
+            <include content="Layout_Editorial_Plot">
+                <param name="top">340</param>
+                <param name="height">230</param>
+                <param name="visible">!String.IsEmpty(ListItem.Tagline)</param>
+                <param name="selected">$PARAM[selected]</param>
+            </include>
+            <include content="Layout_Editorial_Plot">
+                <param name="top">220</param>
+                <param name="height">340</param>
+                <param name="visible">String.IsEmpty(ListItem.Tagline)</param>
+                <param name="selected">$PARAM[selected]</param>
+            </include>
+            <control type="label">
+                <bottom>0</bottom>
+                <height>20</height>
+                <font>font_itsy_bold_spaced</font>
+                <textcolor>dialog_fg_70</textcolor>
+                <label>$VAR[Label_Landscape_Lower]</label>
+            </control>
+        </control>
+    </include>
+
+    <!-- Kodi draws a part line where the textbox height runs past whole lines of font_mini_plot (about 38 each, glyphs starting about 9 down),
+         so the height stops just past the last whole line: 230 for 6 lines, 340 for 9 -->
+    <include name="Layout_Editorial_Plot">
+        <control type="textbox">
+            <top>$PARAM[top]</top>
+            <height>$PARAM[height]</height>
+            <font>font_mini_plot</font>
+            <textcolor>dialog_fg_70</textcolor>
+            <label>$VAR[Label_Landscape_Plot]</label>
+            <autoscroll delay="6000" time="3000" repeat="10000">!Skin.HasSetting(Textboxes.DisableAutoscroll) + $PARAM[selected]</autoscroll>
+            <visible>$PARAM[visible]</visible>
+        </control>
     </include>
 
     <include name="Layout_Poster">
