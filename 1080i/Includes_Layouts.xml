@@ -2615,6 +2615,7 @@
                         <texture diffuse="$PARAM[diffuse]" colordiffuse="shadow_hard">common/white.png</texture>
                     </control>
                     <include content="Layout_Shelf_Title">
+                        <param name="offset">view_poster_itemlayout_w</param>
                     </include>
                 </control>
                 <control type="label">
@@ -2636,20 +2637,21 @@
     </include>
 
     <!-- Clearlogo turned a quarter turn clockwise to read down the spine -->
+    <!-- Kodi clips the turned clearlogo by its unturned box, which overhangs the spine, so it crops near the list edges.
+         Two copies laid out a poster's width (offset) to either side slide back into place: clipping goes by the laid out
+         position, so near each edge one copy is clipped away while the other stays whole. Their whole ranges overlap in the middle,
+         where both draw; a wider offset leaves a gap where both crop (the Accordion card's width did) -->
     <!-- Without a clearlogo the title is shown upright and wrapped -->
     <include name="Layout_Shelf_Title">
         <definition>
-            <control type="group">
-                <centerleft>50%</centerleft>
-                <centertop>125</centertop>
-                <width>210</width>
-                <height>60</height>
-                <animation effect="rotate" end="-90" center="auto" condition="true">Conditional</animation>
-                <control type="image">
-                    <texture background="true">$VAR[Image_Clearlogo]</texture>
-                    <aspectratio>keep</aspectratio>
-                </control>
-            </control>
+            <include content="Layout_Shelf_Title_Logo">
+                <param name="left">$PARAM[offset]</param>
+                <param name="right">-$PARAM[offset]</param>
+            </include>
+            <include content="Layout_Shelf_Title_Logo">
+                <param name="left">-$PARAM[offset]</param>
+                <param name="right">$PARAM[offset]</param>
+            </include>
             <control type="textbox">
                 <left>10</left>
                 <right>10</right>
@@ -2661,6 +2663,29 @@
                 <textcolor>main_fg_90</textcolor>
                 <label>$INFO[ListItem.Label]</label>
                 <visible>String.IsEmpty(ListItem.Art(clearlogo)) + String.IsEmpty(ListItem.Art(tvshow.clearlogo)) + String.IsEmpty(ListItem.Art(artist.clearlogo))</visible>
+            </control>
+        </definition>
+    </include>
+
+    <!-- One copy of the turned clearlogo, laid out on the spine moved by left and right, then slid back by right onto the spine.
+         The slide sits outside the turned group, where a sideways slide would move it down the spine instead -->
+    <include name="Layout_Shelf_Title_Logo">
+        <definition>
+            <control type="group">
+                <left>$PARAM[left]</left>
+                <right>$PARAM[right]</right>
+                <animation effect="slide" start="0" end="$PARAM[right],0" time="0" condition="true">Conditional</animation>
+                <control type="group">
+                    <centerleft>50%</centerleft>
+                    <centertop>125</centertop>
+                    <width>210</width>
+                    <height>60</height>
+                    <animation effect="rotate" end="-90" center="auto" condition="true">Conditional</animation>
+                    <control type="image">
+                        <texture background="true">$VAR[Image_Clearlogo]</texture>
+                        <aspectratio>keep</aspectratio>
+                    </control>
+                </control>
             </control>
         </definition>
     </include>
