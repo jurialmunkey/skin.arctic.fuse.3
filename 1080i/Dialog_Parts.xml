@@ -700,10 +700,16 @@
                     <texture colordiffuse="dialog_bg_100" border="20">common/dialog.png</texture>
                     <include condition="$PARAM[shadow]">Texture_Shadow_80</include>
                 </control>
-                <control type="image">
+                <include content="Object_Control" condition="$EXP[Exp_TMDbHelper_IsBlur]">
+                    <param name="control">image</param>
                     <fadetime>background_fadetime</fadetime>
                     <texture border="40" colordiffuse="overlay_hard">$VAR[Image_Current_Background,,-diffuse-20.jpg]</texture>
-                </control>
+                </include>
+                <include content="Object_Image_Pixel_Rounded" condition="!$EXP[Exp_TMDbHelper_IsBlur]">
+                    <param name="texture">$VAR[Image_Current_Foreground]</param>
+                    <param name="colordiffuse">overlay_hard</param>
+                    <param name="fadetime">background_fadetime</param>
+                </include>
             </control>
             <include>Part_Background_Glass_Border</include>
         </definition>
@@ -752,6 +758,7 @@
                 <include content="Part_Background_Arrow_Layers">
                     <param name="mask">$PARAM[mask]</param>
                     <param name="flipy">true</param>
+                    <param name="aligny">bottom</param>
                 </include>
             </control>
         </definition>
@@ -767,6 +774,7 @@
                 <include content="Part_Background_Arrow_Layers">
                     <param name="mask">$PARAM[mask]</param>
                     <param name="flipy">true</param>
+                    <param name="aligny">bottom</param>
                 </include>
             </control>
         </definition>
@@ -781,14 +789,18 @@
                 <include content="Part_Background_Arrow_Layers">
                     <param name="mask">$PARAM[mask]</param>
                     <param name="flipx">true</param>
+                    <param name="align">right</param>
                 </include>
             </control>
         </definition>
     </include>
 
+    <!-- align and aligny are opposite to a flip for the pixel tint (Object_Image_Pixel_Fill) -->
     <include name="Part_Background_Arrow_Layers">
         <param name="flipx">false</param>
         <param name="flipy">false</param>
+        <param name="align">left</param>
+        <param name="aligny">top</param>
         <definition>
             <include content="Part_Background_Arrow_Standard" condition="!$EXP[Exp_DialogTheme_IsAdaptive]">
                 <param name="mask">$PARAM[mask].png</param>
@@ -797,6 +809,8 @@
             </include>
             <include content="Part_Background_Arrow_Adaptive" condition="$EXP[Exp_DialogTheme_IsAdaptive]">
                 <param name="mask">$PARAM[mask].png</param>
+                <param name="align">$PARAM[align]</param>
+                <param name="aligny">$PARAM[aligny]</param>
                 <param name="flipx">$PARAM[flipx]</param>
                 <param name="flipy">$PARAM[flipy]</param>
             </include>
@@ -842,13 +856,23 @@
                 <param name="flipx">$PARAM[flipx]</param>
                 <param name="flipy">$PARAM[flipy]</param>
             </include>
-            <include content="Part_Background_Arrow_Layer">
+            <include content="Part_Background_Arrow_Layer" condition="$EXP[Exp_TMDbHelper_IsBlur]">
                 <param name="texture">$VAR[Image_Current_Background,,-diffuse-20.jpg]</param>
                 <param name="diffuse">$PARAM[mask]</param>
                 <param name="colordiffuse">overlay_hard</param>
                 <param name="flipx">$PARAM[flipx]</param>
                 <param name="flipy">$PARAM[flipy]</param>
                 <fadetime>background_fadetime</fadetime>
+            </include>
+            <include content="Object_Image_Pixel_Fill" condition="!$EXP[Exp_TMDbHelper_IsBlur]">
+                <param name="texture">$VAR[Image_Current_Foreground]</param>
+                <param name="diffuse">$PARAM[mask]</param>
+                <param name="colordiffuse">overlay_hard</param>
+                <param name="flipx">$PARAM[flipx]</param>
+                <param name="flipy">$PARAM[flipy]</param>
+                <param name="align">$PARAM[align]</param>
+                <param name="aligny">$PARAM[aligny]</param>
+                <param name="fadetime">background_fadetime</param>
             </include>
         </definition>
     </include>

@@ -218,6 +218,138 @@
         </definition>
     </include>
 
+    <!-- Fills an area with the colour of an artwork's top corner, like a cheap blur. The artwork keeps its own size (center) cropped to the one pixel
+         at the top of its align edge, then zooms to fill width x height from the parent's top left.
+         Callers pass left or right to place the pixel on either edge of the area, as lists crop it before the zoom
+         and it disappears while the pixel is off screen -->
+    <include name="Object_Image_Pixel">
+        <param name="align">left</param>
+        <param name="diffuse" />
+        <param name="fallback">special://skin/fanart.jpg</param>
+        <param name="fadetime">0</param>
+        <definition>
+            <control type="image">
+                <nested />
+                <top>0</top>
+                <width>1</width>
+                <height>1</height>
+                <animation effect="zoom" end="0,0,$PARAM[width],$PARAM[height]" time="0" condition="true">Conditional</animation>
+                <fadetime>$PARAM[fadetime]</fadetime>
+                <texture background="true" diffuse="$PARAM[diffuse]" fallback="$PARAM[fallback]">$PARAM[texture]</texture>
+                <aspectratio align="$PARAM[align]" aligny="top" scalediffuse="false">center</aspectratio>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Object_Image_Pixel for areas of any size: the pixel is a thousandth of the group, zoomed a thousand times to fill it.
+         A flip turns the artwork as well as the diffuse, so callers that flip pass the opposite align to keep to the top left corner -->
+    <include name="Object_Image_Pixel_Fill">
+        <param name="align">left</param>
+        <param name="aligny">top</param>
+        <param name="flipx">false</param>
+        <param name="flipy">false</param>
+        <param name="diffuse" />
+        <param name="colordiffuse">ffffffff</param>
+        <param name="fadetime">0</param>
+        <definition>
+            <control type="group">
+                <nested />
+                <control type="image">
+                    <left>0</left>
+                    <top>0</top>
+                    <width>0.1%</width>
+                    <height>0.1%</height>
+                    <animation effect="zoom" end="100000" center="0,0" time="0" condition="true">Conditional</animation>
+                    <fadetime>$PARAM[fadetime]</fadetime>
+                    <texture background="true" colordiffuse="$PARAM[colordiffuse]" diffuse="$PARAM[diffuse]" flipx="$PARAM[flipx]" flipy="$PARAM[flipy]">$PARAM[texture]</texture>
+                    <aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]" scalediffuse="false">center</aspectratio>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Object_Image_Pixel_Fill with the rounded corners of common/dialog.png. A single mask would stretch its corners with the area,
+         so the centre, sides and corners are separate pieces that meet without overlapping, as the colour can be translucent -->
+    <include name="Object_Image_Pixel_Rounded">
+        <param name="colordiffuse">ffffffff</param>
+        <param name="fadetime">0</param>
+        <definition>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <left>20</left>
+                <right>20</right>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <left>0</left>
+                <top>20</top>
+                <bottom>20</bottom>
+                <width>20</width>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <right>0</right>
+                <top>20</top>
+                <bottom>20</bottom>
+                <width>20</width>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <param name="diffuse">common/dialog-corner.png</param>
+                <left>0</left>
+                <top>0</top>
+                <width>20</width>
+                <height>20</height>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <param name="diffuse">common/dialog-corner.png</param>
+                <param name="flipx">true</param>
+                <param name="align">right</param>
+                <right>0</right>
+                <top>0</top>
+                <width>20</width>
+                <height>20</height>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <param name="diffuse">common/dialog-corner.png</param>
+                <param name="flipy">true</param>
+                <param name="aligny">bottom</param>
+                <left>0</left>
+                <bottom>0</bottom>
+                <width>20</width>
+                <height>20</height>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <param name="diffuse">common/dialog-corner.png</param>
+                <param name="flipx">true</param>
+                <param name="align">right</param>
+                <param name="flipy">true</param>
+                <param name="aligny">bottom</param>
+                <right>0</right>
+                <bottom>0</bottom>
+                <width>20</width>
+                <height>20</height>
+            </include>
+        </definition>
+    </include>
+
     <!-- Outlined text tags: the _lines twin of the font draws the outlines over the same label. See Label_StreamRow_Status -->
     <include name="Object_Tags">
         <param name="selected">false</param>
