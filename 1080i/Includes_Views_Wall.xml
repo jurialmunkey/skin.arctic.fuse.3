@@ -71,6 +71,18 @@
         </include>
     </include>
 
+    <include name="View_517_Cover_Wall">
+        <include content="View_Wall_Include">
+            <param name="id">517</param>
+            <param name="include">List_Cover_Wall</param>
+            <param name="viewtype_label">$LOCALIZE[31277]</param>
+            <param name="visible">$EXP[Exp_View_517]</param>
+        </include>
+        <include content="View_Cover_Scroll">
+            <param name="id">517</param>
+        </include>
+    </include>
+
     <!-- Tall Portrait -->
     <include name="View_542_Tall_Portrait">
         <include content="View_Tall_Include">
@@ -89,6 +101,9 @@
             <param name="viewtype_label">$LOCALIZE[31272]</param>
             <param name="visible">$EXP[Exp_View_540]</param>
         </include>
+        <include content="View_Cover_Scroll">
+            <param name="id">540</param>
+        </include>
     </include>
 
     <!-- Tall Canvas -->
@@ -101,6 +116,31 @@
         </include>
     </include>
 
+    <!-- Cover walls: empty groups that show while the rows scroll (id 1) and until the spines have faded back in (id 2).
+         The scroll conditions last a single frame, so each Hidden animation's delay holds its group visible.
+         Timed out here as animations in an item layout replay on every new layout, such as each newly focused item's -->
+    <include name="View_Cover_Scroll">
+        <definition>
+            <include content="View_Cover_Scroll_Timer">
+                <param name="id">$PARAM[id]1</param>
+                <param name="container">$PARAM[id]</param>
+                <param name="delay">400</param>
+            </include>
+            <include content="View_Cover_Scroll_Timer">
+                <param name="id">$PARAM[id]2</param>
+                <param name="container">$PARAM[id]</param>
+                <param name="delay">1250</param>
+            </include>
+        </definition>
+    </include>
+    <include name="View_Cover_Scroll_Timer">
+        <definition>
+            <control type="group" id="$PARAM[id]">
+                <visible>Container($PARAM[container]).OnScrollNext | Container($PARAM[container]).OnScrollPrevious</visible>
+                <animation effect="fade" start="100" end="0" delay="$PARAM[delay]" time="1" reversible="false">Hidden</animation>
+            </control>
+        </definition>
+    </include>
 
     <!-- Wall Navigation: left from the first column bumps and right from the last column goes to the vertical scrollbar -->
     <include name="View_Wall_Navigation_Vertical">

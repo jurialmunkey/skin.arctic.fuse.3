@@ -2009,6 +2009,7 @@
                     </include>
 
                     <include content="$PARAM[artwork]">
+                        <param name="id">$PARAM[id]</param>
                         <param name="diffuse">$PARAM[diffuse]</param>
                         <param name="selected">$PARAM[selected]</param>
                         <param name="item_h">$PARAM[item_h]</param>
@@ -2313,9 +2314,19 @@
         </include>
     </include>
 
-    <!-- Tall Cover: square artwork with its mirrored right edge, darkened, as a spine down its right side.
-         Kodi flips a diffuse along with its texture, so the spine mask is drawn mirrored -->
+    <!-- Tall Cover: square artwork with a spine down its right side in the darkened colour of the artwork's top right corner.
+         The spine is the one pixel at the top of that edge zoomed to fill it (Object_Image_Pixel) -->
     <include name="Layout_Cover_Artwork">
+        <param name="spine_w">55</param>
+        <param name="spine_diffuse">diffuse/cover_w55_h355.png</param>
+        <param name="label_w">150</param>
+        <param name="logo_h">55</param>
+        <param name="logo_centertop">260</param>
+        <param name="title">Layout_Cover_Spine_Title</param>
+        <param name="title_centertop">95</param>
+        <!-- Walls scroll up and down, where Kodi can't crop the turned labels, so they hide the spine until the rows rest (View_Cover_Scroll) and show stretched artwork behind it -->
+        <param name="hide_on_scroll">!Skin.HasSetting(View.HorizontalWalls)</param>
+        <param name="stretched_diffuse">diffuse/cover_w2000_h355.png</param>
         <definition>
             <control type="image">
                 <width>$PARAM[item_h]</width>
@@ -2324,25 +2335,104 @@
             </control>
             <control type="group">
                 <right>0</right>
-                <width>55</width>
-                <control type="image">
-                    <texture background="true" flipx="true" diffuse="diffuse/cover_w55_h355.png" fallback="special://skin/fanart.jpg">$VAR[Image_Cover]</texture>
-                    <aspectratio align="left" scalediffuse="false">scale</aspectratio>
-                </control>
-                <control type="image">
-                    <texture flipx="true" diffuse="diffuse/cover_w55_h355.png" colordiffuse="shadow_hard">common/white.png</texture>
-                </control>
-                <!-- Two copies so one always stays whole near the list edges (Layout_Shelf_Title) -->
-                <include content="Layout_Cover_Spine_Labels">
-                    <param name="left">view_landscape_itemlayout_w</param>
-                    <param name="right">-view_landscape_itemlayout_w</param>
+                <width>$PARAM[spine_w]</width>
+                <include content="Layout_Cover_Spine_Stretched" condition="$PARAM[hide_on_scroll]">
+                    <param name="diffuse">$PARAM[stretched_diffuse]</param>
                 </include>
-                <include content="Layout_Cover_Spine_Labels">
-                    <param name="left">-view_landscape_itemlayout_w</param>
-                    <param name="right">view_landscape_itemlayout_w</param>
-                </include>
+                <control type="group">
+                    <include content="Animation_Cover_Spine" condition="$PARAM[hide_on_scroll]">
+                        <param name="id">$PARAM[id]</param>
+                    </include>
+                    <include content="Object_Image_Pixel">
+                        <param name="width">$PARAM[spine_w]</param>
+                        <param name="height">$PARAM[item_h]</param>
+                        <param name="texture">$VAR[Image_Cover]</param>
+                        <param name="diffuse">$PARAM[spine_diffuse]</param>
+                        <param name="align">right</param>
+                        <left>0</left>
+                    </include>
+                    <control type="image">
+                        <texture diffuse="$PARAM[spine_diffuse]" colordiffuse="shadow_hard">common/white.png</texture>
+                    </control>
+                    <!-- Two copies so one always stays whole near the list edges (Layout_Shelf_Title) -->
+                    <include content="Layout_Cover_Spine_Labels">
+                        <param name="left">view_landscape_itemlayout_w</param>
+                        <param name="right">-view_landscape_itemlayout_w</param>
+                        <param name="label_w">$PARAM[label_w]</param>
+                        <param name="logo_h">$PARAM[logo_h]</param>
+                        <param name="logo_centertop">$PARAM[logo_centertop]</param>
+                        <param name="title">$PARAM[title]</param>
+                        <param name="title_centertop">$PARAM[title_centertop]</param>
+                    </include>
+                    <include content="Layout_Cover_Spine_Labels">
+                        <param name="left">-view_landscape_itemlayout_w</param>
+                        <param name="right">view_landscape_itemlayout_w</param>
+                        <param name="label_w">$PARAM[label_w]</param>
+                        <param name="logo_h">$PARAM[logo_h]</param>
+                        <param name="logo_centertop">$PARAM[logo_centertop]</param>
+                        <param name="title">$PARAM[title]</param>
+                        <param name="title_centertop">$PARAM[title_centertop]</param>
+                    </include>
+                </control>
             </control>
         </definition>
+    </include>
+    <!-- The artwork's mirrored right edge, stretched and darkened.
+         It is 2000 wide with its diffuse cropping it to the spine. Kodi flips a diffuse along with its texture, so it is drawn mirrored -->
+    <include name="Layout_Cover_Spine_Stretched">
+        <definition>
+            <control type="image">
+                <left>0</left>
+                <width>2000</width>
+                <texture background="true" flipx="true" diffuse="$PARAM[diffuse]" fallback="special://skin/fanart.jpg">$VAR[Image_Cover]</texture>
+                <aspectratio>stretch</aspectratio>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <width>2000</width>
+                <texture flipx="true" diffuse="$PARAM[diffuse]" colordiffuse="shadow_hard">common/white.png</texture>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Large Cover widgets: the Tall Cover artwork in rows that scroll sideways, so the spine always shows -->
+    <include name="Layout_Cover_Large_Artwork">
+        <include content="Layout_Cover_Artwork">
+            <param name="diffuse">$PARAM[diffuse]</param>
+            <param name="item_h">$PARAM[item_h]</param>
+            <param name="hide_on_scroll">false</param>
+        </include>
+    </include>
+
+    <!-- Row Cover: a wider spine with room for two lines of the lower label -->
+    <include name="Layout_Cover_Row_Artwork">
+        <include content="Layout_Cover_Artwork">
+            <param name="diffuse">$PARAM[diffuse]</param>
+            <param name="item_h">$PARAM[item_h]</param>
+            <param name="spine_w">100</param>
+            <param name="hide_on_scroll">false</param>
+            <param name="spine_diffuse">diffuse/cover_w100_h310.png</param>
+            <param name="label_w">130</param>
+            <param name="logo_h">80</param>
+            <param name="logo_centertop">225</param>
+            <param name="title">Layout_Cover_Spine_Title_Wrapped</param>
+            <param name="title_centertop">85</param>
+        </include>
+    </include>
+
+    <!-- Wall Cover: a shorter spine that wraps the lower label over two lines -->
+    <include name="Layout_Cover_Wall_Artwork">
+        <include content="Layout_Cover_Artwork">
+            <param name="id">$PARAM[id]</param>
+            <param name="diffuse">$PARAM[diffuse]</param>
+            <param name="item_h">$PARAM[item_h]</param>
+            <param name="spine_diffuse">diffuse/cover_w55_h265.png</param>
+            <param name="stretched_diffuse">diffuse/cover_w2000_h265.png</param>
+            <param name="label_w">105</param>
+            <param name="logo_centertop">192.5</param>
+            <param name="title">Layout_Cover_Spine_Title_Wrapped</param>
+            <param name="title_centertop">72.5</param>
+        </include>
     </include>
 
     <!-- Turned a quarter turn anticlockwise to read up the spine: the clearlogo, or the title without one, at the bottom and the lower label at the top.
@@ -2356,9 +2446,9 @@
                 <animation effect="slide" start="0" end="$PARAM[right],0" time="0" condition="true">Conditional</animation>
                 <control type="group">
                     <centerleft>50%</centerleft>
-                    <centertop>260</centertop>
-                    <width>150</width>
-                    <height>55</height>
+                    <centertop>$PARAM[logo_centertop]</centertop>
+                    <width>$PARAM[label_w]</width>
+                    <height>$PARAM[logo_h]</height>
                     <animation effect="rotate" end="90" center="auto" condition="true">Conditional</animation>
                     <control type="image">
                         <texture background="true">$VAR[Image_Clearlogo]</texture>
@@ -2374,20 +2464,37 @@
                 </control>
                 <control type="group">
                     <centerleft>50%</centerleft>
-                    <centertop>95</centertop>
-                    <width>150</width>
-                    <height>55</height>
+                    <centertop>$PARAM[title_centertop]</centertop>
+                    <width>$PARAM[label_w]</width>
+                    <height>40</height>
                     <animation effect="rotate" end="90" center="auto" condition="true">Conditional</animation>
-                    <control type="label">
-                        <align>right</align>
-                        <aligny>center</aligny>
-                        <font>font_itsy_bold_spaced</font>
-                        <textcolor>main_fg_100</textcolor>
-                        <label>$VAR[Label_Triptych_Lower]</label>
-                    </control>
+                    <include>$PARAM[title]</include>
                 </control>
             </control>
         </definition>
+    </include>
+
+    <include name="Layout_Cover_Spine_Title">
+        <control type="label">
+            <align>right</align>
+            <aligny>center</aligny>
+            <font>font_itsy_bold_spaced</font>
+            <textcolor>main_fg_100</textcolor>
+            <label>$VAR[Label_Triptych_Lower]</label>
+        </control>
+    </include>
+
+    <!-- Two lines tall, as a textbox also draws part of any further line that starts inside its height -->
+    <include name="Layout_Cover_Spine_Title_Wrapped">
+        <control type="textbox">
+            <centertop>50%</centertop>
+            <height>30</height>
+            <align>right</align>
+            <aligny>center</aligny>
+            <font>font_itsy_bold_spaced</font>
+            <textcolor>main_fg_100</textcolor>
+            <label>$VAR[Label_Triptych_Lower]</label>
+        </control>
     </include>
 
     <!-- Almanac: the genre and year heading the column, then the title and tags below the art, drawn over the focus outline.
