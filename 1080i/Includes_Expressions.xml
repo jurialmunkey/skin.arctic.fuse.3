@@ -231,6 +231,11 @@
 
     <expression name="Exp_InfoDialogs">[Window.IsVisible(DialogVideoInfo.xml) | Window.IsVisible(DialogMusicInfo.xml)]</expression>
 
+    <!-- The info dialog opens over a view already showing its poster in the same place (View_549_Tall_Poster) -->
+    <expression name="Exp_InfoDialogs_PosterInPlace">[String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Poster) + ![$EXP[Exp_ListItem_IsPerson] | Window.IsVisible(1190) | Window.IsVisible(1193) | Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)]]</expression>
+    <!-- The music info dialog opens over a view already showing its cover, 250 below its place in the dialog (View_Media_Square_InPlace) -->
+    <expression name="Exp_InfoDialogs_CoverInPlace">[String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Square) + ![$EXP[Exp_ListItem_IsPerson] | Window.IsVisible(1190) | Window.IsVisible(1193) | Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)]]</expression>
+
     <expression name="Exp_AllowExpandedContextMenu">[!$EXP[Exp_InfoDialogs] + !Window.IsVisible(1160)]</expression>
 
     <expression name="Exp_PlainBackgroundWindows">[Window.IsVisible(SettingsCategory.xml) | Window.IsVisible(script-skinvariables-skinsettings-generated.xml) | Window.IsVisible(SettingsProfile.xml) | Window.IsVisible(SettingsSystemInfo.xml) | Window.IsVisible(addonbrowser) | Window.IsVisible(filemanager) | Window.IsVisible(1115) | Window.IsVisible(Settings.xml) | Window.IsVisible(eventlog) | Window.IsVisible(SettingsScreenCalibration.xml) | Window.IsVisible(MyMusicPlaylistEditor.xml)]</expression>
@@ -385,7 +390,9 @@
     <!-- A hub can move past its neighbour hub, or across the divider to the other side -->
     <expression name="Exp_HubsWindow_CanMoveUp">!String.IsEmpty(Container(30000).ListItem.Property(url)) + [!String.IsEmpty(Container(30000).ListItemNoWrap(-1).Property(url)) | $EXP[Exp_HubsWindow_DividerAbove]]</expression>
     <expression name="Exp_HubsWindow_CanMoveDown">!String.IsEmpty(Container(30000).ListItem.Property(url)) + [!String.IsEmpty(Container(30000).ListItemNoWrap(1).Property(url)) | $EXP[Exp_HubsWindow_DividerBelow]]</expression>
-    <!-- A menu was saved since the shortcuts editor (1116) opened -->
+    <!-- The last focused list of the open hub is one of its customisable widgets (ids from 501), not the spotlight (301) -->
+    <expression name="Exp_Hubs_HasCustomWidget">[[Window.IsVisible(home) + Skin.String(HomeSwitcher.home.Type,Custom) + Integer.IsGreater(Window(home).Property(TMDbHelper.WidgetContainer),500)] | [Window.IsVisible(1101) + Skin.String(HomeSwitcher.1101.Type,Custom) + Integer.IsGreater(Window(1101).Property(TMDbHelper.WidgetContainer),500)] | [Window.IsVisible(1102) + Skin.String(HomeSwitcher.1102.Type,Custom) + Integer.IsGreater(Window(1102).Property(TMDbHelper.WidgetContainer),500)] | [Window.IsVisible(1103) + Skin.String(HomeSwitcher.1103.Type,Custom) + Integer.IsGreater(Window(1103).Property(TMDbHelper.WidgetContainer),500)] | [Window.IsVisible(1104) + Skin.String(HomeSwitcher.1104.Type,Custom) + Integer.IsGreater(Window(1104).Property(TMDbHelper.WidgetContainer),500)] | [Window.IsVisible(1106) + Skin.String(HomeSwitcher.1106.Type,Custom) + Integer.IsGreater(Window(1106).Property(TMDbHelper.WidgetContainer),500)] | [Window.IsVisible(1107) + Skin.String(HomeSwitcher.1107.Type,Custom) + Integer.IsGreater(Window(1107).Property(TMDbHelper.WidgetContainer),500)] | [Window.IsVisible(1108) + Skin.String(HomeSwitcher.1108.Type,Custom) + Integer.IsGreater(Window(1108).Property(TMDbHelper.WidgetContainer),500)] | [Window.IsVisible(1109) + Skin.String(HomeSwitcher.1109.Type,Custom) + Integer.IsGreater(Window(1109).Property(TMDbHelper.WidgetContainer),500)]]</expression>
+    <!-- A menu was saved since the shortcuts editor (1116) or the hub widget options (1139) opened -->
     <expression name="Exp_Shortcuts_EditedSinceOpen">!String.IsEqual(Window(Home).Property(SkinVariables.ShortcutsNode.Reload),Window(Home).Property(Shortcuts.ReloadOnOpen))</expression>
     <!-- A menu was saved since the window with Action_BuildShortcuts_OnUnLoad opened (separate from 1116, which opens on top of it) -->
     <expression name="Exp_Shortcuts_WindowEditedSinceOpen">!String.IsEqual(Window(Home).Property(SkinVariables.ShortcutsNode.Reload),Window(Home).Property(Shortcuts.WindowReloadOnOpen))</expression>

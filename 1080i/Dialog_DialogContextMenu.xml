@@ -108,6 +108,38 @@
         <animation effect="slide" start="0" end="0,280" condition="$EXP[DialogContextMenu_Rows1]">Conditional</animation>
     </include>
 
+    <!-- Menu entry button: the template (1000) Kodi copies for its entries, and entries the skin adds -->
+    <include name="DialogContextMenu_Button">
+        <param name="has_menu">false</param>
+        <definition>
+            <include content="Settings_Button">
+                <param name="id">$PARAM[id]</param>
+                <param name="control">button</param>
+                <param name="dialog">true</param>
+                <include content="Object_Width" condition="$PARAM[has_menu]">
+                    <param name="width">400</param>
+                </include>
+                <width>dialog_main_button_w</width>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Opens the options of the focused hub widget (1139). The id stays clear of Kodi's entries, which count up from 1001 -->
+    <include name="DialogContextMenu_Button_CustomiseWidget">
+        <definition>
+            <include content="DialogContextMenu_Button">
+                <param name="id">900</param>
+                <param name="has_menu">$PARAM[has_menu]</param>
+                <label>$LOCALIZE[31316]</label>
+                <onclick>Dialog.Close(contextmenu,true)</onclick>
+                <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-customise-widget.json,use_rules=True)</onclick>
+                <visible>$EXP[Exp_Hubs_HasCustomWidget]</visible>
+                <visible>$EXP[Exp_AllowExpandedContextMenu]</visible>
+            </include>
+        </definition>
+    </include>
+
 	<include name="DialogContextMenu">
         <param name="has_artwork">$EXP[DialogContextMenu_HasArtwork]</param>
         <param name="has_template">true</param>
@@ -199,6 +231,10 @@
                                     <pagecontrol>$PARAM[scrollbar_id]</pagecontrol>
                                     <onright>$PARAM[scrollbar_id]</onright>
                                     <include>Size_Grouplist_Pad</include>
+                                    <!-- Kodi adds the menu entries after this -->
+                                    <include content="DialogContextMenu_Button_CustomiseWidget" condition="$PARAM[has_template]">
+                                        <param name="has_menu">$PARAM[has_menu]</param>
+                                    </include>
                                 </control>
                                 <include content="Part_Scrollbar">
                                     <param name="id">$PARAM[scrollbar_id]</param>
@@ -215,14 +251,9 @@
 
                 </control>
             </control>
-            <include content="Settings_Button" condition="$PARAM[has_template]">
+            <include content="DialogContextMenu_Button" condition="$PARAM[has_template]">
                 <param name="id">1000</param>
-                <param name="control">button</param>
-                <param name="dialog">true</param>
-                <include content="Object_Width" condition="$PARAM[has_menu]">
-                    <param name="width">400</param>
-                </include>
-                <width>dialog_main_button_w</width>
+                <param name="has_menu">$PARAM[has_menu]</param>
             </include>
         </definition>
     </include>

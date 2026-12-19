@@ -199,6 +199,13 @@
         <onunload condition="$EXP[Exp_Shortcuts_EditedSinceOpen]">AlarmClock(rebuild_shortcuts,runscript(script.skinvariables,"run_executebuiltin=special://skin/shortcuts/skinvariables-build-templates.json",use_rules),00:01,silent)</onunload>
     </include>
 
+    <!-- Version that asks before rebuilding. On no the changes stay saved and show after the next rebuild.
+         The sleep lets the rebuild date be set before the build reads it. -->
+    <include name="Action_BuildShortcuts_Dialog_Confirm_OnUnLoad">
+        <onload>SetProperty(Shortcuts.ReloadOnOpen,$INFO[Window(Home).Property(SkinVariables.ShortcutsNode.Reload)],Home)</onload>
+        <onunload condition="$EXP[Exp_Shortcuts_EditedSinceOpen]">RunScript(script.skinvariables,run_dialog=yesno,"heading=$LOCALIZE[31316]","message=$LOCALIZE[31315]",yeslabel=$LOCALIZE[107],nolabel=$LOCALIZE[106],"executebuiltin=Skin.SetString(Shortcuts.RebuildDateTime,$INFO[System.Date(yyyy-mm-dd)]_$INFO[System.Time(hh:mm:ss)])||sleep=1||route=run_executebuiltin=special://skin/shortcuts/skinvariables-build-templates.json&amp;use_rules=True")</onunload>
+    </include>
+
     <include name="Action_Setting_Header_Onclick">
         <onclick condition="Skin.HasSetting(HomeSwitcher.DisableHeader)">Skin.Reset(HomeSwitcher.DisableDate)</onclick>
         <onclick condition="Skin.HasSetting(HomeSwitcher.DisableHeader)">Skin.Reset(HomeSwitcher.DisableHeader)</onclick>

@@ -474,17 +474,19 @@
         </definition>
     </include>
 
-    <!-- Download card after the offset card, opening Kodi's subtitle search -->
+    <!-- Download card after the offset card, opening Kodi's subtitle search. Shown when a subtitle add-on is installed -->
     <include name="OSD_Stream_DownloadRow">
-        <content>
-            <item>
-                <label>$LOCALIZE[24134]</label>
-                <label2>$LOCALIZE[137]</label2>
-                <icon>special://skin/extras/icons/download.png</icon>
-                <property name="window">subtitlesearch</property>
-                <visible>!VideoPlayer.HasSubtitles</visible>
-            </item>
-        </content>
+        <definition>
+            <content>
+                <item>
+                    <label>$LOCALIZE[24134]</label>
+                    <label2>$LOCALIZE[137]</label2>
+                    <icon>special://skin/extras/icons/download.png</icon>
+                    <property name="window">subtitlesearch</property>
+                    <visible>Integer.IsGreater(Container($PARAM[id]3).NumItems,0)</visible>
+                </item>
+            </content>
+        </definition>
     </include>
 
     <include name="OSD_Stream_Selector">
@@ -510,7 +512,9 @@
                             <visible>$PARAM[enabled]</visible>
                         </item>
                     </content>
-                    <include condition="$PARAM[download]">OSD_Stream_DownloadRow</include>
+                    <include content="OSD_Stream_DownloadRow" condition="$PARAM[download]">
+                        <param name="id">$PARAM[id]</param>
+                    </include>
                     <onclick condition="!String.IsEmpty(ListItem.Property(slider))">Action($INFO[ListItem.Property(slider)])</onclick>
                     <onclick condition="!String.IsEmpty(ListItem.Property(window))">ActivateWindow($INFO[ListItem.Property(window)])</onclick>
                     <onclick condition="$PARAM[toggle] + !String.IsEmpty(ListItem.Property(iscurrent))">Action(ShowSubtitles)</onclick>
@@ -525,6 +529,11 @@
                 <include content="Object_Hidden_List">
                     <param name="id">$PARAM[id]2</param>
                     <content>$VAR[Path_OSD_Stream_CurrentPosition]</content>
+                </include>
+                <!-- The installed subtitle add-ons, for the download card's visibility -->
+                <include content="Object_Hidden_List" condition="$PARAM[download]">
+                    <param name="id">$PARAM[id]3</param>
+                    <content>addons://user/xbmc.subtitle.module/</content>
                 </include>
             </control>
         </definition>
