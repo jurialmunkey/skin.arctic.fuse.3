@@ -199,6 +199,7 @@
                 !String.IsEmpty(Window(Home).Property(InfoPanel.FullSwitch)) | $EXP[Exp_PlainBackgroundWindows] |
                 Window.IsVisible(MyPVRGuide.xml) | [Window.IsVisible(MyPVRChannels.xml) + !Control.IsVisible(502)]
             ]] |
+            [Window.IsMedia + $EXP[View_Mode_Tall_Expression] + !$EXP[Exp_FlixArt_IsAlways]] |
             Window.IsVisible(favouritesbrowser) | Window.IsVisible(weather) | !String.IsEmpty(Window.Property(Background.HideArtwork))
         ]]]
     </expression>
@@ -245,6 +246,13 @@
     <expression name="Exp_ListItem_IsSingleLabel">[String.IsEmpty(ListItem.Label2) | String.IsEqual(ListItem.Label2,ListItem.Label)] + String.IsEmpty(ListItem.Property(Event.Description))</expression>
 
     <expression name="Exp_ListItem_HasBanner">[!String.IsEmpty(ListItem.Art(banner)) | !String.IsEmpty(ListItem.Art(season.banner)) | !String.IsEmpty(ListItem.Art(tvshow.banner))]</expression>
+
+    <!-- Image_Poster resolves to poster artwork rather than its icon fallbacks -->
+    <expression name="Exp_ListItem_HasPoster">[!String.IsEmpty(ListItem.Property(override_poster)) | !String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(season.poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]</expression>
+
+    <!-- An episode with its own thumb. Kodi replaces the icon with the fanart or OverlaySpoiler.png when the thumb would be a spoiler -->
+    <expression name="Exp_ListItem_HasEpisodeThumb">[String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + String.IsEqual(ListItem.Icon,ListItem.Art(thumb)) + !String.IsEqual(ListItem.Art(thumb),ListItem.Art(poster)) + !String.IsEqual(ListItem.Art(thumb),ListItem.Art(tvshow.poster))]</expression>
+
     <!-- Any clearlogo that Image_Clearlogo shows -->
     <expression name="Exp_ListItem_HasClearlogo">[!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(ListItem.Art(artist.clearlogo))]</expression>
 

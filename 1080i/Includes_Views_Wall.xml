@@ -71,6 +71,36 @@
         </include>
     </include>
 
+    <!-- Tall Portrait -->
+    <include name="View_542_Tall_Portrait">
+        <include content="View_Tall_Include">
+            <param name="id">542</param>
+            <param name="include">List_Tall_Portrait</param>
+            <param name="viewtype_label">$LOCALIZE[31172]</param>
+            <param name="visible">$EXP[Exp_View_542]</param>
+        </include>
+    </include>
+
+    <!-- Tall Cover -->
+    <include name="View_540_Tall_Cover">
+        <include content="View_Tall_Include">
+            <param name="id">540</param>
+            <param name="include">List_Tall_Cover</param>
+            <param name="viewtype_label">$LOCALIZE[31272]</param>
+            <param name="visible">$EXP[Exp_View_540]</param>
+        </include>
+    </include>
+
+    <!-- Tall Canvas -->
+    <include name="View_544_Tall_Canvas">
+        <include content="View_Tall_Include">
+            <param name="id">544</param>
+            <param name="include">List_Tall_Canvas</param>
+            <param name="viewtype_label">$LOCALIZE[31186]</param>
+            <param name="visible">$EXP[Exp_View_544]</param>
+        </include>
+    </include>
+
 
     <!-- Wall Navigation: left from the first column bumps and right from the last column goes to the vertical scrollbar -->
     <include name="View_Wall_Navigation_Vertical">
@@ -93,6 +123,9 @@
     <!-- Wall Template View -->
     <include name="View_Wall_Include">
         <param name="overlay">true</param>
+        <param name="top">290</param>
+        <!-- How the info dialog slides in over the view (InfoPanel.FullSwitch) -->
+        <param name="full_switch">Wall</param>
         <definition>
             <control type="group">
                 <visible>Control.IsVisible($PARAM[id])</visible>
@@ -102,7 +135,7 @@
                         <param name="include">$PARAM[include]</param>
                         <param name="vertical_navigation">View_Wall_Navigation_Vertical</param>
                         <param name="horizontal_navigation">View_Wall_Navigation_Horizontal</param>
-                        <top>290</top>
+                        <top>$PARAM[top]</top>
                         <bottom>-40</bottom>
                         <include content="Action_View_Movement_OnBack">
                             <param name="id">$PARAM[id]</param>
@@ -113,10 +146,22 @@
                         <onfocus>ClearProperty(TMDbHelper.WidgetContainer)</onfocus>
                         <onfocus condition="![$PARAM[overlay]]">ClearProperty(Background.ShowOverlay,Home)</onfocus>
                         <onfocus condition="$PARAM[overlay]">SetProperty(Background.ShowOverlay,True,Home)</onfocus>
-                        <onfocus>SetProperty(InfoPanel.FullSwitch,Wall,Home)</onfocus>
+                        <onfocus>SetProperty(InfoPanel.FullSwitch,$PARAM[full_switch],Home)</onfocus>
                     </include>
                 </control>
             </control>
         </definition>
+    </include>
+
+    <!-- Tall Template View: a wall below the raised view line. Without an info panel on screen the info dialog slides in its title too -->
+    <include name="View_Tall_Include">
+        <include content="View_Wall_Include">
+            <param name="id">$PARAM[id]</param>
+            <param name="include">$PARAM[include]</param>
+            <param name="viewtype_label">$PARAM[viewtype_label]</param>
+            <param name="visible">$PARAM[visible]</param>
+            <param name="top">110</param>
+            <param name="full_switch">Full</param>
+        </include>
     </include>
 </includes>

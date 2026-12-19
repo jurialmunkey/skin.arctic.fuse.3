@@ -658,6 +658,31 @@
         <value>$VAR[Image_Fanart]</value>
     </variable>
 
+    <!-- Triptych panels: the episode thumb, then the keyart -->
+    <variable name="Image_Triptych">
+        <value condition="$EXP[Exp_ListItem_HasEpisodeThumb]">$INFO[ListItem.Art(thumb)]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(keyart))">$INFO[ListItem.Art(keyart)]</value>
+        <value>$VAR[Image_Diptych]</value>
+    </variable>
+
+    <!-- Tall Cover: the album cover or artist photo, then the same artwork as the wide Triptych panels -->
+    <variable name="Image_Cover">
+        <value condition="!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>
+        <value>$VAR[Image_Diptych]</value>
+    </variable>
+
+    <!-- Wide Triptych panels: the episode thumb or album cover, then the fanart or landscape, then any other thumb. Empty for default icons, spoilers and items without artwork, so the panel falls back to the skin's fanart -->
+    <variable name="Image_Diptych">
+        <value condition="$EXP[Exp_ListItem_HasEpisodeThumb]">$INFO[ListItem.Art(thumb)]</value>
+        <value condition="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart)) | !String.IsEmpty(ListItem.Property(override_landscape))">$VAR[Image_Fanart]</value>
+        <value condition="!Skin.HasSetting(DisableLandscapeArt) + !String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
+        <value condition="!Skin.HasSetting(DisableLandscapeArt) + !String.IsEmpty(ListItem.Art(season.landscape))">$INFO[ListItem.Art(season.landscape)]</value>
+        <value condition="!Skin.HasSetting(DisableLandscapeArt) + !String.IsEmpty(ListItem.Art(tvshow.landscape))">$INFO[ListItem.Art(tvshow.landscape)]</value>
+        <value condition="!String.IsEmpty(ListItem.EPGEventIcon)">$INFO[ListItem.EPGEventIcon]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default) + !String.StartsWith(ListItem.Art(thumb),special://skin/extras/icons/) + !String.IsEqual(ListItem.Icon,OverlaySpoiler.png)">$INFO[ListItem.Art(thumb)]</value>
+    </variable>
+
     <variable name="Image_PVRGrpMgr_HideGroup">
         <value condition="String.IsEqual(Control.GetLabel(25),_ (*))">special://skin/extras/icons/watched-hide.png</value>
         <value>special://skin/extras/icons/watched-show.png</value>

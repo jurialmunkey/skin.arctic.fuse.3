@@ -170,10 +170,13 @@
 
     <expression name="View_Mode_Comb_Tall_Expression">[$EXP[Exp_View_528]]</expression>
 
+    <!-- Tall views: no info panel, the view line raised to the top and only the blurred background behind -->
+    <expression name="View_Mode_Tall_Expression">[$EXP[Exp_View_540] | $EXP[Exp_View_542] | $EXP[Exp_View_544]]</expression>
+
     <expression name="View_Row_Info_Details_Expression">[$EXP[View_Mode_Rows_Expression] | $EXP[View_Mode_List_Flix_Expression] | $EXP[View_Mode_Comb_Flix_Expression]]</expression>
 
     <expression name="View_Scrollbar_Vertical_Flix_Expression">[$EXP[View_Mode_List_Flix_Expression]]</expression>
-    <expression name="View_Scrollbar_Vertical_Full_Expression">[$EXP[View_Mode_List_Full_Expression] | $EXP[View_Mode_Comb_Full_Expression] | $EXP[View_Mode_Comb_Tall_Expression] | $EXP[View_Mode_Wall_Expression]]</expression>
+    <expression name="View_Scrollbar_Vertical_Full_Expression">[$EXP[View_Mode_List_Full_Expression] | $EXP[View_Mode_Comb_Full_Expression] | $EXP[View_Mode_Comb_Tall_Expression] | $EXP[View_Mode_Wall_Expression] | $EXP[View_Mode_Tall_Expression]]</expression>
 
     <include name="View_Row_Line">
         <control type="group">
@@ -190,6 +193,7 @@
             </control>
             <control type="group">
                 <visible>!$EXP[View_Row_Info_Details_Expression]</visible>
+                <visible>!$EXP[View_Mode_Tall_Expression]</visible>
                 <visible>!$EXP[View_Mode_Comb_Flix_Expression]</visible>
                 <visible>!$EXP[View_Mode_Comb_Wall_Expression]</visible>
                 <visible>!$EXP[View_Mode_Comb_Tall_Expression]</visible>
@@ -197,6 +201,14 @@
                     <param name="use_spinner">true</param>
                     <param name="run_spinner">[Container.IsUpdating]</param>
                     <param name="top">260</param>
+                </include>
+            </control>
+            <control type="group">
+                <visible>$EXP[View_Mode_Tall_Expression]</visible>
+                <include content="View_Line">
+                    <param name="use_spinner">true</param>
+                    <param name="run_spinner">[Container.IsUpdating]</param>
+                    <param name="top">80</param>
                 </include>
             </control>
             <control type="group">
@@ -219,7 +231,7 @@
             <visible>!Integer.IsEqual(Container.NumItems,0)</visible>
             <include>Info_Panel_Dimensions</include>
             <include content="Info_Panel">
-                <param name="visible">String.IsEmpty(Window.Property(TMDBHelper.WidgetContainer))</param>
+                <param name="visible">String.IsEmpty(Window.Property(TMDBHelper.WidgetContainer)) + !$EXP[View_Mode_Tall_Expression]</param>
                 <param name="visible_line">$EXP[View_Row_Info_Details_Expression]</param>
                 <param name="visible_plot">$EXP[View_Row_Info_Details_Expression]</param>
                 <param name="visible_meta">$EXP[View_Row_Info_Details_Expression]</param>
@@ -230,7 +242,7 @@
     </include>
 
     <include name="View_MediaWindows_ID">
-        <views>500,501,502,503,504,505,506,510,511,512,513,514,515,516,520,521,522,523,524,526,527,528,550,551,552,553,554,555,556,580,581,582,583,584,585</views>
+        <views>500,501,502,503,504,505,506,510,511,512,513,514,515,516,540,542,544,520,521,522,523,524,526,527,528,550,551,552,553,554,555,556,580,581,582,583,584,585</views>
     </include>
 
     <include name="View_Row_Items">
@@ -254,6 +266,11 @@
                 <include condition="$EXP[Exp_View_514_Include]">View_514_Banner_Wall</include>
                 <include condition="$EXP[Exp_View_515_Include]">View_515_Expanded_Wall</include>
                 <include condition="$EXP[Exp_View_516_Include]">View_516_Flyer_Wall</include>
+
+                <!-- Tall Views -->
+                <include condition="$EXP[Exp_View_540_Include]">View_540_Tall_Cover</include>
+                <include condition="$EXP[Exp_View_542_Include]">View_542_Tall_Portrait</include>
+                <include condition="$EXP[Exp_View_544_Include]">View_544_Tall_Canvas</include>
 
                 <!-- Combined Views -->
                 <include condition="$EXP[Exp_View_520_Include]">View_520_Square_Combined_Row</include>
@@ -325,6 +342,10 @@
         <value condition="Control.IsVisible(513)">513</value>
         <value condition="Control.IsVisible(514)">514</value>
         <value condition="Control.IsVisible(516)">516</value>
+
+        <value condition="Control.IsVisible(540)">540</value>
+        <value condition="Control.IsVisible(542)">542</value>
+        <value condition="Control.IsVisible(544)">544</value>
 
         <value condition="Control.IsVisible(520)">530</value>
         <value condition="Control.IsVisible(521)">531</value>
