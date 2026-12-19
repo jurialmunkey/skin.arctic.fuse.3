@@ -654,9 +654,16 @@
         <value>$VAR[Image_Landscape]</value>
     </variable>
 
-    <!-- Shelf spine: spine art has the title embedded; keyart and fanart get the title overlay (Layout_Shelf) -->
+    <!-- Editorial pages and the open Accordion card: the episode thumb, then the main fanart -->
+    <variable name="Image_Fanart_EpisodeThumb">
+        <value condition="$EXP[Exp_ListItem_HasEpisodeThumb]">$INFO[ListItem.Art(thumb)]</value>
+        <value>$VAR[Image_Fanart]</value>
+    </variable>
+
+    <!-- Shelf spine: spine art has the title embedded; episode thumbs, keyart and fanart get the title overlay (Layout_Shelf) -->
     <variable name="Image_Shelf_Spine">
         <value condition="!String.IsEmpty(ListItem.Art(spine))">$INFO[ListItem.Art(spine)]</value>
+        <value condition="$EXP[Exp_ListItem_HasEpisodeThumb]">$INFO[ListItem.Art(thumb)]</value>
         <value>$VAR[Image_Keyart]</value>
     </variable>
 
@@ -679,7 +686,15 @@
         <value>$VAR[Image_Diptych]</value>
     </variable>
 
-    <!-- Wide Triptych panels: the episode thumb or album cover, then the fanart or landscape, then any other thumb. Empty for default icons, spoilers and items without artwork, so the panel falls back to the skin's fanart -->
+    <!-- Wide panels with the logo over them (Layout_Diptych_Artwork): as Image_Diptych, with the secondary fanart in place of the main fanart when there is one -->
+    <variable name="Image_Billboard">
+        <value condition="$EXP[Exp_ListItem_HasEpisodeThumb]">$INFO[ListItem.Art(thumb)]</value>
+        <value condition="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart)) | !String.IsEmpty(ListItem.Property(override_landscape))">$VAR[Image_Card_Fanart]</value>
+        <value>$VAR[Image_Diptych]</value>
+    </variable>
+
+    <!-- Panels without their own artwork (Image_Billboard, Image_Triptych, Image_Cover): the episode thumb or album cover, then the fanart or landscape, then any other thumb. Empty for default icons, spoilers and items without artwork, so the panel falls back to the skin's fanart -->
     <variable name="Image_Diptych">
         <value condition="$EXP[Exp_ListItem_HasEpisodeThumb]">$INFO[ListItem.Art(thumb)]</value>
         <value condition="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>

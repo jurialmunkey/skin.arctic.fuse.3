@@ -1990,7 +1990,7 @@
         <param name="selected">false</param>
         <param name="diffuse">diffuse/card_w731_h310.png</param>
         <param name="textcolor">main_fg</param>
-        <param name="artwork">Layout_Card_Artwork</param>
+        <param name="artwork">Layout_Diptych_Artwork</param>
         <param name="itemback">Object_ItemBack</param>
         <!-- The focus outline, and layers drawn over it like Almanac's labels -->
         <param name="selectbox">Object_SelectBox</param>
@@ -2039,22 +2039,6 @@
         </definition>
     </include>
 
-    <!-- Card: fanart with the clearlogo -->
-    <include name="Layout_Card_Artwork">
-        <include content="Object_Layout_Image_Icon">
-            <param name="generic_size">medium</param>
-            <param name="diffuse">$PARAM[diffuse]</param>
-            <param name="icon">$VAR[Image_Card_Fanart]</param>
-            <param name="main_artwork">Art(fanart)</param>
-            <param name="aspectratio">scale</param>
-            <param name="selected">$PARAM[selected]</param>
-        </include>
-
-        <include content="Object_ClearLogo_WithShadow">
-            <param name="diffuse">$PARAM[diffuse]</param>
-        </include>
-    </include>
-
     <!-- Gatefold: the poster opened out to the episode thumb or landscape with labels over its fade -->
     <!-- Each half has its side of the card corners so the pair keeps the card's rounded corners -->
     <include name="Layout_Gatefold_Artwork">
@@ -2095,24 +2079,37 @@
 
     <!-- Gallery: fanart filling the double height card with flyer style labels over its fade -->
     <include name="Layout_Gallery_Artwork">
-        <include content="Object_Layout_Image_Icon">
+        <param name="icon">$VAR[Image_Fanart]</param>
+        <definition>
+            <include content="Object_Layout_Image_Icon">
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="generic_size">large</param>
+                <param name="icon">$PARAM[icon]</param>
+                <param name="main_artwork">Art(fanart)</param>
+                <param name="aspectratio">scale</param>
+                <param name="selected">$PARAM[selected]</param>
+                <param name="include_labels">false</param>
+            </include>
+            <include content="Layout_Labels">
+                <param name="top">-80</param>
+                <param name="left">20</param>
+                <param name="right">20</param>
+                <param name="item_h">$PARAM[item_h]</param>
+                <param name="textcolor">main_fg</param>
+                <param name="fade">true</param>
+                <param name="fade_texture">common/poster_fade_br.png</param>
+                <param name="include_detailed_labels">true</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Accordion: the open card is the Gallery card with the episode thumb on episodes -->
+    <include name="Layout_Accordion_Artwork">
+        <include content="Layout_Gallery_Artwork">
+            <param name="icon">$VAR[Image_Fanart_EpisodeThumb]</param>
             <param name="diffuse">$PARAM[diffuse]</param>
-            <param name="generic_size">large</param>
-            <param name="icon">$VAR[Image_Fanart]</param>
-            <param name="main_artwork">Art(fanart)</param>
-            <param name="aspectratio">scale</param>
             <param name="selected">$PARAM[selected]</param>
-            <param name="include_labels">false</param>
-        </include>
-        <include content="Layout_Labels">
-            <param name="top">-80</param>
-            <param name="left">20</param>
-            <param name="right">20</param>
             <param name="item_h">$PARAM[item_h]</param>
-            <param name="textcolor">main_fg</param>
-            <param name="fade">true</param>
-            <param name="fade_texture">common/poster_fade_br.png</param>
-            <param name="include_detailed_labels">true</param>
         </include>
     </include>
 
@@ -2132,14 +2129,14 @@
             <include content="Object_Image_Pixel">
                 <param name="width">view_banner_item_w</param>
                 <param name="height">$PARAM[item_h]</param>
-                <param name="texture">$VAR[Image_Fanart]</param>
+                <param name="texture">$VAR[Image_Fanart_EpisodeThumb]</param>
                 <param name="diffuse">$PARAM[page_diffuse]</param>
                 <left>0</left>
             </include>
             <include content="Object_Image_Pixel">
                 <param name="width">view_banner_item_w</param>
                 <param name="height">$PARAM[item_h]</param>
-                <param name="texture">$VAR[Image_Fanart]</param>
+                <param name="texture">$VAR[Image_Fanart_EpisodeThumb]</param>
                 <param name="diffuse">$PARAM[page_diffuse]</param>
                 <right>0</right>
             </include>
@@ -2151,7 +2148,7 @@
                 <include content="Object_Layout_Image_Icon">
                     <param name="diffuse">$PARAM[diffuse]</param>
                     <param name="generic_size">large</param>
-                    <param name="icon">$VAR[Image_Fanart]</param>
+                    <param name="icon">$VAR[Image_Fanart_EpisodeThumb]</param>
                     <param name="main_artwork">Art(fanart)</param>
                     <param name="aspectratio">scale</param>
                     <param name="selected">$PARAM[selected]</param>
@@ -2232,7 +2229,7 @@
                     <height>160</height>
                     <font>font_title_main</font>
                     <textcolor>main_fg_90</textcolor>
-                    <label>$INFO[ListItem.Label]</label>
+                    <label>$VAR[Label_Triptych_Title]</label>
                     <visible>!$EXP[Exp_ListItem_HasClearlogo]</visible>
                 </control>
                 <!-- The clearlogo in place of the title when the item has one -->
@@ -2266,7 +2263,7 @@
                     <height>20</height>
                     <font>font_itsy_bold_spaced</font>
                     <textcolor>main_fg_70</textcolor>
-                    <label>$VAR[Label_Landscape_Lower]</label>
+                    <label>$VAR[Label_Triptych_Lower]</label>
                 </control>
             </control>
         </definition>
@@ -2302,15 +2299,26 @@
             <control type="image">
                 <texture border="20" colordiffuse="e7000000">common/poster_fade.png</texture>
             </control>
-            <include>Layout_Triptych_Labels</include>
+            <include content="Layout_Triptych_Labels">
+                <param name="logo_top">$PARAM[logo_top]</param>
+            </include>
         </definition>
     </include>
 
-    <!-- Diptych: the Triptych panel with the fanart only, as the wider panel suits the landscape art over the portrait keyart -->
+    <!-- Diptych: the Triptych panel with the secondary fanart, as the wider panel suits landscape art over the portrait keyart. Card, Tall Canvas and Tall Quad use it too -->
     <include name="Layout_Diptych_Artwork">
         <include content="Layout_Triptych_Artwork">
             <param name="diffuse">$PARAM[diffuse]</param>
-            <param name="icon">$VAR[Image_Diptych]</param>
+            <param name="icon">$VAR[Image_Billboard]</param>
+            <param name="logo_top">$PARAM[logo_top]</param>
+        </include>
+    </include>
+
+    <!-- Tall Panorama: the Diptych panel with the logo starting just below the season label, as half of the short panel leaves it little height -->
+    <include name="Layout_Panorama_Artwork">
+        <include content="Layout_Diptych_Artwork">
+            <param name="diffuse">$PARAM[diffuse]</param>
+            <param name="logo_top">60</param>
         </include>
     </include>
 
@@ -2630,48 +2638,50 @@
     <!-- Triptych: the lower label 20 from the bottom with the logo or title standing 20 above it, at the same place on every panel size.
          The logo fills the width 30 from the sides and grows upwards to the middle of the panel. Seasons have their name at the top, as the logo is the show's -->
     <include name="Layout_Triptych_Labels">
-        <control type="image">
-            <left>30</left>
-            <right>30</right>
-            <top>50%</top>
-            <bottom>60</bottom>
-            <aspectratio align="center" aligny="bottom">keep</aspectratio>
-            <texture background="true">$VAR[Image_Clearlogo]</texture>
-        </control>
-        <control type="textbox">
-            <left>20</left>
-            <right>20</right>
-            <bottom>60</bottom>
-            <height>80</height>
-            <font>font_main_bold</font>
-            <align>center</align>
-            <aligny>bottom</aligny>
-            <textcolor>main_fg_90</textcolor>
-            <label>$VAR[Label_Triptych_Title]</label>
-            <visible>!$EXP[Exp_ListItem_HasClearlogo]</visible>
-        </control>
-        <control type="label">
-            <left>20</left>
-            <right>20</right>
-            <bottom>20</bottom>
-            <height>20</height>
-            <font>font_itsy_bold_spaced</font>
-            <align>center</align>
-            <textcolor>main_fg_70</textcolor>
-            <label>$VAR[Label_Triptych_Lower]</label>
-        </control>
-        <control type="label">
-            <left>20</left>
-            <right>20</right>
-            <top>20</top>
-            <height>20</height>
-            <font>font_itsy_bold_spaced</font>
-            <align>center</align>
-            <textcolor>main_fg_90</textcolor>
-            <shadowcolor>shadow_full</shadowcolor>
-            <label>$INFO[ListItem.Label]</label>
-            <visible>String.IsEqual(ListItem.DBType,season)</visible>
-        </control>
+        <param name="logo_top">50%</param>
+        <definition>
+            <control type="group">
+                <left>30</left>
+                <right>30</right>
+                <top>$PARAM[logo_top]</top>
+                <bottom>60</bottom>
+                <include>Object_ClearLogo_Shadowed</include>
+            </control>
+            <control type="textbox">
+                <left>20</left>
+                <right>20</right>
+                <bottom>60</bottom>
+                <height>80</height>
+                <font>font_main_bold</font>
+                <align>center</align>
+                <aligny>bottom</aligny>
+                <textcolor>main_fg_90</textcolor>
+                <label>$VAR[Label_Triptych_Title]</label>
+                <visible>!$EXP[Exp_ListItem_HasClearlogo]</visible>
+            </control>
+            <control type="label">
+                <left>20</left>
+                <right>20</right>
+                <bottom>20</bottom>
+                <height>20</height>
+                <font>font_itsy_bold_spaced</font>
+                <align>center</align>
+                <textcolor>main_fg_70</textcolor>
+                <label>$VAR[Label_Triptych_Lower]</label>
+            </control>
+            <control type="label">
+                <left>20</left>
+                <right>20</right>
+                <top>20</top>
+                <height>20</height>
+                <font>font_itsy_bold_spaced</font>
+                <align>center</align>
+                <textcolor>main_fg_90</textcolor>
+                <shadowcolor>shadow_full</shadowcolor>
+                <label>$INFO[ListItem.Label]</label>
+                <visible>String.IsEqual(ListItem.DBType,season)</visible>
+            </control>
+        </definition>
     </include>
 
     <include name="Layout_Poster">
@@ -2859,7 +2869,7 @@
         </definition>
     </include>
 
-    <!-- Shelf spine: spine art as is, otherwise keyart or textless fanart behind the clearlogo turned on its side (ListItem.Label without one) and the year -->
+    <!-- Shelf spine: spine art as is, otherwise the episode thumb, keyart or textless fanart behind the clearlogo turned on its side (ListItem.Label without one) and the year -->
     <!-- The focused item uses Layout_Poster (List_Shelf_Row), so the spine is never selected -->
     <include name="Layout_Shelf">
         <param name="indicator">true</param>
