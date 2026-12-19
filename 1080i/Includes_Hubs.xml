@@ -146,13 +146,19 @@
         <param name="include_content">Object_Null</param>
         <!-- Cover walls hide their spines while scrolling (View_Cover_Scroll) -->
         <param name="cover_scroll">false</param>
+        <param name="top">290</param>
+        <!-- Moves the placeholder rows along with a top other than 290 -->
+        <param name="busy_top">0</param>
+        <param name="widget_hideartwork">false</param>
+        <!-- How the info dialog slides in over the wall (InfoPanel.FullSwitch) -->
+        <param name="full_switch">Wall</param>
         <definition>
             <control type="group">
                 <height>1080</height>
                 <include content="List_Wall_Panel">
                     <param name="id">$PARAM[id]</param>
                     <param name="include">$PARAM[include]</param>
-                    <top>290</top>
+                    <top>$PARAM[top]</top>
                     <bottom>-40</bottom>
                     <onup>601</onup>
                     <include>$PARAM[include_action]</include>
@@ -172,10 +178,13 @@
 
                     <include>Hub_Edge_OnDown</include>
                     <onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id])</onfocus>
-                    <onfocus>SetProperty(Background.ShowOverlay,True,Home)</onfocus>
+                    <include content="Widget_OnFocus">
+                        <param name="widget_showoverlay">true</param>
+                        <param name="widget_hideartwork">$PARAM[widget_hideartwork]</param>
+                    </include>
                     <onfocus condition="![$PARAM[home_switcher]]">ClearProperty(HomeSwitcher.IsVisible,Home)</onfocus>
                     <onfocus condition="$PARAM[home_switcher]">SetProperty(HomeSwitcher.IsVisible,True,Home)</onfocus>
-                    <onfocus>SetProperty(InfoPanel.FullSwitch,Wall,Home)</onfocus>
+                    <onfocus>SetProperty(InfoPanel.FullSwitch,$PARAM[full_switch],Home)</onfocus>
                     <content sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" target="$PARAM[target]" limit="$PARAM[limit]" browse="$VAR[Defs_BrowseLimitedLists]">$PARAM[content]</content>
                     <visible allowhiddenfocus="$PARAM[allowhiddenfocus]">$PARAM[visible]</visible>
                 </include>
@@ -185,6 +194,7 @@
                 <include content="Widget_Busy_Wall">
                     <param name="visible">Container($PARAM[id]).IsUpdating + Integer.IsEqual(Container($PARAM[id]).NumItems,0)</param>
                     <param name="include">$PARAM[include]</param>
+                    <top>$PARAM[busy_top]</top>
                     <visible>$PARAM[visible]</visible>
                 </include>
             </control>
@@ -198,10 +208,13 @@
         <param name="allowhiddenfocus">false</param>
         <param name="autoscroll">false</param>
         <param name="include_content">Object_Null</param>
+        <param name="top">510</param>
+        <param name="widget_showoverlay">false</param>
+        <param name="widget_hideartwork">false</param>
         <definition>
             <include content="$PARAM[include]">
                 <param name="id">$PARAM[id]</param>
-                <top>510</top>
+                <top>$PARAM[top]</top>
                 <bottom>-40</bottom>
                 <onup>601</onup>
                 <include content="Action_Widget_OnBack">
@@ -216,7 +229,10 @@
                 <include>Hub_Grouplist_OnLeftRight</include>
                 <include>Hub_Edge_OnDown</include>
                 <onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id])</onfocus>
-                <onfocus>ClearProperty(Background.ShowOverlay,Home)</onfocus>
+                <include content="Widget_OnFocus">
+                    <param name="widget_showoverlay">$PARAM[widget_showoverlay]</param>
+                    <param name="widget_hideartwork">$PARAM[widget_hideartwork]</param>
+                </include>
                 <onfocus>ClearProperty(HomeSwitcher.IsVisible,Home)</onfocus>
                 <onfocus>ClearProperty(InfoPanel.FullSwitch,Home)</onfocus>
                 <content sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" target="$PARAM[target]" limit="$PARAM[limit]" browse="$VAR[Defs_BrowseLimitedLists]">$PARAM[content]</content>
@@ -228,14 +244,83 @@
                 <include content="Defs_AutoScroll" condition="$PARAM[autoscroll]">
                     <param name="condition">[!Control.HasFocus($PARAM[id]) | System.IdleTime(3)]</param>
                 </include>
-
+                <nested />
             </include>
             <include content="Widget_Busy">
                 <param name="visible">Container($PARAM[id]).IsUpdating + Integer.IsEqual(Container($PARAM[id]).NumItems,0)</param>
                 <param name="include">$PARAM[include]</param>
-                <top>510</top>
+                <top>$PARAM[top]</top>
                 <left>view_pad</left>
                 <visible>$PARAM[visible]</visible>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Item count of a tall widget. Fades out when the widget slides down for the menu and fades back in once it has slid up again -->
+    <include name="Hub_Tall_Footer_Left">
+        <definition>
+            <control type="group">
+                <include content="Animation_Fade_Out">
+                    <param name="condition">$EXP[Exp_Hubs_SlideInfo]</param>
+                </include>
+                <include content="Animation_Fade_In">
+                    <param name="condition">!$EXP[Exp_Hubs_SlideInfo]</param>
+                    <param name="delay">500</param>
+                </include>
+                <include content="Furniture_Footer_Left_Label">
+                    <param name="visible">$PARAM[visible]</param>
+                    <param name="label">$INFO[Container($PARAM[id]).NumItems,, $LOCALIZE[31022]]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Combined widget raised to the Simple row position for the large styles, with the Simple overlay and full info dialog slide.
+         The item count sits with the widget so it slides out below the screen with it, and fades out while the widget is slid down for the menu -->
+    <include name="Hub_Tall_Widget">
+        <definition>
+            <include content="Hub_Combined_Widget">
+                <param name="id">$PARAM[id]</param>
+                <param name="include">$PARAM[include]</param>
+                <param name="content">$PARAM[content]</param>
+                <param name="target">$PARAM[target]</param>
+                <param name="sortby">$PARAM[sortby]</param>
+                <param name="sortorder">$PARAM[sortorder]</param>
+                <param name="limit">$PARAM[limit]</param>
+                <param name="autoscroll">$PARAM[autoscroll]</param>
+                <param name="visible">$PARAM[visible]</param>
+                <param name="top">70</param>
+                <param name="widget_showoverlay">true</param>
+                <param name="widget_hideartwork">true</param>
+                <onfocus>SetProperty(InfoPanel.FullSwitch,Full,Home)</onfocus>
+            </include>
+            <include content="Hub_Tall_Footer_Left">
+                <param name="id">$PARAM[id]</param>
+                <param name="visible">$PARAM[visible]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Wall widget raised for the Tall Portrait, Canvas, Quad and Panorama styles, with its artwork and placeholders level with Hub_Tall_Widget -->
+    <include name="Hub_Tall_Wall_Widget">
+        <definition>
+            <include content="Hub_Wall_Widget">
+                <param name="id">$PARAM[id]</param>
+                <param name="include">$PARAM[include]</param>
+                <param name="content">$PARAM[content]</param>
+                <param name="target">$PARAM[target]</param>
+                <param name="sortby">$PARAM[sortby]</param>
+                <param name="sortorder">$PARAM[sortorder]</param>
+                <param name="limit">$PARAM[limit]</param>
+                <param name="visible">$PARAM[visible]</param>
+                <param name="top">110</param>
+                <param name="busy_top">-180</param>
+                <param name="widget_hideartwork">true</param>
+                <param name="full_switch">Full</param>
+            </include>
+            <include content="Hub_Tall_Footer_Left">
+                <param name="id">$PARAM[id]</param>
+                <param name="visible">$PARAM[visible]</param>
             </include>
         </definition>
     </include>
@@ -252,6 +337,7 @@
     <include name="Hub_Widget_Switcher">
         <param name="target">videos</param>
         <param name="wall">true</param>
+        <param name="tall">false</param>
         <param name="top">260</param>
         <param name="onup">300</param>
         <param name="home_switcher">false</param>
@@ -285,6 +371,11 @@
                     <ondown>SetFocus($INFO[Container(601).ListItem.Property(widget_id)])</ondown>
                     <onfocus condition="$PARAM[wall]">SetProperty(InfoPanel.FullSwitch,Wall,Home)</onfocus>
                     <onfocus condition="![$PARAM[wall]]">ClearProperty(InfoPanel.FullSwitch,Home)</onfocus>
+                    <onfocus condition="$PARAM[tall]">SetProperty(InfoPanel.FullSwitch,Full,Home)</onfocus>
+                    <include content="Widget_OnFocus" condition="$PARAM[tall]">
+                        <param name="widget_showoverlay">true</param>
+                        <param name="widget_hideartwork">true</param>
+                    </include>
                     <onfocus condition="![$PARAM[home_switcher]]">ClearProperty(HomeSwitcher.IsVisible,Home)</onfocus>
                     <onfocus condition="$PARAM[home_switcher]">SetProperty(HomeSwitcher.IsVisible,True,Home)</onfocus>
                     <centertop>0</centertop>
@@ -457,8 +548,8 @@
             <visible>$EXP[Hub_Spotlight_Visible_Expression]</visible>
             <animation effect="slide" end="0" start="0,-200" time="400" tween="cubic" easing="out" reversible="false" condition="!Control.HasFocus(300)">Visible</animation>
             <animation effect="slide" start="0" end="0,-200" time="400" tween="cubic" easing="out" reversible="false">Hidden</animation>
-            <!-- Simple has no widget info, so the title hides with the details instead of sliding out -->
-            <include content="Animation_ConditionalFade" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Simple)">
+            <!-- Simple and Tall have no widget info, so the title hides with the details instead of sliding out -->
+            <include content="Animation_ConditionalFade" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Simple) | String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Tall)">
                 <param name="condition">!String.IsEmpty(Window(Home).Property(Background.ShowOverlay))</param>
             </include>
             <include>Info_Panel_Dimensions</include>
@@ -910,7 +1001,7 @@
         <definition>
             <include content="Hub_Spotlight_Content_Slide">
                 <param name="slide">240</param>
-                <param name="condition">!ControlGroup(310).HasFocus() + !String.IsEmpty(Window(Home).Property(HomeSwitcher.IsVisible)) + $EXP[Exp_Hubs_Spotlight_SlideDown] + [!Skin.String(HomeSwitcher.$PARAM[window].Mode,Simple) | $EXP[Exp_Hubs_Spotlight_HasItems]]</param>
+                <param name="condition">!ControlGroup(310).HasFocus() + !String.IsEmpty(Window(Home).Property(HomeSwitcher.IsVisible)) + $EXP[Exp_Hubs_Spotlight_SlideDown] + [![Skin.String(HomeSwitcher.$PARAM[window].Mode,Simple) | Skin.String(HomeSwitcher.$PARAM[window].Mode,Tall)] | $EXP[Exp_Hubs_Spotlight_HasItems]]</param>
             </include>
         </definition>
     </include>
@@ -929,6 +1020,14 @@
         </include>
     </include>
 
+    <!-- The tall widget and its switcher rest at the Wall switcher position below the menu, or below the spotlight -->
+    <include name="Hub_Tall_Widgets_Slide">
+        <include>Hub_Simple_Widgets_Slide</include>
+        <include content="Hub_Spotlight_Content_Slide">
+            <param name="slide">440</param>
+        </include>
+    </include>
+
     <include name="Hub_Window_Background">
         <include>Hub_Window_Refocus_Buttons</include>
         <include>Background</include>
@@ -943,9 +1042,9 @@
 
             <include content="Home_Control">
                 <param name="window">$PARAM[window]</param>
-                <param name="overlay">[[String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Wall) | String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Simple)] + String.IsEmpty(Skin.String(HomeSwitcher.$PARAM[window].Spotlight.Target))]</param>
+                <param name="overlay">[[String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Wall) | String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Simple) | String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Tall)] + String.IsEmpty(Skin.String(HomeSwitcher.$PARAM[window].Spotlight.Target))]</param>
                 <include content="Hub_Simple_Menu_OnFocus">
-                    <param name="condition">String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Simple)</param>
+                    <param name="condition">[String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Simple) | String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Tall)]</param>
                 </include>
             </include>
 
@@ -977,14 +1076,17 @@
                             <!-- Widgets Groups -->
                             <control type="group" id="500">
                                 <include condition="Skin.String(HomeSwitcher.$PARAM[window].Mode,Simple)">Hub_Simple_Widgets_Slide</include>
+                                <include condition="Skin.String(HomeSwitcher.$PARAM[window].Mode,Tall)">Hub_Tall_Widgets_Slide</include>
                                 <include condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Wall)">skinvariables-$PARAM[window]widgets-wall</include>
                                 <include condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Combined)">skinvariables-$PARAM[window]widgets-combined</include>
                                 <include condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Standard)">skinvariables-$PARAM[window]widgets-standard</include>
                                 <include condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Simple)">skinvariables-$PARAM[window]widgets-simple</include>
+                                <include condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Tall)">skinvariables-$PARAM[window]widgets-tall</include>
                             </control>
 
                             <!-- Switching Groups -->
                             <control type="group" id="600">
+                                <include condition="Skin.String(HomeSwitcher.$PARAM[window].Mode,Tall)">Hub_Tall_Widgets_Slide</include>
                                 <include content="Hub_Widget_Switcher" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Wall)">
                                     <param name="include_content">skinvariables-$PARAM[window]widgets-wall-selector</param>
                                 </include>
@@ -992,6 +1094,12 @@
                                     <param name="include_content">skinvariables-$PARAM[window]widgets-combined-selector</param>
                                     <param name="top">520</param>
                                     <param name="wall">false</param>
+                                </include>
+                                <include content="Hub_Widget_Switcher" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Tall)">
+                                    <param name="include_content">skinvariables-$PARAM[window]widgets-tall-selector</param>
+                                    <param name="top">80</param>
+                                    <param name="wall">false</param>
+                                    <param name="tall">true</param>
                                 </include>
                             </control>
                         </control>
@@ -1020,6 +1128,7 @@
 
 
 
+    <!-- Prebuilt hubs have no Tall layout, so a hub changed from a custom Tall hub shows as Standard -->
     <include name="Hub_Prefab_Window">
         <param name="overlay">true</param>
         <param name="standard_only">false</param>
@@ -1055,7 +1164,7 @@
                             <include content="$PARAM[widgets_combined]" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Combined) + !$PARAM[standard_only]">
                                 <param name="window">$PARAM[window]</param>
                             </include>
-                            <include content="$PARAM[widgets_standard]" condition="[String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Standard) | $PARAM[standard_only]]">
+                            <include content="$PARAM[widgets_standard]" condition="[String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Standard) | String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Tall) | $PARAM[standard_only]]">
                                 <param name="window">$PARAM[window]</param>
                             </include>
                             <include content="$PARAM[widgets_simple]" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Simple) + !$PARAM[standard_only]">
@@ -1082,7 +1191,7 @@
                     <include content="$PARAM[info_wall]" condition="String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Wall) + !$PARAM[standard_only]">
                         <param name="window">$PARAM[window]</param>
                     </include>
-                    <include content="$PARAM[info_combined]" condition="[String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Combined) | String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Standard) | $PARAM[standard_only]]">
+                    <include content="$PARAM[info_combined]" condition="[String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Combined) | String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Standard) | String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Tall) | $PARAM[standard_only]]">
                         <param name="window">$PARAM[window]</param>
                     </include>
                     <include content="Hub_VertMenu" condition="Skin.HasSetting(HomeSwitcher.Vertical)">
