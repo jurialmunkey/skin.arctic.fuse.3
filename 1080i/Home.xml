@@ -15,16 +15,17 @@
     <onload condition="!Skin.HasSetting(Home.FirstRun)">Skin.SetBool(Hub.Home.DisableSubmenu)</onload>
     <onload condition="!Skin.HasSetting(Home.FirstRun)">Skin.SetString(Shortcuts.RebuildDateTime,FirstRun)</onload>
     <onload condition="!Skin.HasSetting(Home.FirstRun)">Skin.SetBool(Home.FirstRun)</onload>
-    <onload condition="!Skin.HasSetting(Home.FirstRun)">AlarmClock(reloadskin,ReloadSkin(),00:00,silent)</onload>
+    <!-- The view rebuild already reloads Home. A second reload can dismiss the wizard. -->
+    <onload condition="!Skin.HasSetting(Home.FirstRun) + !$EXP[Exp_ViewTypes_RebuildPending]">AlarmClock(reloadskin,ReloadSkin(),00:00,silent)</onload>
 
     <onload>$VAR[Action_RatingsMonitor]</onload>
 
     <onload condition="Skin.HasSetting(Home.FirstRun) + String.IsEmpty(Window(1198).Property(FirstStart))">$VAR[Action_FirstStart_HomeFocus]</onload>
     <onload condition="Skin.HasSetting(Home.FirstRun) + String.IsEmpty(Window(1198).Property(FirstStart))">SetProperty(FirstStart,True,1198)</onload>
 
+    <!-- Generating shortcuts can reload Home, so skinvariables-build-templates.json opens the wizard afterwards. -->
     <onload condition="Skin.HasSetting(Home.FirstRun) + Skin.HasSetting(SetupWizard.Pending)">ClearProperty(SetupWizard.Page,Home)</onload>
     <onload condition="Skin.HasSetting(Home.FirstRun) + Skin.HasSetting(SetupWizard.Pending)">SetProperty(SetupWizard.Index,0,Home)</onload>
-    <onload condition="Skin.HasSetting(Home.FirstRun) + Skin.HasSetting(SetupWizard.Pending)">AlarmClock(setupwizardopen,ActivateWindow(1130),00:01,silent)</onload>
 
     <controls>
         <include>Info_Meta_Ratings_Counters</include>

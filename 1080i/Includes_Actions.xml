@@ -229,6 +229,7 @@
     <include name="Action_SetupWizard_WidgetPreset">
         <param name="onconfirm">noop</param>
         <definition>
+            <!-- The zero-delay alarm in skinvariables-skinsettings.json lets the settings callback return before this prompt. -->
             <onclick>RunScript(script.skinvariables,run_dialog=yesno,"heading=$PARAM[label]","message=$LOCALIZE[31848]",yeslabel=$LOCALIZE[186],nolabel=$LOCALIZE[222],"executebuiltin=route=run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-setupwizard-preset.json&amp;use_rules=True&amp;preset=$PARAM[preset]||$PARAM[onconfirm]")</onclick>
         </definition>
     </include>
@@ -257,7 +258,8 @@
     <include name="Action_SetupWizard_Finish">
         <include>Action_Shortcuts_Rebuild</include>
         <onclick>Dialog.Close(1130,true)</onclick>
-        <onclick>AlarmClock(setupwizardfinish,ReloadSkin(),00:00,silent)</onclick>
+        <!-- If shortcuts changed, the rebuild on dialog close already reloads the skin. -->
+        <onclick condition="!$EXP[Exp_Shortcuts_EditedSinceOpen]">AlarmClock(setupwizardfinish,ReloadSkin(),00:00,silent)</onclick>
     </include>
 
     <include name="Action_View_Movement_OnDown">
