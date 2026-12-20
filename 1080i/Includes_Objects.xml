@@ -169,6 +169,27 @@
         </definition>
     </include>
 
+    <!-- A clearlogo filling its parent, over a darkened copy offset by 2 as its shadow -->
+    <include name="Object_ClearLogo_Shadowed">
+        <param name="icon">$VAR[Image_Clearlogo]</param>
+        <param name="diffuse" />
+        <param name="align">center</param>
+        <definition>
+            <control type="image">
+                <top>2</top>
+                <left>2</left>
+                <right>-2</right>
+                <bottom>-2</bottom>
+                <texture background="true" diffuse="$PARAM[diffuse]" colordiffuse="7f000000">$PARAM[icon]</texture>
+                <aspectratio scalediffuse="false" align="$PARAM[align]" aligny="bottom">keep</aspectratio>
+            </control>
+            <control type="image">
+                <texture background="true" diffuse="$PARAM[diffuse]">$PARAM[icon]</texture>
+                <aspectratio scalediffuse="false" align="$PARAM[align]" aligny="bottom">keep</aspectratio>
+            </control>
+        </definition>
+    </include>
+
     <include name="Object_ClearLogo_WithShadow">
         <param name="icon">$VAR[Image_Clearlogo]</param>
         <definition>
@@ -181,18 +202,11 @@
                     <left>-40</left>
                     <right>40</right>
                     <bottom>40</bottom>
-                    <control type="image">
-                        <top>2</top>
-                        <left>2</left>
-                        <right>-2</right>
-                        <bottom>-2</bottom>
-                        <texture background="true" diffuse="$PARAM[diffuse]" colordiffuse="7f000000">$PARAM[icon]</texture>
-                        <aspectratio scalediffuse="false" align="right" aligny="bottom">keep</aspectratio>
-                    </control>
-                    <control type="image">
-                        <texture background="true" diffuse="$PARAM[diffuse]">$PARAM[icon]</texture>
-                        <aspectratio scalediffuse="false" align="right" aligny="bottom">keep</aspectratio>
-                    </control>
+                    <include content="Object_ClearLogo_Shadowed">
+                        <param name="icon">$PARAM[icon]</param>
+                        <param name="diffuse">$PARAM[diffuse]</param>
+                        <param name="align">right</param>
+                    </include>
                 </control>
             </control>
         </definition>
@@ -215,6 +229,138 @@
                 </include>
                 <texture colordiffuse="$PARAM[colordiffuse]" border="$PARAM[border]">$PARAM[texture]</texture>
             </control>
+        </definition>
+    </include>
+
+    <!-- Fills an area with the colour of an artwork's top corner, like a cheap blur. The artwork keeps its own size (center) cropped to the one pixel
+         at the top of its align edge, then zooms to fill width x height from the parent's top left.
+         Callers pass left or right to place the pixel on either edge of the area, as lists crop it before the zoom
+         and it disappears while the pixel is off screen -->
+    <include name="Object_Image_Pixel">
+        <param name="align">left</param>
+        <param name="diffuse" />
+        <param name="fallback">special://skin/fanart.jpg</param>
+        <param name="fadetime">0</param>
+        <definition>
+            <control type="image">
+                <nested />
+                <top>0</top>
+                <width>1</width>
+                <height>1</height>
+                <animation effect="zoom" end="0,0,$PARAM[width],$PARAM[height]" time="0" condition="true">Conditional</animation>
+                <fadetime>$PARAM[fadetime]</fadetime>
+                <texture background="true" diffuse="$PARAM[diffuse]" fallback="$PARAM[fallback]">$PARAM[texture]</texture>
+                <aspectratio align="$PARAM[align]" aligny="top" scalediffuse="false">center</aspectratio>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Object_Image_Pixel for areas of any size: the pixel is a thousandth of the group, zoomed a thousand times to fill it.
+         A flip turns the artwork as well as the diffuse, so callers that flip pass the opposite align to keep to the top left corner -->
+    <include name="Object_Image_Pixel_Fill">
+        <param name="align">left</param>
+        <param name="aligny">top</param>
+        <param name="flipx">false</param>
+        <param name="flipy">false</param>
+        <param name="diffuse" />
+        <param name="colordiffuse">ffffffff</param>
+        <param name="fadetime">0</param>
+        <definition>
+            <control type="group">
+                <nested />
+                <control type="image">
+                    <left>0</left>
+                    <top>0</top>
+                    <width>0.1%</width>
+                    <height>0.1%</height>
+                    <animation effect="zoom" end="100000" center="0,0" time="0" condition="true">Conditional</animation>
+                    <fadetime>$PARAM[fadetime]</fadetime>
+                    <texture background="true" colordiffuse="$PARAM[colordiffuse]" diffuse="$PARAM[diffuse]" flipx="$PARAM[flipx]" flipy="$PARAM[flipy]">$PARAM[texture]</texture>
+                    <aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]" scalediffuse="false">center</aspectratio>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Object_Image_Pixel_Fill with the rounded corners of common/dialog.png. A single mask would stretch its corners with the area,
+         so the centre, sides and corners are separate pieces that meet without overlapping, as the colour can be translucent -->
+    <include name="Object_Image_Pixel_Rounded">
+        <param name="colordiffuse">ffffffff</param>
+        <param name="fadetime">0</param>
+        <definition>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <left>20</left>
+                <right>20</right>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <left>0</left>
+                <top>20</top>
+                <bottom>20</bottom>
+                <width>20</width>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <right>0</right>
+                <top>20</top>
+                <bottom>20</bottom>
+                <width>20</width>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <param name="diffuse">common/dialog-corner.png</param>
+                <left>0</left>
+                <top>0</top>
+                <width>20</width>
+                <height>20</height>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <param name="diffuse">common/dialog-corner.png</param>
+                <param name="flipx">true</param>
+                <param name="align">right</param>
+                <right>0</right>
+                <top>0</top>
+                <width>20</width>
+                <height>20</height>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <param name="diffuse">common/dialog-corner.png</param>
+                <param name="flipy">true</param>
+                <param name="aligny">bottom</param>
+                <left>0</left>
+                <bottom>0</bottom>
+                <width>20</width>
+                <height>20</height>
+            </include>
+            <include content="Object_Image_Pixel_Fill">
+                <param name="texture">$PARAM[texture]</param>
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <param name="diffuse">common/dialog-corner.png</param>
+                <param name="flipx">true</param>
+                <param name="align">right</param>
+                <param name="flipy">true</param>
+                <param name="aligny">bottom</param>
+                <right>0</right>
+                <bottom>0</bottom>
+                <width>20</width>
+                <height>20</height>
+            </include>
         </definition>
     </include>
 
@@ -437,7 +583,7 @@
                     <aspectratio scalediffuse="false">$PARAM[aspectratio]</aspectratio>
                     <fadetime>$PARAM[fadetime]</fadetime>
                     <bordersize>$PARAM[bordersize]</bordersize>
-                    <texture diffuse="$PARAM[diffuse]" colordiffuse="$PARAM[icon_colordiffuse]">$PARAM[icon]</texture>
+                    <texture background="true" diffuse="$PARAM[diffuse]" colordiffuse="$PARAM[icon_colordiffuse]">$PARAM[icon]</texture>
                     <visible>$PARAM[icon_visible]</visible>
                 </include>
             </control>
@@ -467,7 +613,7 @@
                 <visible>!String.IsEqual(ListItem.Icon,DefaultFolder.png) | !String.IsEqual(ListItem.Label,$LOCALIZE[22082])</visible>
             </control>
             <control type="image">
-                <texture background="true" diffuse="$PARAM[diffuse]">fallback/more-items-wide.png</texture>
+                <texture diffuse="$PARAM[diffuse]">fallback/more-items-wide.png</texture>
                 <aspectratio scalediffuse="false">scale</aspectratio>
                 <visible>String.IsEqual(ListItem.Icon,DefaultFolder.png) + String.IsEqual(ListItem.Label,$LOCALIZE[22082])</visible>
             </control>
@@ -504,6 +650,30 @@
         </control>
     </include>
 
+    <!-- Poster sources differ slightly in shape, so posters stretch to fill the item without cropping their titles. Other artwork scales -->
+    <include name="Object_Layout_Image_Poster">
+        <param name="selected">false</param>
+        <param name="fadetime">0</param>
+        <definition>
+            <control type="image">
+                <fadetime>$PARAM[fadetime]</fadetime>
+                <texture background="true" diffuse="$PARAM[diffuse]">$PARAM[icon]</texture>
+                <aspectratio scalediffuse="false">stretch</aspectratio>
+                <visible>$EXP[Exp_ListItem_HasPoster]</visible>
+            </control>
+            <control type="group">
+                <visible>!$EXP[Exp_ListItem_HasPoster]</visible>
+                <include content="Object_Layout_Image_Rectangle">
+                    <param name="fadetime">$PARAM[fadetime]</param>
+                    <param name="diffuse">$PARAM[diffuse]</param>
+                    <param name="icon">$PARAM[icon]</param>
+                    <param name="aspectratio">scale</param>
+                    <param name="selected">$PARAM[selected]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
     <include name="Object_Layout_Image_Icon">
         <param name="genre_bordersize">50</param>
         <param name="other_bordersize">20</param>
@@ -517,6 +687,8 @@
         <param name="generic_size">standard</param>
         <param name="filmstrip_axis">Horizontal</param>
         <param name="include_labels">true</param>
+        <!-- The icon is Image_Poster in a poster shaped item (Object_Layout_Image_Poster) -->
+        <param name="poster">false</param>
         <!-- Full size panel: the artwork keeps the item_h top of the panel. The generic tile fills the whole panel with generic_diffuse like a poster
              when its style carries the title (Exp_Generic_HasLabel), and otherwise keeps to the artwork -->
         <param name="panel">false</param>
@@ -542,7 +714,14 @@
                     <param name="selected">$PARAM[selected]</param>
                 </include>
 
-                <include content="Object_Layout_Image_Rectangle" condition="![$PARAM[include_discart]]">
+                <include content="Object_Layout_Image_Poster" condition="$PARAM[poster]">
+                    <param name="fadetime">$PARAM[fadetime]</param>
+                    <param name="diffuse">$PARAM[diffuse]</param>
+                    <param name="icon">$PARAM[icon]</param>
+                    <param name="selected">$PARAM[selected]</param>
+                </include>
+
+                <include content="Object_Layout_Image_Rectangle" condition="![$PARAM[include_discart]] + ![$PARAM[poster]]">
                     <param name="fadetime">$PARAM[fadetime]</param>
                     <param name="diffuse">$PARAM[diffuse]</param>
                     <param name="icon">$PARAM[icon]</param>
@@ -1238,7 +1417,7 @@
             <control type="image">
                 <include content="Color_SelectedImage" condition="$PARAM[selected]"><param name="variant">$PARAM[selected_variant]</param></include>
                 <colordiffuse>$PARAM[fg]_$PARAM[alpha]</colordiffuse>
-                <texture flipy="$PARAM[flipy]" diffuse="$PARAM[mask]" background="true" fallback="DefaultGenre.png">$INFO[ListItem.Label,genres/,.png]</texture>
+                <texture flipy="$PARAM[flipy]" diffuse="$PARAM[mask]" fallback="DefaultGenre.png">$INFO[ListItem.Label,genres/,.png]</texture>
                 <aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]" scalediffuse="$PARAM[scalediffuse]">keep</aspectratio>
                 <visible>[String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.Property(DBType),genre)]</visible>
             </control>
@@ -1263,7 +1442,9 @@
         </definition>
     </include>
 
+    <!-- background: true for artwork, false for images shipped with the skin -->
     <include name="Object_InfoCircle_Image">
+        <param name="background">true</param>
         <param name="bordersize">2</param>
         <param name="aspectratio">scale</param>
         <param name="colordiffuse">main_bg_90</param>
@@ -1275,7 +1456,7 @@
                 <width>50</width>
                 <bordersize>$PARAM[bordersize]</bordersize>
                 <aspectratio scalediffuse="false">$PARAM[aspectratio]</aspectratio>
-                <texture diffuse="$PARAM[diffuse]" colordiffuse="$PARAM[colordiffuse]" fallback="$PARAM[fallback]" background="true">$PARAM[icon]</texture>
+                <texture diffuse="$PARAM[diffuse]" colordiffuse="$PARAM[colordiffuse]" fallback="$PARAM[fallback]" background="$PARAM[background]">$PARAM[icon]</texture>
             </control>
         </definition>
     </include>
@@ -1324,6 +1505,7 @@
                     <include content="Object_InfoCircle_Image" condition="$PARAM[alt1]">
                         <param name="colordiffuse">main_bg_100</param>
                         <param name="icon">common/white.png</param>
+                        <param name="background">false</param>
                     </include>
                     <include content="Object_InfoCircle_Image" condition="$PARAM[alt1]">
                         <param name="colordiffuse">white</param>
@@ -1349,6 +1531,7 @@
                     <include content="Object_InfoCircle_Image" condition="$PARAM[alt1]">
                         <param name="colordiffuse">main_bg_100</param>
                         <param name="icon">common/white.png</param>
+                        <param name="background">false</param>
                     </include>
                     <include content="Object_InfoCircle_Image" condition="$PARAM[alt1]">
                         <param name="colordiffuse">white</param>
@@ -1388,6 +1571,7 @@
                     <include content="Object_InfoCircle_Image" condition="$PARAM[alt1]">
                         <param name="colordiffuse">main_bg_100</param>
                         <param name="icon">common/white.png</param>
+                        <param name="background">false</param>
                     </include>
                     <include content="Object_InfoCircle_Image" condition="$PARAM[alt1]">
                         <param name="colordiffuse">white</param>
@@ -1406,7 +1590,9 @@
         </definition>
     </include>
 
+    <!-- background: true when icon is artwork instead of an icon shipped with the skin -->
     <include name="Object_InfoCircle">
+        <param name="background">false</param>
         <param name="bordersize">1</param>
         <param name="aspectratio">scale</param>
         <param name="colorbacking">main_fg_100</param>
@@ -1439,6 +1625,7 @@
                         <param name="icon">$PARAM[icon]</param>
                         <param name="diffuse">$PARAM[diffuse]</param>
                         <param name="fallback">$PARAM[fallback]</param>
+                        <param name="background">$PARAM[background]</param>
                     </include>
                 </control>
                 <nested />
@@ -1538,7 +1725,7 @@
                             <control type="image">
                                 <bordersize>$PARAM[icon_border]</bordersize>
                                 <aspectratio scalediffuse="false">$PARAM[icon_aspect]</aspectratio>
-                                <texture diffuse="diffuse/circle/circle_120.png" colordiffuse="$PARAM[icon_color]">$PARAM[icon]</texture>
+                                <texture background="true" diffuse="diffuse/circle/circle_120.png" colordiffuse="$PARAM[icon_color]">$PARAM[icon]</texture>
                             </control>
                         </control>
                     </itemlayout>
@@ -1573,7 +1760,7 @@
                             <control type="image">
                                 <bordersize>$PARAM[icon_border]</bordersize>
                                 <aspectratio scalediffuse="false">$PARAM[icon_aspect]</aspectratio>
-                                <texture diffuse="diffuse/circle/circle_120.png" colordiffuse="$PARAM[icon_color]">$PARAM[icon]</texture>
+                                <texture background="true" diffuse="diffuse/circle/circle_120.png" colordiffuse="$PARAM[icon_color]">$PARAM[icon]</texture>
                             </control>
                         </control>
                     </focusedlayout>
@@ -1600,7 +1787,7 @@
             <control type="image">
                 <bordersize>$PARAM[border]</bordersize>
                 <aspectratio scalediffuse="false">scale</aspectratio>
-                <texture diffuse="diffuse/circle/circle_120.png">$PARAM[image]</texture>
+                <texture background="true" diffuse="diffuse/circle/circle_120.png">$PARAM[image]</texture>
             </control>
         </definition>
     </include>
@@ -2016,7 +2203,7 @@
                 <!-- Percentage -->
                 <include content="Object_Control">
                     <param name="control">image</param>
-                    <texture colordiffuse="$VAR[ColorWatchedProgress]" diffuse="indicator/circle-diffuse.png" background="true" flipx="true" flipy="true">$VAR[Defs_PercentPlayed$PARAM[affix],progress/circle/p,.png]</texture>
+                    <texture colordiffuse="$VAR[ColorWatchedProgress]" diffuse="indicator/circle-diffuse.png" flipx="true" flipy="true">$VAR[Defs_PercentPlayed$PARAM[affix],progress/circle/p,.png]</texture>
                     <aspectratio align="center" aligny="center">keep</aspectratio>
                     <include content="Object_Indicator_Visible">
                         <param name="include_type">Percentage</param>
@@ -2068,7 +2255,7 @@
                 <include content="Object_Control" condition="!Skin.HasSetting(Indicator.DisableWatched)">
                     <param name="control">group</param>
                     <control type="image">
-                        <texture colordiffuse="$VAR[ColorWatchedProgress]" diffuse="indicator/circle-diffuse.png" background="true" flipx="true" flipy="true">progress/circle/p100.png</texture>
+                        <texture colordiffuse="$VAR[ColorWatchedProgress]" diffuse="indicator/circle-diffuse.png" flipx="true" flipy="true">progress/circle/p100.png</texture>
                         <aspectratio align="center" aligny="center">keep</aspectratio>
                     </control>
                     <control type="image">
@@ -2518,13 +2705,13 @@
                         <centerleft>50%</centerleft>
                         <control type="image">
                             <aspectratio align="left">keep</aspectratio>
-                            <texture background="true" fallback="$PARAM[fallback]" colordiffuse="$PARAM[color]">$PARAM[icon]</texture>
+                            <texture fallback="$PARAM[fallback]" colordiffuse="$PARAM[color]">$PARAM[icon]</texture>
                             <visible>!$PARAM[icon_default_check]</visible>
                         </control>
                         <control type="image">
                             <aspectratio align="left">keep</aspectratio>
                             <bordersize>icon_default_bordersize</bordersize>
-                            <texture background="true" fallback="$PARAM[fallback]" colordiffuse="$PARAM[color]">$PARAM[icon]</texture>
+                            <texture fallback="$PARAM[fallback]" colordiffuse="$PARAM[color]">$PARAM[icon]</texture>
                             <visible>$PARAM[icon_default_check]</visible>
                         </control>
                     </control>

@@ -8,13 +8,8 @@
         <param name="labelheight">widget_label_h</param>
         <!-- Runs the spinner for a list that a window script fills, which never reports IsUpdating -->
         <param name="busy_spinner">false</param>
-        <!-- Include drawn first in the label group, so behind the row label and the list after it (Editorial's page: List_Editorial_Row_Backing) -->
-        <param name="labelbacking">Object_Null</param>
         <definition>
             <control type="group" id="$PARAM[groupid]">
-                <include content="$PARAM[labelbacking]">
-                    <param name="id">$PARAM[id]</param>
-                </include>
                 <nested />
                 <top>$PARAM[labeltop]</top>
                 <height>$PARAM[labelheight]</height>
@@ -67,7 +62,6 @@
         <param name="categorycontentinclude">Widget_Categories_Content</param>
         <param name="categoryonclickinclude">Object_Null</param>
         <param name="categorynavigationinclude">Widget_Categories_Navigation</param>
-        <param name="labelbacking">Object_Null</param>
         <definition>
             <include content="Widget_Label">
                 <param name="groupid">$PARAM[groupid]</param>
@@ -75,7 +69,6 @@
                 <param name="id">$PARAM[id]</param>
                 <param name="visible">$PARAM[visible]</param>
                 <param name="busy_visible">$PARAM[busy_visible]</param>
-                <param name="labelbacking">$PARAM[labelbacking]</param>
                 <param name="labelvisible">false</param>
                 <param name="labeltop">$PARAM[labeltop]</param>
                 <param name="labelheight">$PARAM[labelheight]</param>
@@ -248,14 +241,12 @@
         <param name="widget_hideartwork">false</param>
         <param name="widget_showoverlay">false</param>
         <param name="labelinclude">Widget_Label</param>
-        <param name="labelbacking">Object_Null</param>
         <param name="categoryid">0</param>
         <definition>
             <include content="$PARAM[labelinclude]">
                 <param name="groupid">$PARAM[groupid]</param>
                 <param name="label">$PARAM[label]</param>
                 <param name="id">$PARAM[id]</param>
-                <param name="labelbacking">$PARAM[labelbacking]</param>
                 <param name="visible">[Container($PARAM[id]).IsUpdating | !Integer.IsEqual(Container($PARAM[id]).NumItems,0) | $PARAM[altvisible]] + $PARAM[visible]</param>
                 <param name="busy_visible">[Container($PARAM[id]).IsUpdating | $PARAM[busy_isupdating]] + $PARAM[busy_visible]</param>
                 <param name="busy_spinner">$PARAM[busy_spinner]</param>
@@ -749,6 +740,61 @@
             <param name="itemlayout_h">view_poster_itemlayout_h</param>
             <param name="second_row">false</param>
             <param name="first_row">false</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+
+    <!-- Cover: the plain card, with the two large rows and the two wall rows stacked in columns -->
+    <include name="Widget_Busy_BlankItem_Cover">
+        <include content="Widget_Busy_BlankItem">
+            <param name="item_w">view_landscape_item_w</param>
+            <param name="item_h">view_poster_item_h</param>
+            <param name="itemlayout_w">view_landscape_itemlayout_w</param>
+            <param name="itemlayout_h">view_poster_itemlayout_h</param>
+            <param name="second_row">false</param>
+            <param name="first_row">false</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+
+    <include name="Widget_Busy_BlankItem_Cover_Large">
+        <include content="Widget_Busy_BlankItem">
+            <param name="item_w">view_landscape_item_w</param>
+            <param name="item_h">view_tall_portrait_item_h</param>
+            <param name="itemlayout_w">view_landscape_itemlayout_w</param>
+            <param name="itemlayout_h">view_tall_portrait_itemlayout_h</param>
+            <param name="second_row">false</param>
+            <param name="first_row">false</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+
+    <include name="Widget_Busy_BlankItem_Cover_Wall">
+        <include content="Widget_Busy_BlankItem">
+            <param name="item_w">view_landscape_wall_item_w</param>
+            <param name="item_h">view_poster_wall_item_h</param>
+            <param name="itemlayout_w">view_landscape_wall_itemlayout_w</param>
+            <param name="itemlayout_h">view_poster_wall_itemlayout_h</param>
+            <param name="second_row">false</param>
+            <param name="first_row">false</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+
+    <include name="Widget_Busy_BlankItem_Cover_Large_Column">
+        <include content="Widget_Busy_BlankItem_Wall_Column">
+            <param name="item">Widget_Busy_BlankItem_Cover_Large</param>
+            <param name="itemlayout_w">view_landscape_itemlayout_w</param>
+            <param name="row_2">view_tall_portrait_itemlayout_h</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+
+    <include name="Widget_Busy_BlankItem_Cover_Wall_Column">
+        <include content="Widget_Busy_BlankItem_Wall_Column">
+            <param name="item">Widget_Busy_BlankItem_Cover_Wall</param>
+            <param name="itemlayout_w">view_landscape_wall_itemlayout_w</param>
+            <param name="row_2">view_poster_wall_itemlayout_h</param>
             <param name="colordiffuse">$PARAM[colordiffuse]</param>
         </include>
     </include>
@@ -1302,6 +1348,150 @@
             <param name="panel">$PARAM[panel]</param>
         </include>
     </include>
+    <include name="Widget_Busy_BlankItems__List_Cover_Row">
+        <include>Widget_Busy_BlankItem_Cover</include>
+        <include>Widget_Busy_BlankItem_Cover</include>
+        <include>Widget_Busy_BlankItem_Cover</include>
+        <include>Widget_Busy_BlankItem_Cover</include>
+    </include>
+    <include name="Widget_Busy_BlankItems__List_Cover_Large_Row">
+        <include>Widget_Busy_BlankItem_Cover_Large_Column</include>
+        <include>Widget_Busy_BlankItem_Cover_Large_Column</include>
+        <include>Widget_Busy_BlankItem_Cover_Large_Column</include>
+        <include>Widget_Busy_BlankItem_Cover_Large_Column</include>
+    </include>
+    <!-- Tall walls (List_Tall_*): the whole wall of blanks drawn from the first busy row only -->
+    <include name="Widget_Busy_BlankItem_Tall_Portrait">
+        <include content="Widget_Busy_BlankItem">
+            <param name="item_w">view_tall_portrait_item_w</param>
+            <param name="item_h">view_tall_portrait_item_h</param>
+            <param name="itemlayout_w">view_tall_portrait_itemlayout_w</param>
+            <param name="itemlayout_h">view_tall_portrait_itemlayout_h</param>
+            <param name="second_row">false</param>
+            <param name="first_row">false</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+    <include name="Widget_Busy_BlankItem_Tall_Portrait_Column">
+        <include content="Widget_Busy_BlankItem_Wall_Column">
+            <param name="item">Widget_Busy_BlankItem_Tall_Portrait</param>
+            <param name="itemlayout_w">view_tall_portrait_itemlayout_w</param>
+            <param name="row_2">view_tall_portrait_itemlayout_h</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+    <include name="Widget_Busy_BlankItems__List_Tall_Portrait">
+        <param name="wall_first_row">true</param>
+        <definition>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Portrait_Column</include>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Portrait_Column</include>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Portrait_Column</include>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Portrait_Column</include>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Portrait_Column</include>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Portrait_Column</include>
+        </definition>
+    </include>
+    <include name="Widget_Busy_BlankItem_Tall_Canvas">
+        <include content="Widget_Busy_BlankItem">
+            <param name="item_w">view_board_item_w</param>
+            <param name="item_h">view_tall_portrait_item_h</param>
+            <param name="itemlayout_w">view_board_itemlayout_w</param>
+            <param name="itemlayout_h">view_tall_portrait_itemlayout_h</param>
+            <param name="second_row">false</param>
+            <param name="first_row">false</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+    <include name="Widget_Busy_BlankItem_Tall_Canvas_Column">
+        <include content="Widget_Busy_BlankItem_Wall_Column">
+            <param name="item">Widget_Busy_BlankItem_Tall_Canvas</param>
+            <param name="itemlayout_w">view_board_itemlayout_w</param>
+            <param name="row_2">view_tall_portrait_itemlayout_h</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+    <include name="Widget_Busy_BlankItems__List_Tall_Canvas">
+        <param name="wall_first_row">true</param>
+        <definition>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Canvas_Column</include>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Canvas_Column</include>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Canvas_Column</include>
+        </definition>
+    </include>
+    <include name="Widget_Busy_BlankItem_Tall_Quad">
+        <include content="Widget_Busy_BlankItem">
+            <param name="item_w">view_gatefold_item_w</param>
+            <param name="item_h">view_tall_portrait_item_h</param>
+            <param name="itemlayout_w">view_gatefold_itemlayout_w</param>
+            <param name="itemlayout_h">view_tall_portrait_itemlayout_h</param>
+            <param name="second_row">false</param>
+            <param name="first_row">false</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+    <include name="Widget_Busy_BlankItem_Tall_Quad_Column">
+        <include content="Widget_Busy_BlankItem_Wall_Column">
+            <param name="item">Widget_Busy_BlankItem_Tall_Quad</param>
+            <param name="itemlayout_w">view_gatefold_itemlayout_w</param>
+            <param name="row_2">view_tall_portrait_itemlayout_h</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+    <include name="Widget_Busy_BlankItems__List_Tall_Quad">
+        <param name="wall_first_row">true</param>
+        <definition>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Quad_Column</include>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Quad_Column</include>
+        </definition>
+    </include>
+    <include name="Widget_Busy_BlankItem_Tall_Panorama">
+        <include content="Widget_Busy_BlankItem">
+            <param name="item_w">view_board_item_w</param>
+            <param name="item_h">view_tall_panorama_item_h</param>
+            <param name="itemlayout_w">view_board_itemlayout_w</param>
+            <param name="itemlayout_h">view_tall_panorama_itemlayout_h</param>
+            <param name="second_row">false</param>
+            <param name="first_row">false</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+    <include name="Widget_Busy_BlankItem_Tall_Panorama_Column">
+        <include content="Widget_Busy_BlankItem_Wall_Column">
+            <param name="item">Widget_Busy_BlankItem_Tall_Panorama</param>
+            <param name="itemlayout_w">view_board_itemlayout_w</param>
+            <param name="row_2">view_tall_panorama_itemlayout_h</param>
+            <param name="third_row">true</param>
+            <param name="colordiffuse">$PARAM[colordiffuse]</param>
+        </include>
+    </include>
+    <include name="Widget_Busy_BlankItems__List_Tall_Panorama">
+        <param name="wall_first_row">true</param>
+        <definition>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Panorama_Column</include>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Panorama_Column</include>
+            <include condition="$PARAM[wall_first_row]">Widget_Busy_BlankItem_Tall_Panorama_Column</include>
+        </definition>
+    </include>
+    <include name="Widget_Busy_BlankItems__List_Cover_Wall">
+        <param name="wall_first_row">true</param>
+        <definition>
+            <include content="Widget_Busy_BlankItem_Cover_Wall_Column" condition="$PARAM[wall_first_row]">
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            </include>
+            <include content="Widget_Busy_BlankItem_Cover_Wall_Column" condition="$PARAM[wall_first_row]">
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            </include>
+            <include content="Widget_Busy_BlankItem_Cover_Wall_Column" condition="$PARAM[wall_first_row]">
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            </include>
+            <include content="Widget_Busy_BlankItem_Cover_Wall_Column" condition="$PARAM[wall_first_row]">
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            </include>
+            <include content="Widget_Busy_BlankItem_Cover_Wall_Column" condition="$PARAM[wall_first_row]">
+                <param name="colordiffuse">$PARAM[colordiffuse]</param>
+            </include>
+        </definition>
+    </include>
     <!-- Weather items have no full size panel (Layout_Weather) -->
     <include name="Widget_Busy_BlankItems__List_Weather_Row">
         <include content="Widget_Busy_BlankItems__List_Landscape_Row">
@@ -1469,14 +1659,12 @@
         <param name="widgettop">widget_items_t</param>
         <param name="widgetheight">widget_items_h</param>
         <param name="widgetspacer">false</param>
-        <param name="labelbacking">Object_Null</param>
         <definition>
             <include content="Widget_Content">
                 <param name="id">$PARAM[id]</param>
                 <param name="groupid">$PARAM[groupid]</param>
                 <param name="label">$PARAM[label]</param>
                 <param name="labelinclude">$PARAM[labelinclude]</param>
-                <param name="labelbacking">$PARAM[labelbacking]</param>
                 <param name="categoryid">$PARAM[categoryid]</param>
                 <param name="categorydebounce">$PARAM[categorydebounce]</param>
                 <param name="categoryhiddenbutton">$PARAM[categoryhiddenbutton]</param>
@@ -1532,14 +1720,12 @@
         <param name="widgetconstants_affix" />
         <param name="busy_spinner">false</param>
         <param name="widgetspacer">false</param>
-        <param name="labelbacking">Object_Null</param>
         <definition>
             <include content="_Widget_Row">
                 <param name="id">$PARAM[id]</param>
                 <param name="groupid">$PARAM[groupid]</param>
                 <param name="label">$PARAM[label]</param>
                 <param name="labelinclude">$PARAM[labelinclude]</param>
-                <param name="labelbacking">$PARAM[labelbacking]</param>
                 <param name="categoryid">$PARAM[categoryid]</param>
                 <param name="categorycontent">$PARAM[categorycontent]</param>
                 <param name="categorytarget">$PARAM[categorytarget]</param>

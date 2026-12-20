@@ -272,6 +272,7 @@
         </definition>
     </include>
 
+    <!-- Card: Tall Portrait cards at poster size, the focused one opened out to the wide card (Layout_Card with its own artwork) -->
     <include name="List_Card_Row">
         <param name="control">fixedlist</param>
         <param name="altfocus">false</param>
@@ -296,7 +297,9 @@
                 <param name="item_h">view_poster_item_h</param>
                 <param name="itemlayout_w">view_poster_itemlayout_w</param>
                 <param name="itemlayout_h">view_poster_itemlayout_h</param>
-                <param name="itemlayout_include">Layout_Poster</param>
+                <param name="itemlayout_include">Layout_Card</param>
+                <param name="artwork">Layout_Triptych_Artwork</param>
+                <param name="diffuse">diffuse/poster_w217_h310.png</param>
 
                 <param name="focusedlayout_special">true</param>
                 <param name="offset_y">$PARAM[offset_y]</param>
@@ -532,8 +535,6 @@
                 <param name="offset_y">$PARAM[offset_y]</param>
                 <param name="icon">$PARAM[icon]</param>
                 <param name="artwork">$PARAM[artwork]</param>
-                <!-- No translucent card fill over the dialog background page behind the list; the page draws the card's shadow -->
-                <param name="itemback">Object_Null</param>
                 <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="item_h">$PARAM[item_h]</param>
                 <param name="itemlayout_h">$PARAM[itemlayout_h]</param>
@@ -568,6 +569,7 @@
                 <param name="hitrect">$PARAM[hitrect]</param>
                 <param name="focusedlayout_custom">true</param>
                 <param name="focused_itemlayout_include">Layout_Card</param>
+                <param name="artwork">Layout_Accordion_Artwork</param>
                 <param name="focused_diffuse">$PARAM[focused_diffuse]</param>
                 <param name="focused_item_w">$PARAM[focused_item_w]</param>
                 <param name="focused_itemlayout_w">$PARAM[focused_itemlayout_w]</param>
@@ -639,66 +641,6 @@
         </definition>
     </include>
 
-    <!-- Editorial: the dialog background page behind the cards, drawn in the widget label group so it sits behind the list.
-         The item layouts get the focused item's properties a frame late, so the page lives outside them and follows the list instead.
-         Kodi flags a move for one frame, so each slide rests at no offset and restarts from a card's width away when the flag resets it,
-         following the list's scroll. The neighbour pages carry the outgoing card and back the cards peeking in at the screen edges -->
-    <include name="List_Editorial_Row_Backing">
-        <param name="top">view_editorial_backing_t</param>
-        <param name="height">view_gallery_item_h</param>
-        <definition>
-            <control type="group">
-                <top>$PARAM[top]</top>
-                <width>view_banner_item_w</width>
-                <height>$PARAM[height]</height>
-                <visible>!Integer.IsEqual(Container($PARAM[id]).NumItems,0)</visible>
-                <animation effect="slide" start="view_banner_itemlayout_w" end="0" time="400" tween="quadratic" easing="out" reversible="false" condition="!Container($PARAM[id]).OnNext">Conditional</animation>
-                <animation effect="slide" start="-view_banner_itemlayout_w" end="0" time="400" tween="quadratic" easing="out" reversible="false" condition="!Container($PARAM[id]).OnPrevious">Conditional</animation>
-                <include content="List_Editorial_Row_Backing_Page">
-                    <param name="left">-view_banner_itemlayout_w</param>
-                    <param name="visible">!String.IsEmpty(Container($PARAM[id]).ListItemNoWrap(-1).Label)</param>
-                </include>
-                <include content="List_Editorial_Row_Backing_Page" />
-                <include content="List_Editorial_Row_Backing_Page">
-                    <param name="left">view_banner_itemlayout_w</param>
-                    <param name="visible">!String.IsEmpty(Container($PARAM[id]).ListItemNoWrap(1).Label)</param>
-                </include>
-            </control>
-        </definition>
-    </include>
-
-    <!-- Editorial Wall: the page behind the shorter wall cards, drawn in the wall widget group behind the list at the cards' left (view_pad) -->
-    <include name="List_Editorial_Wall_Backing">
-        <control type="group">
-            <left>view_pad</left>
-            <visible>$PARAM[visible]</visible>
-            <include content="List_Editorial_Row_Backing">
-                <param name="id">$PARAM[id]</param>
-                <param name="top">view_editorial_wall_backing_t</param>
-                <param name="height">view_gallery_wall_item_h</param>
-            </include>
-        </control>
-    </include>
-
-    <!-- One card's page: the dialog background with glass and shadow, like the artwork side of the context menu and plot dialogs.
-         Editorial cards drop their own translucent fill and shadow so the page shows as it does in those dialogs -->
-    <include name="List_Editorial_Row_Backing_Page">
-        <param name="left">0</param>
-        <param name="visible">true</param>
-        <definition>
-            <control type="group">
-                <left>$PARAM[left]</left>
-                <width>view_banner_item_w</width>
-                <visible>$PARAM[visible]</visible>
-                <include content="Part_Background_Blur">
-                    <param name="shadow">true</param>
-                    <param name="transparency">false</param>
-                </include>
-                <include>Part_Background_Glass</include>
-            </control>
-        </definition>
-    </include>
-
     <include name="List_Poster_Row">
         <param name="focusedlayout_special">false</param>
         <param name="control">fixedlist</param>
@@ -720,6 +662,7 @@
                 <param name="itemlayout_h">$PARAM[itemlayout_h]</param>
                 <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                <param name="artwork">$PARAM[artwork]</param>
                 <param name="shadow_colordiffuse">$PARAM[shadow_colordiffuse]</param>
                 <param name="use_label2">$PARAM[use_label2]</param>
                 <param name="focusedlayout_special">$PARAM[focusedlayout_special]</param>
@@ -779,6 +722,7 @@
                 <param name="itemlayout_h">$PARAM[itemlayout_h]</param>
                 <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                <param name="artwork">$PARAM[artwork]</param>
                 <param name="icon">$PARAM[icon]</param>
                 <param name="textcolor">$PARAM[textcolor]</param>
                 <param name="offset_x">$PARAM[offset_x]</param>
@@ -792,6 +736,23 @@
                 <param name="panel_generic_diffuse">$PARAM[panel_generic_diffuse]</param>
                 <nested />
                 <include>$PARAM[include_movement]</include>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Row Cover: the Tall Cover card at poster height on the landscape widths -->
+    <include name="List_Cover_Row">
+        <definition>
+            <include content="List_Landscape_Row">
+                <param name="id">$PARAM[id]</param>
+                <param name="item_h">view_poster_item_h</param>
+                <param name="itemlayout_include">Layout_Card</param>
+                <param name="artwork">Layout_Cover_Row_Artwork</param>
+                <param name="diffuse">diffuse/cover_w310_h310.png</param>
+                <param name="panel">false</param>
+                <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
+                <param name="hidden_button">$PARAM[hidden_button]</param>
+                <nested />
             </include>
         </definition>
     </include>
@@ -862,20 +823,167 @@
     <!-- Poster Wall: the poster row at the smaller wall size -->
     <include name="List_Poster_Wall">
         <param name="itemlayout_include">Layout_Poster</param>
+        <param name="item_w">view_poster_wall_item_w</param>
+        <param name="itemlayout_w">view_poster_wall_itemlayout_w</param>
+        <param name="diffuse">diffuse/poster_w185_h265.png</param>
         <definition>
             <include content="List_Poster_Row">
                 <param name="orientation">$PARAM[orientation]</param>
                 <param name="control">$PARAM[control]</param>
                 <param name="id">$PARAM[id]</param>
-                <param name="item_w">view_poster_wall_item_w</param>
+                <param name="item_w">$PARAM[item_w]</param>
                 <param name="item_h">view_poster_wall_item_h</param>
-                <param name="itemlayout_w">view_poster_wall_itemlayout_w</param>
+                <param name="itemlayout_w">$PARAM[itemlayout_w]</param>
                 <param name="itemlayout_h">view_poster_wall_itemlayout_h</param>
-                <param name="diffuse">diffuse/poster_w185_h265.png</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
                 <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                <param name="artwork">$PARAM[artwork]</param>
                 <param name="offset_y">$PARAM[offset_y]</param>
                 <!-- Kept before nested so it takes priority over the shared wall bottom -->
                 <bottom>view_small_wall_bottom</bottom>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Wall Cover: the Tall Cover card at poster wall height on the landscape wall widths, 5 across -->
+    <include name="List_Cover_Wall">
+        <definition>
+            <include content="List_Poster_Wall">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_landscape_wall_item_w</param>
+                <param name="itemlayout_w">view_landscape_wall_itemlayout_w</param>
+                <param name="itemlayout_include">Layout_Card</param>
+                <param name="artwork">Layout_Cover_Wall_Artwork</param>
+                <param name="diffuse">diffuse/cover_w265_h265.png</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Tall Portrait: two rows of larger posters with the Triptych artwork and labels for the view without an info panel -->
+    <include name="List_Tall_Portrait">
+        <param name="item_w">view_tall_portrait_item_w</param>
+        <param name="itemlayout_w">view_tall_portrait_itemlayout_w</param>
+        <param name="item_h">view_tall_portrait_item_h</param>
+        <param name="itemlayout_h">view_tall_portrait_itemlayout_h</param>
+        <param name="artwork">Layout_Triptych_Artwork</param>
+        <param name="diffuse">diffuse/poster_w260_h355.png</param>
+        <definition>
+            <include content="List_Poster_Row">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">$PARAM[item_w]</param>
+                <param name="item_h">$PARAM[item_h]</param>
+                <param name="itemlayout_w">$PARAM[itemlayout_w]</param>
+                <param name="itemlayout_h">$PARAM[itemlayout_h]</param>
+                <param name="itemlayout_include">Layout_Card</param>
+                <param name="artwork">$PARAM[artwork]</param>
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <!-- Kept before nested so it takes priority over the shared wall bottom -->
+                <bottom>view_small_wall_bottom</bottom>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Tall Cover: the Tall Portrait rows on the landscape widths, 4 across -->
+    <include name="List_Tall_Cover">
+        <definition>
+            <include content="List_Tall_Portrait">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_landscape_item_w</param>
+                <param name="itemlayout_w">view_landscape_itemlayout_w</param>
+                <param name="artwork">Layout_Cover_Artwork</param>
+                <param name="diffuse">diffuse/cover_w355_h355.png</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Large Cover widgets: two rows of Tall Cover cards filling the Gallery height, in a panel that scrolls sideways -->
+    <!-- Its hitrect is kept before nested so it takes priority over the widget's poster height hitrect -->
+    <include name="List_Cover_Large_Row">
+        <definition>
+            <include content="List_Poster_Row">
+                <param name="control">panel</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_landscape_item_w</param>
+                <param name="item_h">view_tall_portrait_item_h</param>
+                <param name="itemlayout_w">view_landscape_itemlayout_w</param>
+                <param name="itemlayout_h">view_tall_portrait_itemlayout_h</param>
+                <param name="itemlayout_include">Layout_Card</param>
+                <param name="artwork">Layout_Cover_Large_Artwork</param>
+                <param name="diffuse">diffuse/cover_w355_h355.png</param>
+                <param name="hidden_button_enabled">$PARAM[hidden_button_enabled]</param>
+                <param name="hidden_button">$PARAM[hidden_button]</param>
+                <include content="Object_HitRect">
+                    <param name="x">0</param>
+                    <param name="y">130</param>
+                    <param name="w">1920</param>
+                    <param name="h">view_gallery_itemlayout_h</param>
+                </include>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Tall Canvas: the Tall Portrait rows on the board widths, 3 across -->
+    <include name="List_Tall_Canvas">
+        <definition>
+            <include content="List_Tall_Portrait">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_board_item_w</param>
+                <param name="itemlayout_w">view_board_itemlayout_w</param>
+                <param name="artwork">Layout_Diptych_Artwork</param>
+                <param name="diffuse">diffuse/landscape_w560_h355.png</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Tall Panorama: the Tall Canvas panels in three shorter rows -->
+    <include name="List_Tall_Panorama">
+        <definition>
+            <include content="List_Tall_Portrait">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_board_item_w</param>
+                <param name="itemlayout_w">view_board_itemlayout_w</param>
+                <param name="item_h">view_tall_panorama_item_h</param>
+                <param name="itemlayout_h">view_tall_panorama_itemlayout_h</param>
+                <param name="artwork">Layout_Panorama_Artwork</param>
+                <param name="diffuse">diffuse/landscape_w560_h223.png</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <!-- Tall Quad: the Tall Canvas panels on the gatefold widths, 2 across -->
+    <include name="List_Tall_Quad">
+        <definition>
+            <include content="List_Tall_Portrait">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_gatefold_item_w</param>
+                <param name="itemlayout_w">view_gatefold_itemlayout_w</param>
+                <param name="artwork">Layout_Diptych_Artwork</param>
+                <param name="diffuse">diffuse/landscape_w860_h355.png</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
                 <nested />
             </include>
         </definition>
@@ -1346,12 +1454,14 @@
         </include>
     </include>
 
-    <!-- Wall Panel: a wall list as a panel scrolling in the orientation of the walls skin setting, with that orientation's navigation -->
+    <!-- Wall Panel: a wall list as a panel scrolling in the orientation of the walls skin setting, with that orientation's navigation.
+         Views of a single large row (View_Tall_Row_Include) set horizontal to keep to that orientation, without the row's widget hitrect -->
     <include name="List_Wall_Panel">
+        <param name="horizontal">Skin.HasSetting(View.HorizontalWalls)</param>
         <param name="vertical_navigation">Object_Null</param>
         <param name="horizontal_navigation">Object_Null</param>
         <definition>
-            <include content="$PARAM[include]" condition="!Skin.HasSetting(View.HorizontalWalls)">
+            <include content="$PARAM[include]" condition="![$PARAM[horizontal]]">
                 <param name="id">$PARAM[id]</param>
                 <param name="control">panel</param>
                 <param name="orientation">vertical</param>
@@ -1360,11 +1470,12 @@
                 <include>$PARAM[vertical_navigation]</include>
                 <nested />
             </include>
-            <include content="$PARAM[include]" condition="Skin.HasSetting(View.HorizontalWalls)">
+            <include content="$PARAM[include]" condition="$PARAM[horizontal]">
                 <param name="id">$PARAM[id]</param>
                 <param name="control">panel</param>
                 <param name="orientation">horizontal</param>
                 <param name="offset_y">40</param>
+                <param name="hitrect">false</param>
                 <preloaditems>2</preloaditems>
                 <include>$PARAM[horizontal_navigation]</include>
                 <nested />

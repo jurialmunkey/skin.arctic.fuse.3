@@ -48,6 +48,17 @@
         <value>$LOCALIZE[31135]$INFO[Container.CurrentPage, , $LOCALIZE[20163] ]$INFO[Container.NumPages]</value>
     </variable>
 
+    <!-- Triptych panels and Editorial pages without a clearlogo: seasons and episodes give their show, as their own name is in the small labels -->
+    <variable name="Label_Triptych_Title">
+        <value condition="[String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !String.IsEmpty(ListItem.TvShowTitle)">$INFO[ListItem.TvShowTitle]</value>
+        <value>$INFO[ListItem.Label]</value>
+    </variable>
+    <variable name="Label_Triptych_Lower">
+        <value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Title)">$VAR[Label_Plot_Episode_Number,,. ]$INFO[ListItem.Title]</value>
+        <value condition="String.IsEqual(ListItem.DBType,album) + $EXP[Exp_ListItem_HasClearlogo] + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+        <value>$VAR[Label_Landscape_Lower]</value>
+    </variable>
+
     <variable name="Label_WatchedOn_Sub">
         <value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Year, (,)]</value>
         <value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Director]$INFO[ListItem.Year, (,)]</value>
@@ -118,7 +129,7 @@
     </variable>
 
     <variable name="Label_Setting_Hub_LiveTV_Search">
-        <value condition="!$EXP[Exp_HubsWindow_Mode_Standard] + !$EXP[Exp_HubsWindow_Mode_Simple]">$LOCALIZE[137]</value>
+        <value condition="!$EXP[Exp_HubsWindow_Mode_Standard] + !$EXP[Exp_HubsWindow_Mode_Simple] + !$EXP[Exp_HubsWindow_Mode_Tall]">$LOCALIZE[137]</value>
         <value>$LOCALIZE[568]</value>
     </variable>
 
@@ -180,6 +191,7 @@
         <value condition="String.IsEqual(Skin.String(HomeSwitcher.Home.Mode),Combined)">$LOCALIZE[31845]</value>
         <value condition="String.IsEqual(Skin.String(HomeSwitcher.Home.Mode),Wall)">$LOCALIZE[31008]</value>
         <value condition="String.IsEqual(Skin.String(HomeSwitcher.Home.Mode),Simple)">$LOCALIZE[31438]</value>
+        <value condition="String.IsEqual(Skin.String(HomeSwitcher.Home.Mode),Tall)">$LOCALIZE[31168]</value>
         <value>$LOCALIZE[602]</value>
     </variable>
 
@@ -224,9 +236,21 @@
     <variable name="Label_Viewtype_Description">
         <value condition="Integer.IsEqual(Container(6).ListItem.Icon,515)">$LOCALIZE[31909][CR]$LOCALIZE[31954]</value>
         <value condition="Integer.IsEqual(Container(6).ListItem.Icon,555)">$LOCALIZE[31911][CR]$LOCALIZE[31954]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,507)">$LOCALIZE[31908][CR]$LOCALIZE[31276]</value>
         <value condition="Integer.IsGreaterOrEqual(Container(6).ListItem.Icon,500) + Integer.IsLessOrEqual(Container(6).ListItem.Icon,506)">$LOCALIZE[31908][CR]$VAR[Label_Viewtype_Tiles]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,517)">$LOCALIZE[31909][CR]$LOCALIZE[31276]</value>
         <value condition="Integer.IsGreaterOrEqual(Container(6).ListItem.Icon,510) + Integer.IsLessOrEqual(Container(6).ListItem.Icon,516)">$LOCALIZE[31909][CR]$VAR[Label_Viewtype_Tiles]</value>
         <value condition="Integer.IsGreaterOrEqual(Container(6).ListItem.Icon,520) + Integer.IsLessOrEqual(Container(6).ListItem.Icon,526)">$LOCALIZE[31910][CR]$VAR[Label_Viewtype_Tiles]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,540)">$LOCALIZE[31909][CR]$LOCALIZE[31276]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,542)">$LOCALIZE[31909][CR]$LOCALIZE[31195]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,544)">$LOCALIZE[31909][CR]$LOCALIZE[31231]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,541)">$LOCALIZE[31305][CR]$LOCALIZE[31306]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,543)">$LOCALIZE[31305][CR]$LOCALIZE[31917]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,545)">$LOCALIZE[31305][CR]$LOCALIZE[31195]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,546)">$LOCALIZE[31305][CR]$LOCALIZE[31231]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,547)">$LOCALIZE[31909][CR]$LOCALIZE[31231]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,548)">$LOCALIZE[31909][CR]$LOCALIZE[31231]</value>
+        <value condition="Integer.IsEqual(Container(6).ListItem.Icon,549)">$LOCALIZE[31949][CR]$LOCALIZE[31953]</value>
         <value condition="Integer.IsGreaterOrEqual(Container(6).ListItem.Icon,550) + Integer.IsLessOrEqual(Container(6).ListItem.Icon,556)">$LOCALIZE[31911][CR]$VAR[Label_Viewtype_Tiles]</value>
         <value condition="Integer.IsEqual(Container(6).ListItem.Icon,580)">$LOCALIZE[31948][CR]$LOCALIZE[31953]</value>
         <value condition="Integer.IsEqual(Container(6).ListItem.Icon,581)">$LOCALIZE[31949][CR]$LOCALIZE[31953]</value>
@@ -253,9 +277,21 @@
     <variable name="Label_Viewtype_Group_Description">
         <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),515)">$LOCALIZE[31909][CR]$LOCALIZE[31954]</value>
         <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),555)">$LOCALIZE[31911][CR]$LOCALIZE[31954]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),507)">$LOCALIZE[31908][CR]$LOCALIZE[31276]</value>
         <value condition="Integer.IsGreaterOrEqual(ListItem.Property(item.0.icon),500) + Integer.IsLessOrEqual(ListItem.Property(item.0.icon),506)">$LOCALIZE[31908][CR]$VAR[Label_Viewtype_Group_Tiles]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),517)">$LOCALIZE[31909][CR]$LOCALIZE[31276]</value>
         <value condition="Integer.IsGreaterOrEqual(ListItem.Property(item.0.icon),510) + Integer.IsLessOrEqual(ListItem.Property(item.0.icon),516)">$LOCALIZE[31909][CR]$VAR[Label_Viewtype_Group_Tiles]</value>
         <value condition="Integer.IsGreaterOrEqual(ListItem.Property(item.0.icon),520) + Integer.IsLessOrEqual(ListItem.Property(item.0.icon),526)">$LOCALIZE[31910][CR]$VAR[Label_Viewtype_Group_Tiles]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),540)">$LOCALIZE[31909][CR]$LOCALIZE[31276]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),542)">$LOCALIZE[31909][CR]$LOCALIZE[31195]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),544)">$LOCALIZE[31909][CR]$LOCALIZE[31231]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),541)">$LOCALIZE[31305][CR]$LOCALIZE[31306]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),543)">$LOCALIZE[31305][CR]$LOCALIZE[31917]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),545)">$LOCALIZE[31305][CR]$LOCALIZE[31195]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),546)">$LOCALIZE[31305][CR]$LOCALIZE[31231]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),547)">$LOCALIZE[31909][CR]$LOCALIZE[31231]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),548)">$LOCALIZE[31909][CR]$LOCALIZE[31231]</value>
+        <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),549)">$LOCALIZE[31949][CR]$LOCALIZE[31953]</value>
         <value condition="Integer.IsGreaterOrEqual(ListItem.Property(item.0.icon),550) + Integer.IsLessOrEqual(ListItem.Property(item.0.icon),556)">$LOCALIZE[31911][CR]$VAR[Label_Viewtype_Group_Tiles]</value>
         <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),580)">$LOCALIZE[31948][CR]$LOCALIZE[31953]</value>
         <value condition="Integer.IsEqual(ListItem.Property(item.0.icon),581)">$LOCALIZE[31949][CR]$LOCALIZE[31953]</value>
@@ -309,6 +345,7 @@
         <value condition="$EXP[Exp_HubsWindow_Mode_Combined]">$LOCALIZE[31845]</value>
         <value condition="$EXP[Exp_HubsWindow_Mode_Wall]">$LOCALIZE[31008]</value>
         <value condition="$EXP[Exp_HubsWindow_Mode_Simple]">$LOCALIZE[31438]</value>
+        <value condition="$EXP[Exp_HubsWindow_Preview_Tall]">$LOCALIZE[31168]</value>
         <value>$LOCALIZE[602]</value>
     </variable>
 
@@ -1680,15 +1717,21 @@
         <value condition="String.IsEqual(ListItem.Property(widget_style),Shelf)">$LOCALIZE[31830]</value>
         <value condition="String.IsEqual(ListItem.Property(widget_style),Timeline)">$LOCALIZE[31831]</value>
         <value condition="String.IsEqual(ListItem.Property(widget_style),Gatefold)">$LOCALIZE[31832]</value>
+        <value condition="String.IsEqual(ListItem.Property(widget_style),Cover)">$LOCALIZE[31079]</value>
         <value condition="String.IsEqual(ListItem.Property(widget_style),Gallery)">$LOCALIZE[31098] (L)</value>
         <value condition="String.IsEqual(ListItem.Property(widget_style),Editorial)">$LOCALIZE[31078] (L)</value>
-        <value condition="String.IsEqual(ListItem.Property(widget_style),Triptych)">$LOCALIZE[31079] (L)</value>
+        <value condition="String.IsEqual(ListItem.Property(widget_style),CoverLarge)">$LOCALIZE[31079] (L)</value>
+        <value condition="String.IsEqual(ListItem.Property(widget_style),Triptych)">$LOCALIZE[31280] (L)</value>
         <value condition="String.IsEqual(ListItem.Property(widget_style),Diptych)">$LOCALIZE[31082] (L)</value>
         <value condition="String.IsEqual(ListItem.Property(widget_style),Tetraptych)">$LOCALIZE[31093] (L)</value>
         <value condition="String.IsEqual(ListItem.Property(widget_style),Pentaptych)">$LOCALIZE[31164] (L)</value>
         <value condition="String.IsEqual(ListItem.Property(widget_style),Showcase)">$LOCALIZE[31101] (L)</value>
         <value condition="String.IsEqual(ListItem.Property(widget_style),Accordion)">$LOCALIZE[31116] (L)</value>
         <value condition="String.IsEqual(ListItem.Property(widget_style),Almanac)">$LOCALIZE[31159] (L)</value>
+        <value condition="String.IsEqual(ListItem.Property(widget_style),TallPortrait)">$LOCALIZE[31172]</value>
+        <value condition="String.IsEqual(ListItem.Property(widget_style),TallCanvas)">$LOCALIZE[31186]</value>
+        <value condition="String.IsEqual(ListItem.Property(widget_style),TallQuad)">$LOCALIZE[31313]</value>
+        <value condition="String.IsEqual(ListItem.Property(widget_style),TallPanorama)">$LOCALIZE[31312]</value>
         <value>$LOCALIZE[571]</value>
     </variable>
 
@@ -1707,15 +1750,21 @@
         <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Shelf)">$LOCALIZE[31830]</value>
         <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Timeline)">$LOCALIZE[31831]</value>
         <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Gatefold)">$LOCALIZE[31832]</value>
+        <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Cover)">$LOCALIZE[31079]</value>
         <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Gallery)">$LOCALIZE[31098] (L)</value>
         <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Editorial)">$LOCALIZE[31078] (L)</value>
-        <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Triptych)">$LOCALIZE[31079] (L)</value>
+        <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),CoverLarge)">$LOCALIZE[31079] (L)</value>
+        <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Triptych)">$LOCALIZE[31280] (L)</value>
         <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Diptych)">$LOCALIZE[31082] (L)</value>
         <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Tetraptych)">$LOCALIZE[31093] (L)</value>
         <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Pentaptych)">$LOCALIZE[31164] (L)</value>
         <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Showcase)">$LOCALIZE[31101] (L)</value>
         <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Accordion)">$LOCALIZE[31116] (L)</value>
         <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),Almanac)">$LOCALIZE[31159] (L)</value>
+        <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),TallPortrait)">$LOCALIZE[31172]</value>
+        <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),TallCanvas)">$LOCALIZE[31186]</value>
+        <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),TallQuad)">$LOCALIZE[31313]</value>
+        <value condition="String.IsEqual(Container(22001).ListItem.Property(widget_style),TallPanorama)">$LOCALIZE[31312]</value>
         <value>$LOCALIZE[571]</value>
     </variable>
 

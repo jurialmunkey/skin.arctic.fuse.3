@@ -258,7 +258,7 @@
                 <width>40</width>
                 <height>40</height>
                 <bordersize>-12</bordersize>
-                <texture background="true" colordiffuse="dialog_fg_90">special://skin/extras/icons/circle-arrow-left.png</texture>
+                <texture colordiffuse="dialog_fg_90">special://skin/extras/icons/circle-arrow-left.png</texture>
                 <visible>$PARAM[visible]</visible>
             </control>
         </definition>
@@ -291,7 +291,7 @@
                 <width>40</width>
                 <height>40</height>
                 <bordersize>-12</bordersize>
-                <texture background="true" colordiffuse="dialog_fg_90">special://skin/extras/icons/circle-arrow-right.png</texture>
+                <texture colordiffuse="dialog_fg_90">special://skin/extras/icons/circle-arrow-right.png</texture>
                 <visible>$PARAM[visible]</visible>
             </control>
         </definition>
@@ -309,7 +309,7 @@
                     <width>40</width>
                     <height>40</height>
                     <bordersize>-12</bordersize>
-                    <texture background="true" colordiffuse="main_fg_90">special://skin/extras/icons/circle-arrow-up.png</texture>
+                    <texture colordiffuse="main_fg_90">special://skin/extras/icons/circle-arrow-up.png</texture>
                 </control>
                 <control type="label">
                     <top>60</top>
@@ -345,7 +345,7 @@
                     <width>40</width>
                     <height>40</height>
                     <bordersize>-12</bordersize>
-                    <texture background="true" colordiffuse="main_fg_90">special://skin/extras/icons/circle-arrow-down.png</texture>
+                    <texture colordiffuse="main_fg_90">special://skin/extras/icons/circle-arrow-down.png</texture>
                 </control>
             </control>
         </definition>
@@ -1210,7 +1210,8 @@
         </definition>
     </include>
 
-    <!-- Opens the layout select dialog (1125) for a setting prefix, noting its current mode (combined/wall/simple conditions, otherwise Standard) -->
+    <!-- Opens the layout select dialog (1125) for a setting prefix, noting its current mode (combined/wall/simple/tall conditions, otherwise Standard).
+         has_tall: the hub is custom, as prebuilt hubs have no Tall layout -->
     <include name="DialogSelect_WidgetMode_Onclick">
         <definition>
             <onclick>SetProperty(Dialog.1125.Value,$PARAM[setting],Home)</onclick>
@@ -1218,6 +1219,9 @@
             <onclick condition="$PARAM[combined]">SetProperty(Dialog.1125.Mode,Combined,Home)</onclick>
             <onclick condition="$PARAM[wall]">SetProperty(Dialog.1125.Mode,Wall,Home)</onclick>
             <onclick condition="$PARAM[simple]">SetProperty(Dialog.1125.Mode,Simple,Home)</onclick>
+            <onclick condition="$PARAM[tall]">SetProperty(Dialog.1125.Mode,Tall,Home)</onclick>
+            <onclick condition="$PARAM[has_tall]">SetProperty(Dialog.1125.HasTall,True,Home)</onclick>
+            <onclick condition="![$PARAM[has_tall]]">ClearProperty(Dialog.1125.HasTall,Home)</onclick>
             <onclick>ActivateWindow(1125)</onclick>
         </definition>
     </include>
@@ -1250,6 +1254,14 @@
                 <property name="mode">Simple</property>
                 <onclick>Close</onclick>
                 <onclick>Skin.SetString($INFO[Window(Home).Property(Dialog.1125.Value)].Mode,Simple)</onclick>
+            </item>
+
+            <item>
+                <label>$LOCALIZE[31168]</label>
+                <property name="mode">Tall</property>
+                <onclick>Close</onclick>
+                <onclick>Skin.SetString($INFO[Window(Home).Property(Dialog.1125.Value)].Mode,Tall)</onclick>
+                <visible>!String.IsEmpty(Window(Home).Property(Dialog.1125.HasTall))</visible>
             </item>
         </content>
     </include>

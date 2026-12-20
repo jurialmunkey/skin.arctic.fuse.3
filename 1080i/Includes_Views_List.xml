@@ -7,9 +7,9 @@
             <param name="id">580</param>
             <param name="viewtype_label">$LOCALIZE[31120]</param>
             <param name="visible">$EXP[Exp_View_580]</param>
-            <param name="right">1129</param>
-            <param name="top">130</param>
-            <param name="item_height">85</param>
+            <param name="right">1093</param>
+            <param name="top">150</param>
+            <param name="item_height">81.67</param>
             <param name="focusposition">1</param>
             <param name="movement">5</param>
             <param name="overlay">true</param>
@@ -24,12 +24,12 @@
             <param name="viewtype_label">$LOCALIZE[31635]</param>
             <param name="visible">$EXP[Exp_View_581]</param>
             <param name="left">0</param>
-            <param name="right">490</param>
-            <param name="top">130</param>
+            <param name="right">480</param>
+            <param name="top">150</param>
             <param name="focusposition">1</param>
             <param name="movement">5</param>
             <param name="overlay">true</param>
-            <param name="item_height">85</param>
+            <param name="item_height">81.67</param>
             <include>View_Media_Poster</include>
         </include>
     </include>
@@ -41,14 +41,45 @@
             <param name="viewtype_label">$LOCALIZE[31636]</param>
             <param name="visible">$EXP[Exp_View_585]</param>
             <param name="left">0</param>
-            <param name="right">670</param>
-            <param name="top">130</param>
+            <param name="right">650</param>
+            <param name="top">150</param>
             <param name="focusposition">1</param>
             <param name="movement">5</param>
             <param name="overlay">true</param>
-            <param name="item_height">85</param>
-            <include>View_Media_Square</include>
+            <param name="item_height">81.67</param>
+            <param name="full_switch">Square</param>
         </include>
+    </include>
+
+    <include name="View_585_Square_List_Artwork">
+        <include content="View_Media_Square_InPlace">
+            <param name="visible">$EXP[Exp_View_585]</param>
+        </include>
+    </include>
+
+    <!-- Drawn outside the view's zoom (Animation_View_WindowChange), so the music info dialog's own cover takes over in place and slides up from here.
+         The video info dialog has no square cover to take over, so there it zooms out with the view -->
+    <include name="View_Media_Square_InPlace">
+        <param name="visible">true</param>
+        <definition>
+            <control type="group">
+                <visible>$PARAM[visible] + !Integer.IsEqual(Container.NumItems,0)</visible>
+                <visible>!Window.IsVisible(DialogMusicInfo.xml)</visible>
+                <!-- The delay holds the cover under the dialog's own until that one starts to slide, so there is no gap at the swap -->
+                <animation effect="fade" start="100" end="0" delay="200" time="1" reversible="false" condition="Window.IsVisible(DialogMusicInfo.xml)">Hidden</animation>
+                <include>Dimension_Info</include>
+                <control type="group">
+                    <visible>!Window.IsVisible(DialogVideoInfo.xml)</visible>
+                    <include content="Animation_Zoom_In">
+                        <param name="type">Visible</param>
+                    </include>
+                    <include content="Animation_Zoom_Out">
+                        <param name="type">Hidden</param>
+                    </include>
+                    <include>View_Media_Square</include>
+                </control>
+            </control>
+        </definition>
     </include>
 
     <!-- Expanded List -->
@@ -58,16 +89,17 @@
             <param name="viewtype_label">$LOCALIZE[31581]</param>
             <param name="visible">$EXP[Exp_View_582]</param>
             <param name="left">-40</param>
-            <param name="right">450</param>
-            <param name="top">130</param>
+            <param name="right">440</param>
+            <param name="top">150</param>
             <param name="bottom">0</param>
             <param name="focusposition">1</param>
             <param name="movement">1</param>
             <param name="overlay">true</param>
             <param name="itemlayout_include">Layout_MediaList_Detailed</param>
-            <param name="item_height">205</param>
-            <param name="misc">248.88</param>
-            <param name="diffuse">diffuse/landscape_w249_h140.png</param>
+            <param name="item_height">198.33</param>
+            <param name="variation">-4</param>
+            <param name="misc">237.037</param>
+            <param name="diffuse">diffuse/landscape_w237_h133.png</param>
             <include>View_Media_Poster</include>
         </include>
         <include content="View_MediaList_Include" condition="!Window.IsVisible(videos)">
@@ -75,16 +107,17 @@
             <param name="viewtype_label">$LOCALIZE[31581]</param>
             <param name="visible">$EXP[Exp_View_582]</param>
             <param name="left">-40</param>
-            <param name="right">630</param>
+            <param name="right">610</param>
             <param name="top">150</param>
             <param name="bottom">0</param>
             <param name="focusposition">1</param>
             <param name="movement">1</param>
             <param name="overlay">true</param>
             <param name="itemlayout_include">Layout_MediaList_Detailed</param>
-            <param name="item_height">193.33</param>
+            <param name="item_height">198.33</param>
+            <param name="variation">-4</param>
             <param name="misc">237.037</param>
-            <param name="diffuse">diffuse/landscape_w249_h140.png</param>
+            <param name="diffuse">diffuse/landscape_w237_h133.png</param>
             <include>View_Media_Square</include>
         </include>
     </include>
@@ -123,9 +156,48 @@
         </include>
     </include>
 
+    <!-- Tall Poster: the list level with the artwork of the other Tall views, beside the poster at the size and position of the info dialog's.
+         The list starts above its group (Dimension_Info), and 9 rows end level with the bottom of the poster -->
+    <include name="View_549_Tall_Poster">
+        <include content="View_MediaList_Include">
+            <param name="id">549</param>
+            <param name="viewtype_label">$LOCALIZE[31314]</param>
+            <param name="visible">$EXP[Exp_View_549]</param>
+            <param name="left">0</param>
+            <param name="right">650</param>
+            <param name="top">-30</param>
+            <param name="focusposition">1</param>
+            <param name="movement">7</param>
+            <param name="overlay">true</param>
+            <param name="full_switch">Poster</param>
+            <param name="item_height">83.75</param>
+        </include>
+    </include>
+
+    <!-- Drawn outside the view's zoom (View_Main), so the info dialog's own poster takes over in place like the info panel of the row views -->
+    <include name="View_549_Tall_Poster_Artwork">
+        <control type="group">
+            <visible>$EXP[Exp_View_549] + !Integer.IsEqual(Container.NumItems,0)</visible>
+            <visible>!$EXP[Exp_InfoDialogs]</visible>
+            <!-- The delay holds the poster under the dialog's own while that one loads, so there is no gap at the swap -->
+            <animation effect="fade" start="100" end="0" delay="200" time="1" reversible="false" condition="$EXP[Exp_InfoDialogs]">Hidden</animation>
+            <top>view_pad</top>
+            <include>Dimension_Info</include>
+            <control type="group">
+                <right>0</right>
+                <width>infodialog_poster_w</width>
+                <height>infodialog_poster_h</height>
+                <include content="Object_BigPoster">
+                    <param name="icon">$VAR[Image_Poster]</param>
+                    <param name="diffuse">diffuse/poster_w570_h820.png</param>
+                </include>
+            </control>
+        </control>
+    </include>
+
     <include name="View_Media_Frame">
         <control type="group">
-            <height>590</height>
+            <height>570</height>
             <width>$PARAM[width]</width>
             <bottom>0</bottom>
             <right>0</right>
@@ -141,6 +213,7 @@
         <param name="aspectratio">scale</param>
         <param name="main_artwork">Art(poster)</param>
         <param name="filmstrip_axis">Horizontal</param>
+        <param name="poster">false</param>
         <definition>
             <include content="View_Media_Frame">
                 <param name="width">$PARAM[width]</param>
@@ -152,6 +225,7 @@
                     <param name="fadetime">background_fadetime</param>
                     <param name="generic_size">large</param>
                     <param name="filmstrip_axis">$PARAM[filmstrip_axis]</param>
+                    <param name="poster">$PARAM[poster]</param>
                 </include>
             </include>
         </definition>
@@ -159,37 +233,38 @@
 
     <include name="View_Media_Square">
         <include content="View_Media_Artwork">
-            <param name="width">590</param>
-            <param name="diffuse">diffuse/square_w590_h590.png</param>
+            <param name="width">570</param>
+            <param name="diffuse">diffuse/square_w570_h570.png</param>
             <param name="icon">$VAR[Image_Square]</param>
         </include>
     </include>
 
     <include name="View_Media_Poster">
         <include content="View_Media_Artwork">
-            <param name="width">410</param>
-            <param name="diffuse">diffuse/poster_w410_h590.png</param>
+            <param name="width">400</param>
+            <param name="diffuse">diffuse/poster_w400_h570.png</param>
             <param name="icon">$VAR[Image_Poster]</param>
             <param name="filmstrip_axis">Vertical</param>
+            <param name="poster">true</param>
         </include>
     </include>
 
     <!-- Combined views read another container, so they cannot use the focused-item artwork logic. -->
     <include name="View_Media_Poster_Static">
         <include content="View_Media_Frame">
-            <param name="width">410</param>
+            <param name="width">400</param>
             <control type="image">
-                <texture diffuse="diffuse/poster_w410_h590.png" background="true">$PARAM[image]</texture>
+                <texture diffuse="diffuse/poster_w400_h570.png" background="true">$PARAM[image]</texture>
                 <fadetime>background_fadetime</fadetime>
-                <aspectratio scalediffuse="false">scale</aspectratio>
+                <aspectratio scalediffuse="false">stretch</aspectratio>
             </control>
         </include>
     </include>
 
     <include name="View_Media_Landscape">
         <include content="View_Media_Artwork">
-            <param name="width">1049</param>
-            <param name="diffuse">diffuse/landscape_w1049_h590.png</param>
+            <param name="width">1013</param>
+            <param name="diffuse">diffuse/landscape_w1013_h570.png</param>
             <param name="icon">$VAR[Image_Landscape]</param>
             <param name="aspectratio">keep</param>
             <param name="main_artwork">Art(fanart)</param>
@@ -246,6 +321,8 @@
         <param name="overlay">false</param>
         <param name="control">fixedlist</param>
         <param name="itemlayout_include">Layout_MediaList</param>
+        <!-- How the info dialog slides in over the view (InfoPanel.FullSwitch) -->
+        <param name="full_switch">List</param>
         <definition>
 
             <control type="group">
@@ -269,6 +346,7 @@
                         <param name="variation">$PARAM[variation]</param>
                         <param name="include_detailed_labels">$PARAM[include_detailed_labels]</param>
                         <param name="misc">$PARAM[misc]</param>
+                        <param name="diffuse">$PARAM[diffuse]</param>
                         <left>-20</left>
                         <right>-60</right>
                         <onleft>600</onleft>
@@ -286,7 +364,7 @@
                         <onfocus>ClearProperty(TMDbHelper.WidgetContainer)</onfocus>
                         <onfocus condition="![$PARAM[overlay]]">ClearProperty(Background.ShowOverlay,Home)</onfocus>
                         <onfocus condition="$PARAM[overlay]">SetProperty(Background.ShowOverlay,True,Home)</onfocus>
-                        <onfocus>SetProperty(InfoPanel.FullSwitch,List,Home)</onfocus>
+                        <onfocus>SetProperty(InfoPanel.FullSwitch,$PARAM[full_switch],Home)</onfocus>
                     </include>
                 </control>
             </control>

@@ -30,18 +30,29 @@
     </include>
 
     <include name="DialogInfo_Animation_Right">
-        <include content="Animation_Slide_In">
-            <param name="type">WindowOpen</param>
-            <param name="posx">160</param>
-            <param name="delay">200</param>
-            <param name="slide_tween">cubic</param>
-            <param name="slide_easing">out</param>
-            <param name="time">400</param>
-        </include>
-        <include content="Animation_Slide_Out">
-            <param name="type">WindowClose</param>
-            <param name="posx">160</param>
-        </include>
+        <param name="condition">true</param>
+        <definition>
+            <include content="Animation_Slide_In">
+                <param name="type">WindowOpen</param>
+                <param name="posx">160</param>
+                <param name="condition">$PARAM[condition]</param>
+                <param name="delay">200</param>
+                <param name="slide_tween">cubic</param>
+                <param name="slide_easing">out</param>
+                <param name="time">400</param>
+            </include>
+            <include content="Animation_Slide_Out">
+                <param name="type">WindowClose</param>
+                <param name="posx">160</param>
+                <param name="condition">$PARAM[condition]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- The cover and disc move from where the view showed the cover, without fading as the cover is already on screen -->
+    <include name="DialogInfo_Animation_CoverInPlace">
+        <animation effect="slide" start="0,$PARAM[posy]" end="0" delay="200" time="400" tween="cubic" easing="out" reversible="false" condition="$EXP[Exp_InfoDialogs_CoverInPlace]">WindowOpen</animation>
+        <animation effect="slide" start="0" end="0,$PARAM[posy]" time="300" tween="cubic" easing="out" reversible="false" condition="$EXP[Exp_InfoDialogs_CoverInPlace]">WindowClose</animation>
     </include>
 
     <include name="DialogInfo_Animation_Down">
@@ -119,7 +130,7 @@
             <height>infodialog_poster_h</height>
             <include content="Object_BigPoster">
                 <param name="icon">$INFO[ListItem.Icon]</param>
-                <param name="diffuse">diffuse/poster_w560_h820.png</param>
+                <param name="diffuse">diffuse/poster_w570_h820.png</param>
                 <param name="fadetime">0</param>
             </include>
         </control>
@@ -559,25 +570,37 @@
                 <right>0</right>
                 <width>infodialog_poster_w</width>
                 <height>infodialog_poster_h</height>
-                <include>DialogInfo_Animation_Right</include>
+                <include content="DialogInfo_Animation_Right">
+                    <param name="condition">!$EXP[Exp_InfoDialogs_CoverInPlace]</param>
+                </include>
                 <include content="Object_BigPoster" condition="[Window.IsVisible(movieinformation) | Window.IsActive(fullscreenvideo)]">
                     <param name="icon">$PARAM[icon]</param>
-                    <param name="diffuse">diffuse/poster_w560_h820.png</param>
+                    <param name="diffuse">diffuse/poster_w570_h820.png</param>
                 </include>
                 <include content="Object_Control" condition="![Window.IsVisible(movieinformation) | Window.IsActive(fullscreenvideo)]">
-                    <param name="control">image</param>
-                    <width>infodialog_poster_w</width>
-                    <height>infodialog_poster_w</height>
-                    <centertop>infodialog_poster_w</centertop>
-                    <texture background="true">$VAR[Image_DiscArt]</texture>
-                    <bordersize>20</bordersize>
-                    <animation effect="rotate" condition="true" start="0" end="-360" loop="true" time="30000" center="auto" reversible="false">Conditional</animation>
+                    <param name="control">group</param>
+                    <!-- Starts 20 above its place, hidden behind the cover -->
+                    <include content="DialogInfo_Animation_CoverInPlace">
+                        <param name="posy">-20</param>
+                    </include>
+                    <control type="image">
+                        <width>infodialog_poster_w</width>
+                        <height>infodialog_poster_w</height>
+                        <bottom>-20</bottom>
+                        <texture background="true">$VAR[Image_DiscArt]</texture>
+                        <bordersize>20</bordersize>
+                        <animation effect="rotate" condition="true" start="0" end="-360" loop="true" time="30000" center="auto" reversible="false">Conditional</animation>
+                    </control>
                 </include>
                 <include content="Object_BigPoster" condition="![Window.IsVisible(movieinformation) | Window.IsActive(fullscreenvideo)]">
                     <param name="icon">$PARAM[icon]</param>
-                    <param name="diffuse">diffuse/square_w560_h560.png</param>
+                    <param name="diffuse">diffuse/square_w570_h570.png</param>
+                    <param name="fadetime">0</param>
                     <height>infodialog_poster_w</height>
                     <top>0</top>
+                    <include content="DialogInfo_Animation_CoverInPlace">
+                        <param name="posy">250</param>
+                    </include>
                 </include>
             </include>
         </definition>
@@ -586,13 +609,13 @@
     <include name="DialogInfo_Info_Group">
         <param name="person_details">false</param>
         <param name="biography_height">560</param>
-        <param name="indent">520</param>
+        <param name="indent">530</param>
         <definition>
             <bottom>-40</bottom>
             <right>$PARAM[indent]</right>
             <control type="group">
                 <include content="DialogInfo_Animation_Left" condition="!String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Spotlight)">
-                    <param name="condition">[String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Full) | $EXP[Exp_ListItem_IsPerson] | Window.ISVisible(1190) | Window.ISVisible(1193) | Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)]</param>
+                    <param name="condition">[String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Full) | String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Poster) | $EXP[Exp_ListItem_IsPerson] | Window.ISVisible(1190) | Window.ISVisible(1193) | Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)]</param>
                 </include>
                 <include content="DialogInfo_Animation_Delay" condition="String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Spotlight)">
                     <param name="condition">true</param>
@@ -605,7 +628,7 @@
             </control>
             <control type="group">
                 <include content="DialogInfo_Animation_Left" condition="!String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Spotlight)">
-                    <param name="condition">[String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Wall) | String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),List) | String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Full) | $EXP[Exp_ListItem_IsPerson] | Window.ISVisible(1190) | Window.ISVisible(1193) | Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)]</param>
+                    <param name="condition">[String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Wall) | String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),List) | String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Square) | String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Full) | String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Poster) | $EXP[Exp_ListItem_IsPerson] | Window.ISVisible(1190) | Window.ISVisible(1193) | Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)]</param>
                 </include>
                 <include content="DialogInfo_Animation_Delay" condition="String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Spotlight)">
                     <param name="condition">true</param>

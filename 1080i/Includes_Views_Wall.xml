@@ -71,6 +71,136 @@
         </include>
     </include>
 
+    <include name="View_517_Cover_Wall">
+        <include content="View_Wall_Include">
+            <param name="id">517</param>
+            <param name="include">List_Cover_Wall</param>
+            <param name="viewtype_label">$LOCALIZE[31277]</param>
+            <param name="visible">$EXP[Exp_View_517]</param>
+        </include>
+        <include content="View_Cover_Scroll">
+            <param name="id">517</param>
+        </include>
+    </include>
+
+    <!-- Tall Portrait -->
+    <include name="View_542_Tall_Portrait">
+        <include content="View_Tall_Include">
+            <param name="id">542</param>
+            <param name="include">List_Tall_Portrait</param>
+            <param name="viewtype_label">$LOCALIZE[31172]</param>
+            <param name="visible">$EXP[Exp_View_542]</param>
+        </include>
+    </include>
+
+    <!-- Tall Cover -->
+    <include name="View_540_Tall_Cover">
+        <include content="View_Tall_Include">
+            <param name="id">540</param>
+            <param name="include">List_Tall_Cover</param>
+            <param name="viewtype_label">$LOCALIZE[31272]</param>
+            <param name="visible">$EXP[Exp_View_540]</param>
+        </include>
+        <include content="View_Cover_Scroll">
+            <param name="id">540</param>
+        </include>
+    </include>
+
+    <!-- Tall Canvas -->
+    <include name="View_544_Tall_Canvas">
+        <include content="View_Tall_Include">
+            <param name="id">544</param>
+            <param name="include">List_Tall_Canvas</param>
+            <param name="viewtype_label">$LOCALIZE[31186]</param>
+            <param name="visible">$EXP[Exp_View_544]</param>
+        </include>
+    </include>
+
+    <!-- Tall Editorial -->
+    <include name="View_541_Tall_Editorial">
+        <include content="View_Tall_Row_Include">
+            <param name="id">541</param>
+            <param name="include">List_Editorial_Row</param>
+            <param name="viewtype_label">$LOCALIZE[31295]</param>
+            <param name="visible">$EXP[Exp_View_541]</param>
+        </include>
+    </include>
+
+    <!-- Tall Accordion -->
+    <include name="View_543_Tall_Accordion">
+        <include content="View_Tall_Row_Include">
+            <param name="id">543</param>
+            <param name="include">List_Accordion_Row</param>
+            <param name="viewtype_label">$LOCALIZE[31296]</param>
+            <param name="visible">$EXP[Exp_View_543]</param>
+        </include>
+    </include>
+
+    <!-- Tall Column -->
+    <include name="View_545_Tall_Column">
+        <include content="View_Tall_Row_Include">
+            <param name="id">545</param>
+            <param name="include">List_Tetraptych_Row</param>
+            <param name="viewtype_label">$LOCALIZE[31301]</param>
+            <param name="visible">$EXP[Exp_View_545]</param>
+        </include>
+    </include>
+
+    <!-- Tall Billboard -->
+    <include name="View_546_Tall_Billboard">
+        <include content="View_Tall_Row_Include">
+            <param name="id">546</param>
+            <param name="include">List_Diptych_Row</param>
+            <param name="viewtype_label">$LOCALIZE[31302]</param>
+            <param name="visible">$EXP[Exp_View_546]</param>
+        </include>
+    </include>
+
+    <!-- Tall Panorama -->
+    <include name="View_547_Tall_Panorama">
+        <include content="View_Tall_Include">
+            <param name="id">547</param>
+            <param name="include">List_Tall_Panorama</param>
+            <param name="viewtype_label">$LOCALIZE[31312]</param>
+            <param name="visible">$EXP[Exp_View_547]</param>
+        </include>
+    </include>
+
+    <!-- Tall Quad -->
+    <include name="View_548_Tall_Quad">
+        <include content="View_Tall_Include">
+            <param name="id">548</param>
+            <param name="include">List_Tall_Quad</param>
+            <param name="viewtype_label">$LOCALIZE[31313]</param>
+            <param name="visible">$EXP[Exp_View_548]</param>
+        </include>
+    </include>
+
+    <!-- Cover walls: empty groups that show while the rows scroll (id 1) and until the spines have faded back in (id 2).
+         The scroll conditions last a single frame, so each Hidden animation's delay holds its group visible.
+         Timed out here as animations in an item layout replay on every new layout, such as each newly focused item's -->
+    <include name="View_Cover_Scroll">
+        <definition>
+            <include content="View_Cover_Scroll_Timer">
+                <param name="id">$PARAM[id]1</param>
+                <param name="container">$PARAM[id]</param>
+                <param name="delay">400</param>
+            </include>
+            <include content="View_Cover_Scroll_Timer">
+                <param name="id">$PARAM[id]2</param>
+                <param name="container">$PARAM[id]</param>
+                <param name="delay">1250</param>
+            </include>
+        </definition>
+    </include>
+    <include name="View_Cover_Scroll_Timer">
+        <definition>
+            <control type="group" id="$PARAM[id]">
+                <visible>Container($PARAM[container]).OnScrollNext | Container($PARAM[container]).OnScrollPrevious</visible>
+                <animation effect="fade" start="100" end="0" delay="$PARAM[delay]" time="1" reversible="false">Hidden</animation>
+            </control>
+        </definition>
+    </include>
 
     <!-- Wall Navigation: left from the first column bumps and right from the last column goes to the vertical scrollbar -->
     <include name="View_Wall_Navigation_Vertical">
@@ -93,6 +223,11 @@
     <!-- Wall Template View -->
     <include name="View_Wall_Include">
         <param name="overlay">true</param>
+        <param name="top">290</param>
+        <!-- How the info dialog slides in over the view (InfoPanel.FullSwitch) -->
+        <param name="full_switch">Wall</param>
+        <!-- When back leaves the view instead of returning to the first item -->
+        <param name="onback">True</param>
         <definition>
             <control type="group">
                 <visible>Control.IsVisible($PARAM[id])</visible>
@@ -100,23 +235,50 @@
                     <include content="List_Wall_Panel">
                         <param name="id">$PARAM[id]</param>
                         <param name="include">$PARAM[include]</param>
+                        <param name="horizontal">$PARAM[horizontal]</param>
                         <param name="vertical_navigation">View_Wall_Navigation_Vertical</param>
                         <param name="horizontal_navigation">View_Wall_Navigation_Horizontal</param>
-                        <top>290</top>
+                        <top>$PARAM[top]</top>
                         <bottom>-40</bottom>
                         <include content="Action_View_Movement_OnBack">
                             <param name="id">$PARAM[id]</param>
-                            <param name="onback">True</param>
+                            <param name="onback">$PARAM[onback]</param>
                         </include>
                         <visible>$PARAM[visible]</visible>
                         <viewtype label="$PARAM[viewtype_label]">wrap</viewtype>
                         <onfocus>ClearProperty(TMDbHelper.WidgetContainer)</onfocus>
                         <onfocus condition="![$PARAM[overlay]]">ClearProperty(Background.ShowOverlay,Home)</onfocus>
                         <onfocus condition="$PARAM[overlay]">SetProperty(Background.ShowOverlay,True,Home)</onfocus>
-                        <onfocus>SetProperty(InfoPanel.FullSwitch,Wall,Home)</onfocus>
+                        <onfocus>SetProperty(InfoPanel.FullSwitch,$PARAM[full_switch],Home)</onfocus>
                     </include>
                 </control>
             </control>
         </definition>
+    </include>
+
+    <!-- Tall Template View: a wall below the raised view line. Without an info panel on screen the info dialog slides in its title too -->
+    <include name="View_Tall_Include">
+        <include content="View_Wall_Include">
+            <param name="id">$PARAM[id]</param>
+            <param name="include">$PARAM[include]</param>
+            <param name="viewtype_label">$PARAM[viewtype_label]</param>
+            <param name="visible">$PARAM[visible]</param>
+            <param name="top">110</param>
+            <param name="full_switch">Full</param>
+            <param name="horizontal">$PARAM[horizontal]</param>
+            <param name="onback">$PARAM[onback]</param>
+        </include>
+    </include>
+
+    <!-- Tall Row Template View: one large widget row in the Tall view, always scrolling sideways with back returning to its first item -->
+    <include name="View_Tall_Row_Include">
+        <include content="View_Tall_Include">
+            <param name="id">$PARAM[id]</param>
+            <param name="include">$PARAM[include]</param>
+            <param name="viewtype_label">$PARAM[viewtype_label]</param>
+            <param name="visible">$PARAM[visible]</param>
+            <param name="horizontal">true</param>
+            <param name="onback">[Integer.IsEqual(Container($PARAM[id]).CurrentItem,1)]</param>
+        </include>
     </include>
 </includes>

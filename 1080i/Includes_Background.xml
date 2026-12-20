@@ -103,15 +103,37 @@
                 <include content="Background_Image" condition="!$EXP[Exp_TMDbHelper_IsBlur]">
                     <param name="fadetime">$PARAM[fadetime]</param>
                 </include>
+                <include content="Background_Colour" condition="!$EXP[Exp_TMDbHelper_IsBlur]">
+                    <param name="fadetime">$PARAM[fadetime]</param>
+                </include>
             </control>
         </definition>
+    </include>
+
+    <!-- Without blur: the screen in the colour of the fanart's top left corner. Without fanart it stays empty and the simple background shows -->
+    <include name="Background_Colour">
+        <include content="Object_Image_Pixel">
+            <param name="width">1920</param>
+            <param name="height">1080</param>
+            <param name="texture">$VAR[Image_Foreground]</param>
+            <param name="fallback" />
+            <param name="fadetime">$PARAM[fadetime]</param>
+            <left>0</left>
+            <visible>!$EXP[Exp_BackgroundArtwork_IsSimple]</visible>
+            <include content="Animation_Fade_In">
+                <param name="type">Visible</param>
+            </include>
+            <include content="Animation_Fade_Out">
+                <param name="type">Hidden</param>
+            </include>
+        </include>
     </include>
 
     <include name="Background_StartUp_Custom">
         <param name="colordiffuse">main_back</param>
         <definition>
             <control type="multiimage">
-                <imagepath colordiffuse="$PARAM[colordiffuse]">$VAR[Image_StartUp]</imagepath>
+                <imagepath background="true" colordiffuse="$PARAM[colordiffuse]">$VAR[Image_StartUp]</imagepath>
                 <randomize>true</randomize>
                 <timeperimage>5000</timeperimage>
                 <fadetime>2000</fadetime>
@@ -230,7 +252,7 @@
 
     <include name="Background_SeasonalOverlay">
         <control type="image">
-            <texture background="true">special://skin/extras/backgrounds/holiday/$PARAM[file_path]</texture>
+            <texture>special://skin/extras/backgrounds/holiday/$PARAM[file_path]</texture>
             <aspectratio>stretch</aspectratio>
         </control>
     </include>

@@ -373,6 +373,106 @@
         <value>special://skin/extras/icons/circle-cancel.png</value>
     </variable>
 
+    <!-- Enable/disable button of the focused item of the container -->
+    <include name="DialogShortcuts_Item_Toggle">
+        <param name="container">22001</param>
+        <param name="toggle_icon">$VAR[DialogShortcuts_Items_DisableEnable_Icon]</param>
+        <param name="toggle_label">$VAR[Label_Shortcut_EnableDisable]</param>
+        <param name="static">false</param>
+        <param name="static_home">false</param>
+        <param name="onback">22904</param>
+        <param name="window" />
+        <definition>
+            <include content="Settings_ButtonImage">
+                <param name="dialog">true</param>
+                <param name="id">23001</param>
+                <param name="groupid">23101</param>
+                <param name="window">$PARAM[window]</param>
+                <param name="help">$LOCALIZE[31833]</param>
+                <param name="control">button</param>
+                <param name="icon">$PARAM[toggle_icon]</param>
+                <label>$PARAM[toggle_label]</label>
+                <include content="DialogShortcuts_Toggle_Onclick">
+                    <param name="container">$PARAM[container]</param>
+                    <param name="static">$PARAM[static]</param>
+                </include>
+                <onback>$PARAM[onback]</onback>
+                <visible>![$PARAM[static_home]]</visible>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Path button of the focused item of the container -->
+    <include name="DialogShortcuts_Item_Path">
+        <param name="container">22001</param>
+        <param name="enabled">$EXP[DialogShortcuts_IsEnabled_Expression]</param>
+        <param name="static">false</param>
+        <param name="static_home">false</param>
+        <param name="onback">22904</param>
+        <param name="widgets">$EXP[DialogShortcuts_IsWidgetMode_Expression]</param>
+        <param name="subgroups">$EXP[DialogShortcuts_IsSubGrouping_Expression]</param>
+        <param name="window" />
+        <param name="dialog">false</param>
+        <param name="item_label2">false</param>
+        <param name="visible">true</param>
+        <definition>
+            <include content="Settings_ButtonImage">
+                <param name="id">$PARAM[id]</param>
+                <param name="groupid">$PARAM[groupid]</param>
+                <param name="window">$PARAM[window]</param>
+                <param name="dialog">$PARAM[dialog]</param>
+                <param name="help">$LOCALIZE[31835]</param>
+                <label>$LOCALIZE[573]</label>
+                <param name="icon">special://skin/extras/icons/terminal.png</param>
+                <param name="has_label2">$PARAM[item_label2]</param>
+                <param name="label2">$INFO[Container($PARAM[container]).ListItem.Property(path)]</param>
+                <include content="DialogShortcuts_Allow_SubGroups_Onclick">
+                    <param name="condition">$PARAM[subgroups]</param>
+                </include>
+                <onclick condition="![$PARAM[widgets]]">SetProperty(Shortcuts.Groupings.Links,Links,Home)</onclick>
+                <onclick condition="$PARAM[widgets]">ClearProperty(Shortcuts.Groupings.Links,Home)</onclick>
+                <onclick condition="![$PARAM[static]]">RunPlugin($INFO[Container($PARAM[container]).ListItem.Property(url),,&amp;func=do_action]$VAR[Path_Shortcut_UseRawPath])</onclick>
+                <onclick condition="$PARAM[static_home]">RunScript(script.skinvariables,set_shortcut=HomeSwitcher.Home.Shortcut,use_rawpath=True)</onclick>
+                <onback>$PARAM[onback]</onback>
+                <visible>$PARAM[enabled]</visible>
+                <visible>$PARAM[visible]</visible>
+                <visible>![$PARAM[static]] | $PARAM[static_home]</visible>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Rename button of the focused item of the container -->
+    <include name="DialogShortcuts_Item_Rename">
+        <param name="container">22001</param>
+        <param name="enabled">$EXP[DialogShortcuts_IsEnabled_Expression]</param>
+        <param name="static">false</param>
+        <param name="static_home">false</param>
+        <param name="onback">22904</param>
+        <param name="window" />
+        <param name="dialog">false</param>
+        <param name="item_label2">false</param>
+        <param name="visible">true</param>
+        <definition>
+            <include content="Settings_ButtonImage">
+                <param name="id">$PARAM[id]</param>
+                <param name="groupid">$PARAM[groupid]</param>
+                <param name="window">$PARAM[window]</param>
+                <param name="dialog">$PARAM[dialog]</param>
+                <param name="help">$LOCALIZE[31836]</param>
+                <label>$LOCALIZE[118]</label>
+                <param name="icon">special://skin/extras/icons/i-cursor.png</param>
+                <param name="has_label2">$PARAM[item_label2]</param>
+                <param name="label2">$INFO[Container($PARAM[container]).ListItem.Label]</param>
+                <onclick condition="![$PARAM[static]]">RunPlugin($INFO[Container($PARAM[container]).ListItem.Property(url),,&amp;func=do_edit])</onclick>
+                <onclick condition="$PARAM[static_home]">Skin.SetString(HomeSwitcher.Home.Name)</onclick>
+                <onback>$PARAM[onback]</onback>
+                <visible>$PARAM[enabled]</visible>
+                <visible>$PARAM[visible]</visible>
+                <visible>![$PARAM[static]] | $PARAM[static_home]</visible>
+            </include>
+        </definition>
+    </include>
+
     <!-- Shortcut item options. container is the shortcuts list, include_after_toggle adds options straight after the enable button. static/static_home/static_power mark fixed entries of the hubs window (1115),
          whose options act on skin settings. Search and Power can be toggled, Power has a configurable icon, and Home is always enabled -->
     <include name="DialogShortcuts_Items_Basic">
@@ -394,21 +494,14 @@
         <param name="shortcut_visible">true</param>
         <definition>
 
-        <include content="Settings_ButtonImage">
-            <param name="dialog">true</param>
-            <param name="id">23001</param>
-            <param name="groupid">23101</param>
+        <include content="DialogShortcuts_Item_Toggle">
+            <param name="container">$PARAM[container]</param>
+            <param name="toggle_icon">$PARAM[toggle_icon]</param>
+            <param name="toggle_label">$PARAM[toggle_label]</param>
+            <param name="static">$PARAM[static]</param>
+            <param name="static_home">$PARAM[static_home]</param>
+            <param name="onback">$PARAM[onback]</param>
             <param name="window">$PARAM[window]</param>
-            <param name="help">$LOCALIZE[31833]</param>
-            <param name="control">button</param>
-            <param name="icon">$PARAM[toggle_icon]</param>
-            <label>$PARAM[toggle_label]</label>
-            <include content="DialogShortcuts_Toggle_Onclick">
-                <param name="container">$PARAM[container]</param>
-                <param name="static">$PARAM[static]</param>
-            </include>
-            <onback>$PARAM[onback]</onback>
-            <visible>![$PARAM[static_home]]</visible>
         </include>
         <include content="$PARAM[include_after_toggle]" />
         <include content="DialogShortcuts_Items_Shortcut">
@@ -481,46 +574,35 @@
             </include>
 
             <!-- Path -->
-            <include content="Settings_ButtonImage">
+            <include content="DialogShortcuts_Item_Path">
                 <param name="id">$PARAM[baseid]03</param>
                 <param name="groupid">$PARAM[groupbase]03</param>
+                <param name="container">$PARAM[container]</param>
+                <param name="enabled">$PARAM[enabled]</param>
+                <param name="static">$PARAM[static]</param>
+                <param name="static_home">$PARAM[static_home]</param>
+                <param name="onback">$PARAM[onback]</param>
+                <param name="widgets">$PARAM[widgets]</param>
+                <param name="subgroups">$PARAM[subgroups]</param>
                 <param name="window">$PARAM[window]</param>
                 <param name="dialog">$PARAM[dialog]</param>
-                <param name="help">$LOCALIZE[31835]</param>
-                <label>$LOCALIZE[573]</label>
-                <param name="icon">special://skin/extras/icons/terminal.png</param>
-                <param name="has_label2">$PARAM[item_label2]</param>
-                <param name="label2">$INFO[Container($PARAM[container]).ListItem.Property(path)]</param>
-                <include content="DialogShortcuts_Allow_SubGroups_Onclick">
-                    <param name="condition">$PARAM[subgroups]</param>
-                </include>
-                <onclick condition="![$PARAM[widgets]]">SetProperty(Shortcuts.Groupings.Links,Links,Home)</onclick>
-                <onclick condition="$PARAM[widgets]">ClearProperty(Shortcuts.Groupings.Links,Home)</onclick>
-                <onclick condition="![$PARAM[static]]">RunPlugin($INFO[Container($PARAM[container]).ListItem.Property(url),,&amp;func=do_action]$VAR[Path_Shortcut_UseRawPath])</onclick>
-                <onclick condition="$PARAM[static_home]">RunScript(script.skinvariables,set_shortcut=HomeSwitcher.Home.Shortcut,use_rawpath=True)</onclick>
-                <onback>$PARAM[onback]</onback>
-                <visible>$PARAM[enabled]</visible>
-                <visible>$PARAM[visible]</visible>
-                <visible>![$PARAM[static]] | $PARAM[static_home]</visible>
+                <param name="item_label2">$PARAM[item_label2]</param>
+                <param name="visible">$PARAM[visible]</param>
             </include>
 
             <!-- Rename -->
-            <include content="Settings_ButtonImage">
+            <include content="DialogShortcuts_Item_Rename">
                 <param name="id">$PARAM[baseid]04</param>
                 <param name="groupid">$PARAM[groupbase]04</param>
+                <param name="container">$PARAM[container]</param>
+                <param name="enabled">$PARAM[enabled]</param>
+                <param name="static">$PARAM[static]</param>
+                <param name="static_home">$PARAM[static_home]</param>
+                <param name="onback">$PARAM[onback]</param>
                 <param name="window">$PARAM[window]</param>
                 <param name="dialog">$PARAM[dialog]</param>
-                <param name="help">$LOCALIZE[31836]</param>
-                <label>$LOCALIZE[118]</label>
-                <param name="icon">special://skin/extras/icons/i-cursor.png</param>
-                <param name="has_label2">$PARAM[item_label2]</param>
-                <param name="label2">$INFO[Container($PARAM[container]).ListItem.Label]</param>
-                <onclick condition="![$PARAM[static]]">RunPlugin($INFO[Container($PARAM[container]).ListItem.Property(url),,&amp;func=do_edit])</onclick>
-                <onclick condition="$PARAM[static_home]">Skin.SetString(HomeSwitcher.Home.Name)</onclick>
-                <onback>$PARAM[onback]</onback>
-                <visible>$PARAM[enabled]</visible>
-                <visible>$PARAM[visible]</visible>
-                <visible>![$PARAM[static]] | $PARAM[static_home]</visible>
+                <param name="item_label2">$PARAM[item_label2]</param>
+                <param name="visible">$PARAM[visible]</param>
             </include>
 
             <!-- Icon -->
@@ -573,6 +655,152 @@
         </include>
     </include>
 
+    <!-- Widget style button. button is the settings button include: Settings_Button, or Settings_ButtonImage to show the icon -->
+    <include name="DialogShortcuts_Item_Widget_Style">
+        <param name="button">Settings_Button</param>
+        <param name="onback">22904</param>
+        <definition>
+            <include content="$PARAM[button]">
+                <param name="dialog">true</param>
+                <param name="id">23006</param>
+                <param name="groupid">24006</param>
+                <param name="label">$LOCALIZE[736]</param>
+                <param name="getlabel">false</param>
+                <param name="icon">special://skin/extras/icons/paintbrush.png</param>
+                <param name="has_label2">true</param>
+                <param name="label2">$VAR[Label_Shortcut_Widget_Style]</param>
+                <param name="control">button</param>
+                <label>$LOCALIZE[736]</label>
+                <label2>$VAR[Label_Shortcut_Widget_Style]</label2>
+                <onclick>SetProperty(Dialog.1134.Value,$INFO[Container(22001).ListItem.Property(url)],Home)</onclick>
+                <onclick>SetProperty(Dialog.1134.Current,$VAR[Label_Shortcut_Widget_Style],Home)</onclick>
+                <onclick>SetProperty(Dialog.1134.Combined,$INFO[Container(22001).ListItem.Property(widget_combined)],Home)</onclick>
+                <include content="Action_DialogCustom_Settings_Open">
+                    <param name="title">$LOCALIZE[736]</param>
+                    <param name="items">DialogCustom_Cards_WidgetStyle</param>
+                    <param name="window">1134</param>
+                    <param name="condition">!String.IsEmpty(Container(22001).ListItem.Property(url))</param>
+                </include>
+                <visible>$EXP[DialogShortcuts_IsConfigurableWidgetMode_Expression]</visible>
+                <onback>$PARAM[onback]</onback>
+                <visible>$EXP[DialogShortcuts_IsEnabled_Expression]</visible>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Widget sort by button. button is the settings button include: Settings_Button, or Settings_ButtonImage to show the icon -->
+    <include name="DialogShortcuts_Item_Widget_SortBy">
+        <param name="button">Settings_Button</param>
+        <param name="onback">22904</param>
+        <definition>
+            <include content="$PARAM[button]">
+                <param name="dialog">true</param>
+                <param name="id">23007</param>
+                <param name="groupid">24007</param>
+                <param name="label">$LOCALIZE[31016]</param>
+                <param name="getlabel">false</param>
+                <param name="icon">special://skin/extras/icons/arrow-down-wide-short.png</param>
+                <param name="has_label2">true</param>
+                <param name="label2">[CAPITALIZE]$INFO[Container(22001).ListItem.Property(widget_sortby)][/CAPITALIZE]</param>
+                <param name="control">button</param>
+                <label>$LOCALIZE[31016]</label>
+                <label2>[CAPITALIZE]$INFO[Container(22001).ListItem.Property(widget_sortby)][/CAPITALIZE]</label2>
+                <onclick>RunPlugin($INFO[Container(22001).ListItem.Property(url),,&amp;func=do_edit&amp;&amp;widget_sortby&amp;&amp;default&amp;label&amp;userpreference&amp;random&amp;dateadded&amp;lastplayed&amp;playcount&amp;year&amp;rating&amp;userrating&amp;votes&amp;genre&amp;country&amp;studio&amp;playlist&amp;episodenumber&amp;season&amp;totalepisodes&amp;watchedepisodes&amp;tvshowstatus&amp;tvshowtitle&amp;file&amp;title&amp;track&amp;time&amp;artist&amp;album&amp;lastupdated&amp;lastused&amp;date&amp;&amp;Sort by&amp;&amp;True])</onclick>
+                <visible>$EXP[DialogShortcuts_IsConfigurableWidgetMode_Expression]</visible>
+                <onback>$PARAM[onback]</onback>
+                <visible>$EXP[DialogShortcuts_IsEnabled_Expression]</visible>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Widget sort order button. button is the settings button include: Settings_Button, or Settings_ButtonImage to show the icon -->
+    <include name="DialogShortcuts_Item_Widget_SortOrder">
+        <param name="button">Settings_Button</param>
+        <param name="onback">22904</param>
+        <definition>
+            <include content="$PARAM[button]">
+                <param name="dialog">true</param>
+                <param name="id">23008</param>
+                <param name="groupid">24008</param>
+                <param name="label">$LOCALIZE[31517]</param>
+                <param name="getlabel">false</param>
+                <param name="icon">special://skin/extras/icons/arrow-up-arrow-down.png</param>
+                <param name="control">radiobutton</param>
+                <label>$LOCALIZE[31517]</label>
+                <selected>!String.IsEmpty(Container(22001).ListItem.Property(widget_sortorder))</selected>
+                <onclick>RunPlugin($INFO[Container(22001).ListItem.Property(url),,&amp;func=do_toggle&amp;&amp;widget_sortorder])</onclick>
+                <visible>!String.IsEmpty(Container(22001).ListItem.Property(widget_sortby))</visible>
+                <visible>!String.IsEqual(Container(22001).ListItem.Property(widget_sortby),random)</visible>
+                <visible>$EXP[DialogShortcuts_IsConfigurableWidgetMode_Expression]</visible>
+                <onback>$PARAM[onback]</onback>
+                <visible>$EXP[DialogShortcuts_IsEnabled_Expression]</visible>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Widget limit button. button is the settings button include: Settings_Button, or Settings_ButtonImage to show the icon -->
+    <include name="DialogShortcuts_Item_Widget_Limit">
+        <param name="button">Settings_Button</param>
+        <param name="onback">22904</param>
+        <definition>
+            <include content="$PARAM[button]">
+                <param name="dialog">true</param>
+                <param name="id">23009</param>
+                <param name="groupid">24009</param>
+                <param name="label">$LOCALIZE[31188]</param>
+                <param name="getlabel">false</param>
+                <param name="icon">special://skin/extras/icons/hashtag.png</param>
+                <param name="has_label2">true</param>
+                <param name="label2">$INFO[Container(22001).ListItem.Property(widget_limit)]</param>
+                <param name="control">button</param>
+                <label>$LOCALIZE[31188]</label>
+                <label2>$INFO[Container(22001).ListItem.Property(widget_limit)]</label2>
+                <onclick>RunPlugin($INFO[Container(22001).ListItem.Property(url),,&amp;func=do_numeric&amp;&amp;widget_limit&amp;&amp;heading::Limit])</onclick>
+                <visible>$EXP[DialogShortcuts_IsConfigurableWidgetMode_Expression]</visible>
+                <visible>!String.IsEqual(Container(22001).ListItem.Property(widget_style),Ranked) | $EXP[DialogShortcuts_IsWallHubWidgets_Expression] | $EXP[DialogShortcuts_IsTallHubWidgets_Expression]</visible>
+                <onback>$PARAM[onback]</onback>
+                <visible>$EXP[DialogShortcuts_IsEnabled_Expression]</visible>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Options of a single hub widget, opened from the context menu (1139) -->
+    <include name="DialogShortcuts_Items_CustomiseWidget">
+        <include content="DialogShortcuts_Item_Toggle">
+            <param name="onback" />
+        </include>
+        <include content="DialogShortcuts_Item_Path">
+            <param name="id">29003</param>
+            <param name="groupid">29103</param>
+            <param name="dialog">true</param>
+            <param name="item_label2">true</param>
+            <param name="onback" />
+        </include>
+        <include content="DialogShortcuts_Item_Rename">
+            <param name="id">29004</param>
+            <param name="groupid">29104</param>
+            <param name="dialog">true</param>
+            <param name="item_label2">true</param>
+            <param name="onback" />
+        </include>
+        <include content="DialogShortcuts_Item_Widget_Style">
+            <param name="button">Settings_ButtonImage</param>
+            <param name="onback" />
+        </include>
+        <include content="DialogShortcuts_Item_Widget_SortBy">
+            <param name="button">Settings_ButtonImage</param>
+            <param name="onback" />
+        </include>
+        <include content="DialogShortcuts_Item_Widget_SortOrder">
+            <param name="button">Settings_ButtonImage</param>
+            <param name="onback" />
+        </include>
+        <include content="DialogShortcuts_Item_Widget_Limit">
+            <param name="button">Settings_ButtonImage</param>
+            <param name="onback" />
+        </include>
+    </include>
+
     <include name="DialogShortcuts_Items_Widget">
         <include content="Settings_Label">
             <param name="dialog">true</param>
@@ -585,24 +813,7 @@
         </include>
 
         <!-- Widgets: Style -->
-        <include content="Settings_Button">
-            <param name="dialog">true</param>
-            <param name="id">23006</param>
-            <param name="control">button</param>
-            <label>$LOCALIZE[736]</label>
-            <label2>$VAR[Label_Shortcut_Widget_Style]</label2>
-            <onclick>SetProperty(Dialog.1134.Value,$INFO[Container(22001).ListItem.Property(url)],Home)</onclick>
-            <onclick>SetProperty(Dialog.1134.Current,$VAR[Label_Shortcut_Widget_Style],Home)</onclick>
-            <include content="Action_DialogCustom_Settings_Open">
-                <param name="title">$LOCALIZE[736]</param>
-                <param name="items">DialogCustom_Cards_WidgetStyle</param>
-                <param name="window">1134</param>
-                <param name="condition">!String.IsEmpty(Container(22001).ListItem.Property(url))</param>
-            </include>
-            <visible>$EXP[DialogShortcuts_IsConfigurableWidgetMode_Expression]</visible>
-            <onback>22904</onback>
-            <visible>$EXP[DialogShortcuts_IsEnabled_Expression]</visible>
-        </include>
+        <include content="DialogShortcuts_Item_Widget_Style" />
 
         <!-- Widgets: Combined categories -->
         <include content="Settings_Button">
@@ -613,51 +824,20 @@
             <selected>$EXP[DialogShortcuts_IsCombinedWidget_Expression]</selected>
             <onclick>RunPlugin($INFO[Container(22001).ListItem.Property(url),,&amp;func=do_edit&amp;&amp;widget_combined&amp;&amp;]$VAR[Value_Shortcut_CombinedWidget_Toggle])</onclick>
             <visible>$EXP[DialogShortcuts_IsStandardHubWidgets_Expression]</visible>
+            <visible>!$EXP[DialogShortcuts_IsSimpleHubWidgets_Expression] | !$EXP[DialogShortcuts_IsLargeStyleWidget_Expression] | $EXP[DialogShortcuts_IsCombinedWidget_Expression]</visible>
             <visible>$EXP[DialogShortcuts_IsConfigurableWidgetMode_Expression]</visible>
             <onback>22904</onback>
             <visible>$EXP[DialogShortcuts_IsEnabled_Expression]</visible>
         </include>
 
         <!-- Widgets: Sort by -->
-        <include content="Settings_Button">
-            <param name="dialog">true</param>
-            <param name="id">23007</param>
-            <param name="control">button</param>
-            <label>$LOCALIZE[31016]</label>
-            <label2>[CAPITALIZE]$INFO[Container(22001).ListItem.Property(widget_sortby)][/CAPITALIZE]</label2>
-            <onclick>RunPlugin($INFO[Container(22001).ListItem.Property(url),,&amp;func=do_edit&amp;&amp;widget_sortby&amp;&amp;default&amp;label&amp;userpreference&amp;random&amp;dateadded&amp;lastplayed&amp;playcount&amp;year&amp;rating&amp;userrating&amp;votes&amp;genre&amp;country&amp;studio&amp;playlist&amp;episodenumber&amp;season&amp;totalepisodes&amp;watchedepisodes&amp;tvshowstatus&amp;tvshowtitle&amp;file&amp;title&amp;track&amp;time&amp;artist&amp;album&amp;lastupdated&amp;lastused&amp;date&amp;&amp;Sort by&amp;&amp;True])</onclick>
-            <visible>$EXP[DialogShortcuts_IsConfigurableWidgetMode_Expression]</visible>
-            <onback>22904</onback>
-            <visible>$EXP[DialogShortcuts_IsEnabled_Expression]</visible>
-        </include>
+        <include content="DialogShortcuts_Item_Widget_SortBy" />
 
         <!-- Widgets: Sort order -->
-        <include content="Settings_Button">
-            <param name="dialog">true</param>
-            <param name="id">23008</param>
-            <param name="control">radiobutton</param>
-            <label>$LOCALIZE[31517]</label>
-            <selected>!String.IsEmpty(Container(22001).ListItem.Property(widget_sortorder))</selected>
-            <onclick>RunPlugin($INFO[Container(22001).ListItem.Property(url),,&amp;func=do_toggle&amp;&amp;widget_sortorder])</onclick>
-            <visible>!String.IsEmpty(Container(22001).ListItem.Property(widget_sortby))</visible>
-            <visible>!String.IsEqual(Container(22001).ListItem.Property(widget_sortby),random)</visible>
-            <visible>$EXP[DialogShortcuts_IsConfigurableWidgetMode_Expression]</visible>
-            <onback>22904</onback>
-            <visible>$EXP[DialogShortcuts_IsEnabled_Expression]</visible>
-        </include>
+        <include content="DialogShortcuts_Item_Widget_SortOrder" />
 
         <!-- Widgets: Limit -->
-        <include content="Settings_Button">
-            <param name="dialog">true</param>
-            <param name="id">23009</param>
-            <param name="control">button</param>
-            <label>$LOCALIZE[31188]</label>
-            <label2>$INFO[Container(22001).ListItem.Property(widget_limit)]</label2>
-            <onclick>RunPlugin($INFO[Container(22001).ListItem.Property(url),,&amp;func=do_numeric&amp;&amp;widget_limit&amp;&amp;heading::Limit])</onclick>
-            <visible>$EXP[DialogShortcuts_IsConfigurableWidgetMode_Expression]</visible>
-            <onback>22904</onback>
-            <visible>$EXP[DialogShortcuts_IsEnabled_Expression]</visible>
-        </include>
+        <include content="DialogShortcuts_Item_Widget_Limit" />
 
         <!-- Widgets: Stacked Parent -->
         <include content="Settings_Stacked_Button">
@@ -686,6 +866,8 @@
             <selected>!String.IsEmpty(Container(22001).ListItem.Property(widget_autoscroll))</selected>
             <onclick>RunPlugin($INFO[Container(22001).ListItem.Property(url),,&amp;func=do_toggle&amp;&amp;widget_autoscroll])</onclick>
             <visible>$EXP[DialogShortcuts_IsConfigurableWidgetMode_Expression]</visible>
+            <visible>!$EXP[DialogShortcuts_IsWallHubWidgets_Expression]</visible>
+            <visible>!$EXP[DialogShortcuts_IsTallHubWidgets_Expression] | !$EXP[DialogShortcuts_IsTallStyleWidget_Expression]</visible>
             <onback>22904</onback>
             <visible>$EXP[DialogShortcuts_IsEnabled_Expression]</visible>
         </include>
@@ -735,6 +917,15 @@
     <expression name="DialogShortcuts_IsCombinedWidget_Expression">String.IsEqual(Container(22001).ListItem.Property(widget_combined),True)</expression>
 
     <expression name="DialogShortcuts_IsStandardHubWidgets_Expression">[[String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=homewidgets) + [String.IsEqual(Skin.String(HomeSwitcher.Home.Mode),Standard) | String.IsEqual(Skin.String(HomeSwitcher.Home.Mode),Simple)]] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1101widgets) + [String.IsEqual(Skin.String(HomeSwitcher.1101.Mode),Standard) | String.IsEqual(Skin.String(HomeSwitcher.1101.Mode),Simple)]] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1102widgets) + [String.IsEqual(Skin.String(HomeSwitcher.1102.Mode),Standard) | String.IsEqual(Skin.String(HomeSwitcher.1102.Mode),Simple)]] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1103widgets) + [String.IsEqual(Skin.String(HomeSwitcher.1103.Mode),Standard) | String.IsEqual(Skin.String(HomeSwitcher.1103.Mode),Simple)]] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1104widgets) + [String.IsEqual(Skin.String(HomeSwitcher.1104.Mode),Standard) | String.IsEqual(Skin.String(HomeSwitcher.1104.Mode),Simple)]] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1106widgets) + [String.IsEqual(Skin.String(HomeSwitcher.1106.Mode),Standard) | String.IsEqual(Skin.String(HomeSwitcher.1106.Mode),Simple)]] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1107widgets) + [String.IsEqual(Skin.String(HomeSwitcher.1107.Mode),Standard) | String.IsEqual(Skin.String(HomeSwitcher.1107.Mode),Simple)]] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1108widgets) + [String.IsEqual(Skin.String(HomeSwitcher.1108.Mode),Standard) | String.IsEqual(Skin.String(HomeSwitcher.1108.Mode),Simple)]] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1109widgets) + [String.IsEqual(Skin.String(HomeSwitcher.1109.Mode),Standard) | String.IsEqual(Skin.String(HomeSwitcher.1109.Mode),Simple)]]]</expression>
+    <!-- Wall hubs: the widget style cards (1134) leave out the styles without a wall list -->
+    <expression name="DialogShortcuts_IsWallHubWidgets_Expression">[[String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=homewidgets) + String.IsEqual(Skin.String(HomeSwitcher.Home.Mode),Wall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1101widgets) + String.IsEqual(Skin.String(HomeSwitcher.1101.Mode),Wall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1102widgets) + String.IsEqual(Skin.String(HomeSwitcher.1102.Mode),Wall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1103widgets) + String.IsEqual(Skin.String(HomeSwitcher.1103.Mode),Wall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1104widgets) + String.IsEqual(Skin.String(HomeSwitcher.1104.Mode),Wall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1106widgets) + String.IsEqual(Skin.String(HomeSwitcher.1106.Mode),Wall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1107widgets) + String.IsEqual(Skin.String(HomeSwitcher.1107.Mode),Wall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1108widgets) + String.IsEqual(Skin.String(HomeSwitcher.1108.Mode),Wall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1109widgets) + String.IsEqual(Skin.String(HomeSwitcher.1109.Mode),Wall)]]</expression>
+    <expression name="DialogShortcuts_IsSimpleHubWidgets_Expression">[[String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=homewidgets) + String.IsEqual(Skin.String(HomeSwitcher.Home.Mode),Simple)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1101widgets) + String.IsEqual(Skin.String(HomeSwitcher.1101.Mode),Simple)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1102widgets) + String.IsEqual(Skin.String(HomeSwitcher.1102.Mode),Simple)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1103widgets) + String.IsEqual(Skin.String(HomeSwitcher.1103.Mode),Simple)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1104widgets) + String.IsEqual(Skin.String(HomeSwitcher.1104.Mode),Simple)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1106widgets) + String.IsEqual(Skin.String(HomeSwitcher.1106.Mode),Simple)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1107widgets) + String.IsEqual(Skin.String(HomeSwitcher.1107.Mode),Simple)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1108widgets) + String.IsEqual(Skin.String(HomeSwitcher.1108.Mode),Simple)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1109widgets) + String.IsEqual(Skin.String(HomeSwitcher.1109.Mode),Simple)]]</expression>
+    <expression name="DialogShortcuts_IsTallHubWidgets_Expression">[[String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=homewidgets) + String.IsEqual(Skin.String(HomeSwitcher.Home.Mode),Tall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1101widgets) + String.IsEqual(Skin.String(HomeSwitcher.1101.Mode),Tall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1102widgets) + String.IsEqual(Skin.String(HomeSwitcher.1102.Mode),Tall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1103widgets) + String.IsEqual(Skin.String(HomeSwitcher.1103.Mode),Tall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1104widgets) + String.IsEqual(Skin.String(HomeSwitcher.1104.Mode),Tall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1106widgets) + String.IsEqual(Skin.String(HomeSwitcher.1106.Mode),Tall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1107widgets) + String.IsEqual(Skin.String(HomeSwitcher.1107.Mode),Tall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1108widgets) + String.IsEqual(Skin.String(HomeSwitcher.1108.Mode),Tall)] | [String.IsEqual(Window(Home).Property(Shortcuts.EditMenu),menu=1109widgets) + String.IsEqual(Skin.String(HomeSwitcher.1109.Mode),Tall)]]</expression>
+    <!-- Large styles only have rows in Simple hubs, where they cannot be combined, walls and Tall hubs, which have no other styles. The style cards (1134) cannot read the shortcut list so their opener stores its combined state -->
+    <expression name="DialogShortcuts_AllowLargeStyles_Expression">[$EXP[DialogShortcuts_IsWallHubWidgets_Expression] | $EXP[DialogShortcuts_IsTallHubWidgets_Expression] | [$EXP[DialogShortcuts_IsSimpleHubWidgets_Expression] + !String.IsEqual(Window(Home).Property(Dialog.1134.Combined),True)]]</expression>
+    <!-- The styles only Tall hubs have, shown as walls -->
+    <expression name="DialogShortcuts_IsTallStyleWidget_Expression">[String.IsEqual(Container(22001).ListItem.Property(widget_style),TallPortrait) | String.IsEqual(Container(22001).ListItem.Property(widget_style),TallCanvas) | String.IsEqual(Container(22001).ListItem.Property(widget_style),TallQuad) | String.IsEqual(Container(22001).ListItem.Property(widget_style),TallPanorama)]</expression>
+    <expression name="DialogShortcuts_IsLargeStyleWidget_Expression">[String.IsEqual(Container(22001).ListItem.Property(widget_style),Gallery) | String.IsEqual(Container(22001).ListItem.Property(widget_style),Editorial) | String.IsEqual(Container(22001).ListItem.Property(widget_style),CoverLarge) | String.IsEqual(Container(22001).ListItem.Property(widget_style),Triptych) | String.IsEqual(Container(22001).ListItem.Property(widget_style),Diptych) | String.IsEqual(Container(22001).ListItem.Property(widget_style),Tetraptych) | String.IsEqual(Container(22001).ListItem.Property(widget_style),Pentaptych) | String.IsEqual(Container(22001).ListItem.Property(widget_style),Showcase) | String.IsEqual(Container(22001).ListItem.Property(widget_style),Accordion) | String.IsEqual(Container(22001).ListItem.Property(widget_style),Almanac)]</expression>
 
     <expression name="DialogShortcuts_HasCustomSubmenu_Expression">[String.IsEqual(Container(22001).ListItem.Property(path),Custom_Submenu)]</expression>
 
@@ -1059,6 +1250,8 @@
                     <param name="combined">$EXP[Exp_HubsWindow_Mode_Combined]</param>
                     <param name="wall">$EXP[Exp_HubsWindow_Mode_Wall]</param>
                     <param name="simple">$EXP[Exp_HubsWindow_Mode_Simple]</param>
+                    <param name="tall">$EXP[Exp_HubsWindow_Preview_Tall]</param>
+                    <param name="has_tall">$EXP[Exp_HubsWindow_Type_Custom]</param>
                 </include>
                 <visible>$PARAM[visible]</visible>
                 <visible>!$EXP[Exp_HubsWindow_Type_NextAired]</visible>
@@ -1471,7 +1664,7 @@
                     <width>60</width>
                     <height>60</height>
                     <aspectratio>keep</aspectratio>
-                    <texture colordiffuse="main_fg_30">$PARAM[icon]</texture>
+                    <texture background="true" colordiffuse="main_fg_30">$PARAM[icon]</texture>
                     <visible>!$PARAM[focused]</visible>
                 </control>
                 <control type="image">
@@ -1480,7 +1673,7 @@
                     <width>60</width>
                     <height>60</height>
                     <aspectratio>keep</aspectratio>
-                    <texture colordiffuse="$VAR[ColorSelected]">$PARAM[icon]</texture>
+                    <texture background="true" colordiffuse="$VAR[ColorSelected]">$PARAM[icon]</texture>
                     <visible>$PARAM[focused]</visible>
                 </control>
             </control>
@@ -1521,10 +1714,11 @@
                             <visible>$EXP[Exp_HubsWindow_Item_HasLayout]</visible>
                             <include content="Wireframe_Hub_Screen">
                                 <param name="first">main_fg_12</param>
-                                <param name="standard">!$EXP[Exp_HubsWindow_Preview_Combined] + !$EXP[Exp_HubsWindow_Preview_Wall] + !$EXP[Exp_HubsWindow_Preview_Simple]</param>
+                                <param name="standard">!$EXP[Exp_HubsWindow_Preview_Combined] + !$EXP[Exp_HubsWindow_Preview_Wall] + !$EXP[Exp_HubsWindow_Preview_Simple] + !$EXP[Exp_HubsWindow_Preview_Tall]</param>
                                 <param name="combined">$EXP[Exp_HubsWindow_Preview_Combined]</param>
                                 <param name="wall">$EXP[Exp_HubsWindow_Preview_Wall]</param>
                                 <param name="simple">$EXP[Exp_HubsWindow_Preview_Simple]</param>
+                                <param name="tall">$EXP[Exp_HubsWindow_Preview_Tall]</param>
                             </include>
                         </control>
                         <control type="group">
@@ -1545,7 +1739,7 @@
                         <top>80</top>
                         <width>160</width>
                         <height>160</height>
-                        <texture colordiffuse="main_fg_70">$INFO[Container(30000).ListItem.Icon]</texture>
+                        <texture background="true" colordiffuse="main_fg_70">$INFO[Container(30000).ListItem.Icon]</texture>
                     </control>
                     <control type="label">
                         <top>280</top>
@@ -1812,7 +2006,7 @@
             <control type="image">
                 <width>60</width>
                 <height>60</height>
-                <texture colordiffuse="main_fg_90">$VAR[Image_HubsWindow_Header]</texture>
+                <texture background="true" colordiffuse="main_fg_90">$VAR[Image_HubsWindow_Header]</texture>
             </control>
             <control type="label">
                 <width>auto</width>
