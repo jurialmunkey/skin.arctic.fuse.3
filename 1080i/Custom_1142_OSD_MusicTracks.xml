@@ -33,9 +33,12 @@
                     </item>
                 </content>
                 <content>musicdb://albums/?xsp={"rules":{"and":[{"field":"artist","operator":"is","value":["$INFO[MusicPlayer.Artist]"]}]},"type":"albums"}</content>
-                <onclick condition="String.IsEmpty(Window(Home).Property(OSDRelaunchFullscreen))">SetProperty(OSDRelaunchFullscreen,1,Home)</onclick>
+                <onclick condition="String.IsEmpty(Window(Home).Property(OSDRelaunchFullscreen)) + String.IsEmpty(Container(9801).ListItem.Property(folderpath))">SetProperty(OSDRelaunchFullscreen,1,Home)</onclick>
                 <onclick condition="String.IsEmpty(Container(9801).ListItem.Property(folderpath))">PlayMedia($ESCINFO[Container(9801).ListItem.FolderPath],isdir,1,playoffset=$INFO[Window(Home).Property(OSDRelaunchFullscreen)])</onclick>
-                <onclick condition="!String.IsEmpty(Container(9801).ListItem.Property(folderpath))">PlayMedia($ESCINFO[Container(9801).ListItem.Property(folderpath)],isdir,1,playoffset=$INFO[Window(Home).Property(OSDRelaunchFullscreen)])</onclick>
+                <onclick condition="!String.IsEmpty(Container(9801).ListItem.Property(folderpath)) + String.IsEmpty(Window(Home).Property(OSDTrackClick))">Dialog.Close(all,true)</onclick>
+                <onclick condition="!String.IsEmpty(Container(9801).ListItem.Property(folderpath)) + String.IsEmpty(Window(Home).Property(OSDTrackClick))">ActivateWindow(MusicPlaylist)</onclick>
+                <onclick condition="!String.IsEmpty(Container(9801).ListItem.Property(folderpath)) + !String.IsEmpty(Window(Home).Property(OSDTrackClick))">PlayMedia($ESCINFO[Container(9801).ListItem.Property(folderpath)],isdir,1,playoffset=$INFO[Window(Home).Property(OSDRelaunchFullscreen)])</onclick>
+                <onclick>ClearProperty(OSDTrackClick,Home)</onclick>
                 <onup>Close</onup>
                 <ondown>SetFocus(9802,0)</ondown>
                 <movement>7</movement>
@@ -58,6 +61,7 @@
                     <param name="detailed">true</param>
                     <content>$VAR[Path_MusicOSD_TrackList]</content>
                     <onclick>SetProperty(OSDRelaunchFullscreen,$INFO[Container(9802).CurrentItem],Home)</onclick>
+                    <onclick>SetProperty(OSDTrackClick,1,Home)</onclick>
                     <onclick>SetFocus(9801)</onclick>
                     <onclick>Action(Select)</onclick>
                     <onup>9801</onup>
