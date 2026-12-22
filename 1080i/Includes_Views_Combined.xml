@@ -9,10 +9,25 @@
         </include>
     </include>
 
+    <!-- Kodi does not apply a folder's default sort to content tags, so match its defaults from the type of the selected item -->
     <variable name="View_Combined_SortBy">
-        <value condition="!String.IsEmpty(Container.PluginName)">none</value>
+        <!-- Selected item: paths that supply their own order -->
+        <value condition="String.StartsWith(ListItem.FolderPath,plugin://)">none</value>
+        <value condition="String.Contains(ListItem.FolderPath,recently) | String.Contains(ListItem.FolderPath,.xsp)">none</value>
+
+        <!-- Selected item: type -->
+        <value condition="String.IsEqual(ListItem.DBType,set)">year</value>
+        <value condition="String.IsEqual(ListItem.DBType,tvshow)">season</value>
+        <value condition="String.IsEqual(ListItem.DBType,season)">episode</value>
+        <value condition="String.IsEqual(ListItem.DBType,artist)">album</value>
+        <value condition="String.IsEqual(ListItem.DBType,album)">track</value>
+        <value condition="!String.IsEmpty(ListItem.DBType) + Window.IsVisible(MyMusicNav.xml)">label</value>
+        <value condition="!String.IsEmpty(ListItem.DBType)">sorttitle</value>
+
+        <!-- Fallback for items without a type, such as "All seasons" -->
         <value condition="Container.Content(seasons)">episode</value>
-        <value>title</value>
+        <value condition="Container.Content(artists) | Container.Content(albums)">album</value>
+        <value>label</value>
     </variable>
 
     <variable name="View_530_Content">
