@@ -242,12 +242,15 @@
         <param name="widget_showoverlay">false</param>
         <param name="labelinclude">Widget_Label</param>
         <param name="categoryid">0</param>
+        <!-- A locked row keeps its current visibility, so the rows below it hold their position -->
+        <param name="locked">false</param>
+        <param name="allowhiddenfocus">false</param>
         <definition>
             <include content="$PARAM[labelinclude]">
                 <param name="groupid">$PARAM[groupid]</param>
                 <param name="label">$PARAM[label]</param>
                 <param name="id">$PARAM[id]</param>
-                <param name="visible">[Container($PARAM[id]).IsUpdating | !Integer.IsEqual(Container($PARAM[id]).NumItems,0) | $PARAM[altvisible]] + $PARAM[visible]</param>
+                <param name="visible">[![$PARAM[locked]] + [Container($PARAM[id]).IsUpdating | !Integer.IsEqual(Container($PARAM[id]).NumItems,0) | $PARAM[altvisible]] + $PARAM[visible]] | [[$PARAM[locked]] + Control.IsVisible($PARAM[id])]</param>
                 <param name="busy_visible">[Container($PARAM[id]).IsUpdating | $PARAM[busy_isupdating]] + $PARAM[busy_visible]</param>
                 <param name="busy_spinner">$PARAM[busy_spinner]</param>
                 <param name="usewidgetlabel">$PARAM[usewidgetlabel]</param>
@@ -299,7 +302,7 @@
                 <animation effect="fade" start="100" end="0" time="0" condition="[Container($PARAM[id]).IsUpdating | $PARAM[busy_isupdating]] + $PARAM[busy_visible] + ![$PARAM[categorydebounce]]">Conditional</animation>
                 <!-- Allow Widget_Busy's 200 ms delay and 200 ms fade-in to finish before fading out combined content. -->
                 <animation effect="fade" start="100" end="0" time="200" delay="400" reversible="false" condition="[Container($PARAM[id]).IsUpdating | $PARAM[busy_isupdating]] + $PARAM[busy_visible] + $PARAM[categorydebounce]">Conditional</animation>
-                <visible>$PARAM[visible] + [Container($PARAM[id]).IsUpdating | !Integer.IsEqual(Container($PARAM[id]).NumItems,0) | $PARAM[altvisible]]</visible>
+                <visible allowhiddenfocus="$PARAM[allowhiddenfocus]">[![$PARAM[locked]] + $PARAM[visible] + [Container($PARAM[id]).IsUpdating | !Integer.IsEqual(Container($PARAM[id]).NumItems,0) | $PARAM[altvisible]]] | [[$PARAM[locked]] + Control.IsVisible($PARAM[id])]</visible>
 
                 <include content="Widget_OnFocus">
                     <param name="widget_hideartwork">$PARAM[widget_hideartwork]</param>
@@ -1659,6 +1662,8 @@
         <param name="widgettop">widget_items_t</param>
         <param name="widgetheight">widget_items_h</param>
         <param name="widgetspacer">false</param>
+        <param name="locked">false</param>
+        <param name="allowhiddenfocus">false</param>
         <definition>
             <include content="Widget_Content">
                 <param name="id">$PARAM[id]</param>
@@ -1682,6 +1687,8 @@
                 <param name="widgethiddenbutton">$PARAM[widgethiddenbutton]</param>
                 <param name="visible">$PARAM[visible]</param>
                 <param name="altvisible">$PARAM[altvisible]</param>
+                <param name="locked">$PARAM[locked]</param>
+                <param name="allowhiddenfocus">$PARAM[allowhiddenfocus]</param>
                 <param name="detailed">$PARAM[detailed]</param>
                 <param name="busy_isupdating">$PARAM[busy_isupdating]</param>
                 <param name="busy_spinner">$PARAM[busy_spinner]</param>
@@ -1699,7 +1706,7 @@
             </include>
             <include content="Widget_Row_Spacer" condition="$PARAM[widgetspacer]">
                 <param name="id">$PARAM[id]</param>
-                <param name="visible">$PARAM[visible] + [Container($PARAM[id]).IsUpdating | !Integer.IsEqual(Container($PARAM[id]).NumItems,0) | $PARAM[altvisible]]</param>
+                <param name="visible">[![$PARAM[locked]] + $PARAM[visible] + [Container($PARAM[id]).IsUpdating | !Integer.IsEqual(Container($PARAM[id]).NumItems,0) | $PARAM[altvisible]]] | [[$PARAM[locked]] + Control.IsVisible($PARAM[id])]</param>
             </include>
         </definition>
     </include>
@@ -1737,6 +1744,10 @@
                 <param name="include">$PARAM[include]</param>
                 <param name="visible">$PARAM[visible]</param>
                 <param name="altvisible">$PARAM[altvisible]</param>
+                <!-- While the hub widgets have focus, the focused row and the rows above it are locked so they cannot push the focused row off screen -->
+                <param name="locked">ControlGroup(602).HasFocus() + !Integer.IsLess(Window.Property(TMDbHelper.WidgetContainer),$PARAM[id])</param>
+                <!-- Kodi only checks a hidden list for a new content path when it allows hidden focus -->
+                <param name="allowhiddenfocus">!ControlGroup(602).HasFocus()</param>
                 <param name="detailed">$PARAM[detailed]</param>
                 <param name="busy_isupdating">$PARAM[busy_isupdating]</param>
                 <param name="busy_spinner">$PARAM[busy_spinner]</param>
@@ -1775,6 +1786,8 @@
         <param name="basegroupid">51</param>
         <param name="backid">5000</param>
         <param name="include_movement">true</param>
+        <param name="locked">false</param>
+        <param name="allowhiddenfocus">false</param>
         <definition>
             <include content="_Widget_Row">
                 <param name="id">$PARAM[baseid]$PARAM[id]</param>
@@ -1795,6 +1808,8 @@
                 <param name="widgethiddenbutton">$PARAM[widgethiddenbutton]</param>
                 <param name="visible">$PARAM[visible]</param>
                 <param name="altvisible">$PARAM[altvisible]</param>
+                <param name="locked">$PARAM[locked]</param>
+                <param name="allowhiddenfocus">$PARAM[allowhiddenfocus]</param>
                 <param name="detailed">$PARAM[detailed]</param>
                 <param name="busy_isupdating">$PARAM[busy_isupdating]</param>
                 <param name="busy_visible">$PARAM[busy_visible]</param>
@@ -1819,21 +1834,16 @@
         </definition>
     </include>
 
-    <include name="_Widget_NoResults">
+    <!-- Holds the space of a locked hub row that ends up empty, as Kodi cannot focus or scroll correctly around an empty list. The row hides once it unlocks -->
+    <include name="Widget_NoResults">
         <content>
             <item>
                 <label>$LOCALIZE[31046]</label>
                 <property name="override_square">fallback/no-results-square.png</property>
                 <property name="override_poster">fallback/no-results-poster.png</property>
                 <property name="override_landscape">fallback/no-results-landscape.png</property>
-                <visible>Integer.IsEqual(Container($PARAM[id]).NumItems,0) | [Integer.IsEqual(Container($PARAM[id]).NumItems,1) + String.IsEqual(Container($PARAM[id]).ListItemAbsolute(0).Label,$LOCALIZE[31046])]</visible>
+                <visible>[Integer.IsEqual(Container($PARAM[id]).NumItems,0) | [Integer.IsEqual(Container($PARAM[id]).NumItems,1) + String.IsEqual(Container($PARAM[id]).ListItemAbsolute(0).Label,$LOCALIZE[31046])]] + ControlGroup(602).HasFocus() + !Integer.IsLess(Window.Property(TMDbHelper.WidgetContainer),$PARAM[id])</visible>
             </item>
         </content>
-    </include>
-
-    <include name="Widget_NoResults">
-        <include content="_Widget_NoResults" condition="!Skin.HasSetting(Widgets.DisableNoResultsItem)">
-            <param name="id">$PARAM[id]</param>
-        </include>
     </include>
 </includes>
