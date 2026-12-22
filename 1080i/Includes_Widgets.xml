@@ -245,6 +245,7 @@
         <!-- A locked row keeps its current visibility, so the rows below it hold their position -->
         <param name="locked">false</param>
         <param name="allowhiddenfocus">false</param>
+        <param name="skipnoresults">false</param>
         <definition>
             <include content="$PARAM[labelinclude]">
                 <param name="groupid">$PARAM[groupid]</param>
@@ -308,6 +309,8 @@
                     <param name="widget_hideartwork">$PARAM[widget_hideartwork]</param>
                     <param name="widget_showoverlay">$PARAM[widget_showoverlay]</param>
                 </include>
+                <!-- An empty row is only reached by moving up, so keep going and it hides once focus is above it. Keep last so the focus actions of the row do not override those of the control focus moves to -->
+                <onfocus condition="$PARAM[skipnoresults] + !Container($PARAM[id]).IsUpdating + Integer.IsEqual(Container($PARAM[id]).NumItems,1) + String.IsEqual(Container($PARAM[id]).ListItemAbsolute(0).Label,$LOCALIZE[31046])">Action(Up)</onfocus>
 
                 <include content="Animation_Widget_FadeOut" condition="$PARAM[widgetfade_include]">
                     <param name="condition">!Control.HasFocus($PARAM[id]) + !Control.HasFocus($PARAM[categoryid]) + !Integer.IsEqual(Window.Property(TMDBHelper.WidgetContainer),$PARAM[id]) + ![$PARAM[widgetfade_disable]]</param>
@@ -1664,6 +1667,7 @@
         <param name="widgetspacer">false</param>
         <param name="locked">false</param>
         <param name="allowhiddenfocus">false</param>
+        <param name="skipnoresults">false</param>
         <definition>
             <include content="Widget_Content">
                 <param name="id">$PARAM[id]</param>
@@ -1689,6 +1693,7 @@
                 <param name="altvisible">$PARAM[altvisible]</param>
                 <param name="locked">$PARAM[locked]</param>
                 <param name="allowhiddenfocus">$PARAM[allowhiddenfocus]</param>
+                <param name="skipnoresults">$PARAM[skipnoresults]</param>
                 <param name="detailed">$PARAM[detailed]</param>
                 <param name="busy_isupdating">$PARAM[busy_isupdating]</param>
                 <param name="busy_spinner">$PARAM[busy_spinner]</param>
@@ -1748,6 +1753,7 @@
                 <param name="locked">ControlGroup(602).HasFocus() + !Integer.IsLess(Window.Property(TMDbHelper.WidgetContainer),$PARAM[id])</param>
                 <!-- Kodi only checks a hidden list for a new content path when it allows hidden focus -->
                 <param name="allowhiddenfocus">!ControlGroup(602).HasFocus()</param>
+                <param name="skipnoresults">true</param>
                 <param name="detailed">$PARAM[detailed]</param>
                 <param name="busy_isupdating">$PARAM[busy_isupdating]</param>
                 <param name="busy_spinner">$PARAM[busy_spinner]</param>
