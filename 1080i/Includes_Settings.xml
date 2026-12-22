@@ -635,7 +635,17 @@
                 <ondown condition="Integer.IsEqual($PARAM[id],$PARAM[ondown])">ActivateWindow(1180)</ondown>
                 <onright>SetProperty(Bumper.Direction,Right,Home)</onright>
                 <onright>ActivateWindow(1180)</onright>
-                <content limit="10" browse="never">plugin://plugin.video.themoviedb.helper?info=sync_watchedon&amp;type=both&amp;month=$PARAM[month]&amp;year=$PARAM[year]&amp;nextpage=false</content>
+                <include content="Object_ContentDynamic" condition="$EXP[Exp_Settings_JellyConHistory]">
+                    <param name="limit">10</param>
+                    <param name="browse">never</param>
+                    <!-- item_type completes Jellyfin's encoded filter. JellyCon uses media_type to set Kodi's content type. -->
+                    <param name="content">$VAR[Path_Settings_JellyConWatched,,$PARAM[item_type]&amp;media_type=$PARAM[media_type]]</param>
+                </include>
+                <include content="Object_ContentDynamic" condition="!$EXP[Exp_Settings_JellyConHistory]">
+                    <param name="limit">10</param>
+                    <param name="browse">never</param>
+                    <param name="content">plugin://plugin.video.themoviedb.helper?info=sync_watchedon&amp;type=both&amp;month=$PARAM[month]&amp;year=$PARAM[year]&amp;nextpage=false</param>
+                </include>
                 <onclick>Action(Info)</onclick>
                 <top>-20</top>
                 <left>-60</left>
