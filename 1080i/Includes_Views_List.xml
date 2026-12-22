@@ -65,7 +65,7 @@
             <control type="group">
                 <visible>$PARAM[visible] + !Integer.IsEqual(Container.NumItems,0)</visible>
                 <visible>!Window.IsVisible(DialogMusicInfo.xml)</visible>
-                <!-- The delay holds the cover under the dialog's own until that one starts to slide, so there is no gap at the swap -->
+                <!-- The delay holds the artwork under the dialog's own until that one starts to slide, so there is no gap at the swap. The shadow and backing swap at once so they never double up -->
                 <animation effect="fade" start="100" end="0" delay="200" time="1" reversible="false" condition="Window.IsVisible(DialogMusicInfo.xml)">Hidden</animation>
                 <include>Dimension_Info</include>
                 <control type="group">
@@ -76,7 +76,9 @@
                     <include content="Animation_Zoom_Out">
                         <param name="type">Hidden</param>
                     </include>
-                    <include>View_Media_Square</include>
+                    <include content="View_Media_Square">
+                        <param name="frame_visible">![Window.IsVisible(DialogMusicInfo.xml) + $EXP[Exp_InfoDialogs_CoverInPlace]]</param>
+                    </include>
                 </control>
             </control>
         </definition>
@@ -179,7 +181,7 @@
         <control type="group">
             <visible>$EXP[Exp_View_549] + !Integer.IsEqual(Container.NumItems,0)</visible>
             <visible>!$EXP[Exp_InfoDialogs]</visible>
-            <!-- The delay holds the poster under the dialog's own while that one loads, so there is no gap at the swap -->
+            <!-- The delay holds the artwork under the dialog's own while that one loads, so there is no gap at the swap. The shadow and backing swap at once so they never double up -->
             <animation effect="fade" start="100" end="0" delay="200" time="1" reversible="false" condition="$EXP[Exp_InfoDialogs]">Hidden</animation>
             <top>view_pad</top>
             <include>Dimension_Info</include>
@@ -190,23 +192,28 @@
                 <include content="Object_BigPoster">
                     <param name="icon">$VAR[Image_Poster]</param>
                     <param name="diffuse">diffuse/poster_w570_h820.png</param>
+                    <param name="posterback_visible">![$EXP[Exp_InfoDialogs] + $EXP[Exp_InfoDialogs_PosterInPlace]]</param>
                 </include>
             </control>
         </control>
     </include>
 
     <include name="View_Media_Frame">
-        <control type="group">
-            <height>570</height>
-            <width>$PARAM[width]</width>
-            <bottom>0</bottom>
-            <right>0</right>
-            <control type="image">
-                <include>Texture_Shadow_40</include>
-                <texture colordiffuse="main_fg_12" border="20">common/box.png</texture>
+        <param name="frame_visible">true</param>
+        <definition>
+            <control type="group">
+                <height>570</height>
+                <width>$PARAM[width]</width>
+                <bottom>0</bottom>
+                <right>0</right>
+                <control type="image">
+                    <include>Texture_Shadow_40</include>
+                    <texture colordiffuse="main_fg_12" border="20">common/box.png</texture>
+                    <visible>$PARAM[frame_visible]</visible>
+                </control>
+                <nested />
             </control>
-            <nested />
-        </control>
+        </definition>
     </include>
 
     <include name="View_Media_Artwork">
@@ -214,9 +221,11 @@
         <param name="main_artwork">Art(poster)</param>
         <param name="filmstrip_axis">Horizontal</param>
         <param name="poster">false</param>
+        <param name="frame_visible">true</param>
         <definition>
             <include content="View_Media_Frame">
                 <param name="width">$PARAM[width]</param>
+                <param name="frame_visible">$PARAM[frame_visible]</param>
                 <include content="Object_Layout_Image_Icon">
                     <param name="diffuse">$PARAM[diffuse]</param>
                     <param name="icon">$PARAM[icon]</param>
@@ -232,11 +241,15 @@
     </include>
 
     <include name="View_Media_Square">
-        <include content="View_Media_Artwork">
-            <param name="width">570</param>
-            <param name="diffuse">diffuse/square_w570_h570.png</param>
-            <param name="icon">$VAR[Image_Square]</param>
-        </include>
+        <param name="frame_visible">true</param>
+        <definition>
+            <include content="View_Media_Artwork">
+                <param name="width">570</param>
+                <param name="diffuse">diffuse/square_w570_h570.png</param>
+                <param name="icon">$VAR[Image_Square]</param>
+                <param name="frame_visible">$PARAM[frame_visible]</param>
+            </include>
+        </definition>
     </include>
 
     <include name="View_Media_Poster">
