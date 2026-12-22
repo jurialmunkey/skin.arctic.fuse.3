@@ -347,12 +347,23 @@
         <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-playtrailer.json,use_rules)</onclick>
     </include>
 
+    <!-- Plays the trailer in Window(Home).Property(PlayTrailer) with the trailer dialog or fullscreen player -->
+    <include name="Action_OpenTrailer_OnClick">
+        <param name="condition">true</param>
+        <definition>
+            <onclick condition="[$PARAM[condition]] + Skin.HasSetting(Trailer.Fullscreen)">PlayMedia($ESCINFO[Window(Home).Property(PlayTrailer)],noresume)</onclick>
+            <onclick condition="[$PARAM[condition]] + !Skin.HasSetting(Trailer.Fullscreen)">ActivateWindow(1123)</onclick>
+        </definition>
+    </include>
+
     <include name="Action_PlayTrailer_OnClick">
         <onclick condition="String.IsEmpty($PARAM[trailer]) + !String.IsEmpty($PARAM[trailer_fallback])">SetProperty(PlayTrailer,$ESCINFO[$PARAM[trailer_fallback]],Home)</onclick>
         <onclick condition="!String.IsEmpty($PARAM[trailer])">SetProperty(PlayTrailer,$ESCINFO[$PARAM[trailer]],Home)</onclick>
         <onclick condition="!String.IsEmpty($PARAM[trailer]) | !String.IsEmpty($PARAM[trailer_fallback])">SetProperty(PlayTrailerTitle,$PARAM[title],Home)</onclick>
         <onclick condition="!String.IsEmpty($PARAM[trailer]) | !String.IsEmpty($PARAM[trailer_fallback])">SetProperty(PlayTrailerItems,$PARAM[items],Home)</onclick>
-        <onclick condition="!String.IsEmpty($PARAM[trailer]) | !String.IsEmpty($PARAM[trailer_fallback])">ActivateWindow(1123)</onclick>
+        <include content="Action_OpenTrailer_OnClick">
+            <param name="condition">!String.IsEmpty($PARAM[trailer]) | !String.IsEmpty($PARAM[trailer_fallback])</param>
+        </include>
     </include>
 
     <include name="Action_Scheme_Onclick_Bright">
