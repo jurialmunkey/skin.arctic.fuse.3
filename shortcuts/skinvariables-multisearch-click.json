@@ -1,0 +1,115 @@
+{
+    "localize": {
+        "plot_heading": "31028"
+    },
+    "infolabels": {
+        "play_action": "Skin.String(HomeSwitcher.home.PlayAction)",
+        "browse_action": "Skin.String(HomeSwitcher.home.BrowseAction)",
+        "label": "ListItem.Label",
+        "year": "ListItem.Year",
+        "plot": "ListItem.Plot",
+        "dbid": "ListItem.DBID",
+        "dbtype": "ListItem.DBType",
+        "folderpath": "ListItem.FolderPath",
+        "item_season": "ListItem.Season",
+        "item_episode": "ListItem.Episode",
+        "poster": "$VAR[Image_Poster]",
+        "landscape": "$VAR[Image_LandscapeOnly]",
+        "clearlogo": "$VAR[Image_Clearlogo]",
+        "tmdb_id": "ListItem.Property(tmdb_id)",
+        "tmdb_type": "ListItem.Property(tmdb_type)",
+        "origin_tmdb_id": "$VAR[Path_InfoParams_TMDbID]",
+        "origin_tmdb_type": "$VAR[Path_InfoParams_TMDbType]",
+        "origin_season": "$VAR[Path_InfoParams_Season]",
+        "origin_episode": "$VAR[Path_InfoParams_Episode]"
+    },
+    "regex": {
+        "label": {"regex": "([\"\\\\])", "value": "\\\\\\1", "input": "{label}"},
+        "plot": {"regex": "([\"\\\\])", "value": "\\\\\\1", "input": "{plot}"},
+        "folderpath": {"regex": "([\"\\\\])", "value": "\\\\\\1", "input": "{folderpath}"},
+        "poster": {"regex": "([\"\\\\])", "value": "\\\\\\1", "input": "{poster}"},
+        "landscape": {"regex": "([\"\\\\])", "value": "\\\\\\1", "input": "{landscape}"},
+        "clearlogo": {"regex": "([\"\\\\])", "value": "\\\\\\1", "input": "{clearlogo}"}
+    },
+    "values": {
+        "action": [
+            {
+                "rules": ["![String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)]"],
+                "value": ""
+            },
+            {
+                "rules": ["{is_folder}==true"],
+                "value": "{browse_action}"
+            },
+            "{play_action}"
+        ],
+        "header": [
+            {
+                "rules": ["!String.IsEmpty(ListItem.Year)"],
+                "value": "{label} ({year})"
+            },
+            "{label}"
+        ],
+        "textbox": [
+            {
+                "rules": ["!String.IsEmpty(ListItem.Plot)"],
+                "value": "[B][COLOR=dialog_fg_90]{plot_heading}[/COLOR][/B][CR]{plot}"
+            },
+            ""
+        ],
+        "path": [
+            {
+                "rules": [
+                    "!String.IsEmpty(ListItem.DBID)",
+                    "[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]"
+                ],
+                "value": "plugin://script.skinvariables/?info=get_dbitem_{dbtype}_details&dbid={dbid}"
+            },
+            "{folderpath}"
+        ],
+        "season": [
+            {
+                "rules": ["[String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]"],
+                "value": "{item_season}"
+            },
+            ""
+        ],
+        "episode": [
+            {
+                "rules": ["String.IsEqual(ListItem.DBType,episode)"],
+                "value": "{item_episode}"
+            },
+            ""
+        ]
+    },
+    "actions": [
+        {
+            "rules": ["{action}==info"],
+            "value": "Action(Info)"
+        },
+        {
+            "rules": ["{action}==context"],
+            "value": "Action(ContextMenu)"
+        },
+        {
+            "rules": ["{action}==plot"],
+            "value": [
+                "SetProperty(path,\"{path}\",1114)",
+                "SetProperty(header,\"{header}\",1114)",
+                "SetProperty(textbox,\"{textbox}\",1114)",
+                "SetProperty(poster,\"{poster}\",1114)",
+                "SetProperty(landscape,\"{landscape}\",1114)",
+                "SetProperty(clearlogo,\"{clearlogo}\",1114)",
+                "SetProperty(tmdb_id,\"{tmdb_id}\",1114)",
+                "SetProperty(tmdb_type,\"{tmdb_type}\",1114)",
+                "SetProperty(season,\"{season}\",1114)",
+                "SetProperty(episode,\"{episode}\",1114)",
+                "SetProperty(origin_tmdb_id,\"{origin_tmdb_id}\",1114)",
+                "SetProperty(origin_tmdb_type,\"{origin_tmdb_type}\",1114)",
+                "SetProperty(origin_season,\"{origin_season}\",1114)",
+                "SetProperty(origin_episode,\"{origin_episode}\",1114)",
+                "ActivateWindow(1114)"
+            ]
+        }
+    ]
+}
