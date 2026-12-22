@@ -1840,16 +1840,19 @@
         </definition>
     </include>
 
-    <!-- Holds the space of a locked hub row that ends up empty, as Kodi cannot focus or scroll correctly around an empty list. The row hides once it unlocks -->
+    <!-- Holds the space of a locked hub row that ends up empty, as Kodi cannot focus or scroll correctly around an empty list. The row hides once it unlocks, unless altvisible keeps it visible -->
     <include name="Widget_NoResults">
-        <content>
-            <item>
-                <label>$LOCALIZE[31046]</label>
-                <property name="override_square">fallback/no-results-square.png</property>
-                <property name="override_poster">fallback/no-results-poster.png</property>
-                <property name="override_landscape">fallback/no-results-landscape.png</property>
-                <visible>[Integer.IsEqual(Container($PARAM[id]).NumItems,0) | [Integer.IsEqual(Container($PARAM[id]).NumItems,1) + String.IsEqual(Container($PARAM[id]).ListItemAbsolute(0).Label,$LOCALIZE[31046])]] + ControlGroup(602).HasFocus() + !Integer.IsLess(Window.Property(TMDbHelper.WidgetContainer),$PARAM[id])</visible>
-            </item>
-        </content>
+        <param name="altvisible">false</param>
+        <definition>
+            <content>
+                <item>
+                    <label>$LOCALIZE[31046]</label>
+                    <property name="override_square">fallback/no-results-square.png</property>
+                    <property name="override_poster">fallback/no-results-poster.png</property>
+                    <property name="override_landscape">fallback/no-results-landscape.png</property>
+                    <visible>[Integer.IsEqual(Container($PARAM[id]).NumItems,0) | [Integer.IsEqual(Container($PARAM[id]).NumItems,1) + String.IsEqual(Container($PARAM[id]).ListItemAbsolute(0).Label,$LOCALIZE[31046])]] + [[ControlGroup(602).HasFocus() + !Integer.IsLess(Window.Property(TMDbHelper.WidgetContainer),$PARAM[id])] | $PARAM[altvisible]]</visible>
+                </item>
+            </content>
+        </definition>
     </include>
 </includes>
