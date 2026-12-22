@@ -12,12 +12,14 @@
     <include name="List_Shelf_Row_Movement">
         <movement>view_shelf_movement</movement>
     </include>
-    <!-- Wider focused layouts (Shelf, Accordion, Card): focus held one slot in, with the list started one item (itemlayout_w) further left
-         so that slot sits offscreen. Kodi misplaces the row for the first frames of a scroll back when the focused item is the first slot -->
+    <!-- 3 Spines: Accordion -->
+    <include name="List_Accordion_Row_Movement">
+        <movement>3</movement>
+    </include>
+    <!-- Wider focused layouts (Shelf, Accordion, Card): focus held in the first slot. Omega has no startmovement to keep focus out of
+         an offscreen slot, so v22 has the inset version -->
     <include name="List_FocusInset">
-        <left>-$PARAM[itemlayout_w]</left>
-        <focusposition>1</focusposition>
-        <startmovement>0</startmovement>
+        <focusposition>0</focusposition>
     </include>
     <!-- 2 Item: Gatefold -->
     <include name="List_Gatefold_Row_Movement">
@@ -570,6 +572,8 @@
                 <param name="focusedlayout_custom">true</param>
                 <param name="focused_itemlayout_include">Layout_Card</param>
                 <param name="artwork">Layout_Accordion_Artwork</param>
+                <!-- Focus walks the three spines at the end of the row -->
+                <param name="movement">List_Accordion_Row_Movement</param>
                 <param name="focused_diffuse">$PARAM[focused_diffuse]</param>
                 <param name="focused_item_w">$PARAM[focused_item_w]</param>
                 <param name="focused_itemlayout_w">$PARAM[focused_itemlayout_w]</param>
@@ -579,8 +583,6 @@
                 <include content="List_FocusInset">
                     <param name="itemlayout_w">view_shelf_itemlayout_w</param>
                 </include>
-                <!-- Focus walks the three spines at the end of the row (Kodi resolves no constants in endmovement) -->
-                <endmovement>3</endmovement>
             </include>
         </definition>
     </include>
@@ -1438,8 +1440,8 @@
             <param name="focused_diffuse">diffuse/landscape_w1059_h570.png</param>
             <param name="focused_item_w">view_accordion_wall_item_w</param>
             <param name="focused_itemlayout_w">view_accordion_wall_itemlayout_w</param>
-            <!-- Focus walks the five spines after the card at the end of the row; kept before the row's own endmovement -->
-            <endmovement>5</endmovement>
+            <!-- Focus walks the five spines after the card at the end of the row; kept before the row's own movement -->
+            <movement>5</movement>
             <nested />
         </include>
     </include>

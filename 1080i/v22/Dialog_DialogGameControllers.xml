@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+    <include name="DialogGameControllers_GameLeaderBoards">
+        <param name="id">3</param>
+        <param name="items" />
+        <param name="header_id">9999</param>
+        <param name="header">$LOCALIZE[35331]$INFO[Window.Property(Leaderboards.GameTitle), - ,]</param>
+        <param name="itemlayout_include">List_Layout_Leaderboards</param>
+        <param name="dialog_size">Dimension_DialogFullMenu</param>
+        <param name="has_button_grouplist">false</param>
+        <param name="visible">true</param>
+        <definition>
+            <include>Part_Dim_Overlay</include>
+            <control type="group">
+                <visible>$PARAM[visible]</visible>
+                <include>$PARAM[dialog_size]</include>
+                <include>Animation_BounceIn_Dialog</include>
+                <include content="Part_Background_Panel">
+                    <param name="dialog_size">$PARAM[dialog_size]</param>
+                </include>
+                <control type="group" id="8000">
+                    <include>Size_Dialog_Pad</include>
+                    <control type="group">
+                        <include condition="$PARAM[has_button_grouplist]">Size_LeftGroup_Main</include>
+                        <include content="Part_HeaderBasic">
+                            <param name="header_id">$PARAM[header_id]</param>
+                            <param name="header">$PARAM[header]</param>
+                            <param name="header_details">$PARAM[header_details]</param>
+                            <param name="id">$PARAM[id]</param>
+                        </include>
+                        <control type="group">
+                            <include>Size_Group_Body</include>
+                            <control type="label">
+                                <centertop>50%</centertop>
+                                <height>40</height>
+                                <align>center</align>
+                                <font>font_main</font>
+                                <textcolor>dialog_fg_70</textcolor>
+                                <label>$INFO[Window.Property(Leaderboards.Status)]</label>
+                                <visible>!String.IsEmpty(Window.Property(Leaderboards.Status))</visible>
+                            </control>
+                            <include content="List_DialogSelect">
+                                <param name="id">$PARAM[id]</param>
+                                <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                                <param name="item_height">128</param>
+                                <pagecontrol>61</pagecontrol>
+                                <onright>61</onright>
+                                <include>Size_Grouplist_Pad</include>
+                                <visible>String.IsEmpty(Window.Property(Leaderboards.Status))</visible>
+                            </include>
+                            <include content="Part_Scrollbar_Max">
+                                <param name="id">61</param>
+                                <param name="inset">false</param>
+                                <onleft>$PARAM[id]</onleft>
+                                <onright>9000</onright>
+                            </include>
+                        </control>
+                    </control>
+                    <include content="Part_Button_Grouplist" condition="$PARAM[has_button_grouplist]">
+                        <param name="onleft">61</param>
+                        <param name="items">$PARAM[items]</param>
+                        <param name="include_extras">$PARAM[include_extras]</param>
+                    </include>
+                    <control type="group">
+                        <right>0</right>
+                        <bottom>0</bottom>
+                        <width>60</width>
+                        <height>60</height>
+                        <visible>String.IsEqual(Window.Property(Leaderboards.Status),$LOCALIZE[35342])</visible>
+                        <include content="Furniture_Busy_Spinner">
+                            <param name="spinspinner">true</param>
+                        </include>
+                    </control>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <include name="DialogGameControllers_GameLeaderBoardEntries">
+        <include content="DialogGameControllers_GameLeaderBoards">
+            <param name="header">$INFO[Window.Property(Leaderboards.Title)]</param>
+            <param name="itemlayout_include">List_Layout_LeaderboardEntries</param>
+            <param name="dialog_size">Dimension_DialogWideMenu</param>
+        </include>
+    </include>
+
+    <include name="DialogGameControllers_GameAchievements">
+        <include content="DialogGameControllers_GameLeaderBoards">
+            <param name="header">$VAR[Label_GameAchievements_Header]</param>
+            <param name="header_details">$INFO[Window.Property(Achievements.Progress),  •  ,]$INFO[Window.Property(Achievements.Beaten),  •  ,]</param>
+            <param name="itemlayout_include">List_Layout_GameAchievements</param>
+            <param name="has_button_grouplist">true</param>
+            <param name="items">DialogGameControllers_GameAchievements_Items</param>
+            <param name="visible">RetroPlayer.AchievementsLoggedIn</param>
+        </include>
+        <include>DialogGameControllers_GameAchievements_QRCode</include>
+    </include>
+
+    <include name="DialogGameControllers_GameAchievements_Items">
+        <definition>
+            <include content="Button_Dialog">
+                <param name="id">108345</param>
+                <param name="groupid">108445</param>
+                <param name="icon">special://skin/extras/icons/boxes-stacked.png</param>
+                <label>$INFO[Window.Property(Achievements.SetTitle)]</label>
+                <visible>!String.IsEmpty(Window.Property(Achievements.HasSets))</visible>
+            </include>
+            <include content="Button_Dialog">
+                <param name="id">108346</param>
+                <param name="groupid">108446</param>
+                <param name="control">radiobutton</param>
+                <param name="istext">true</param>
+                <param name="label">$LOCALIZE[305]</param>
+                <selected>!String.IsEmpty(Window.Property(Achievements.SetEnabled))</selected>
+                <visible>!String.IsEmpty(Window.Property(Achievements.SetToggleable))</visible>
+            </include>
+            <include content="Button_Dialog">
+                <param name="id">108333</param>
+                <param name="groupid">108433</param>
+                <param name="icon">special://skin/extras/icons/trophy.png</param>
+                <label>$LOCALIZE[35331]</label>
+                <onclick>ActivateWindow(gameleaderboards)</onclick>
+            </include>
+            <include content="Button_Dialog">
+                <param name="id">108331</param>
+                <param name="groupid">108431</param>
+                <param name="control">radiobutton</param>
+                <param name="istext">true</param>
+                <param name="label">$LOCALIZE[35303]</param>
+                <selected>System.GetBool(gamesachievements.encore)</selected>
+            </include>
+            <include content="Button_Dialog">
+                <param name="id">108332</param>
+                <param name="groupid">108432</param>
+                <param name="control">radiobutton</param>
+                <param name="istext">true</param>
+                <param name="label">$LOCALIZE[35365]</param>
+                <selected>System.GetBool(gamesachievements.challengeindicator)</selected>
+            </include>
+            <include content="Button_Dialog">
+                <param name="id">108340</param>
+                <param name="groupid">108440</param>
+                <param name="control">radiobutton</param>
+                <param name="istext">true</param>
+                <param name="label">$LOCALIZE[35700]</param>
+                <selected>System.GetBool(gamesachievements.hardcore)</selected>
+            </include>
+            <include content="Button_Dialog">
+                <param name="id">9010</param>
+                <param name="groupid">9110</param>
+                <param name="icon">special://skin/extras/icons/circle-question.png</param>
+                <label>$LOCALIZE[10043]</label>
+                <onclick>RunScript(script.skinvariables,run_dialog=ok,heading=$LOCALIZE[10043],message=[B][COLOR=dialog_fg_90]$LOCALIZE[35365][/COLOR][/B][CR]$LOCALIZE[35366][CR][CR][B][COLOR=dialog_fg_90]$LOCALIZE[35303][/COLOR][/B][CR]$LOCALIZE[35304][CR][CR][B][COLOR=dialog_fg_90]$LOCALIZE[35700][/COLOR][/B][CR]$LOCALIZE[35302])</onclick>
+            </include>
+        </definition>
+
+    </include>
+
+    <include name="DialogGameControllers_GameAchievements_QRCode">
+        <control type="group">
+            <visible>!RetroPlayer.AchievementsLoggedIn</visible>
+            <include>Dimension_DialogConfirm</include>
+            <include>Animation_BounceIn_Dialog</include>
+            <include content="Part_Background_Panel">
+                <param name="dialog_size">Dimension_DialogConfirm</param>
+                <param name="topline">false</param>
+            </include>
+
+            <!-- Content -->
+            <control type="group">
+                <include>Size_Dialog_Pad</include>
+
+                <!-- Left -->
+                <control type="group">
+                    <include>Size_LeftGroup_Main</include>
+                    <control type="group">
+                        <include>Size_Group_Head</include>
+                        <include content="Part_HeadText">
+                            <param name="id">9998</param>
+                            <param name="label">$LOCALIZE[35287]</param>
+                        </include>
+                        <include>Part_Line</include>
+                        <include>Part_CloseButton</include>
+                    </control>
+                    <control type="group">
+                        <include>Size_Group_Body</include>
+                        <control type="group">
+                            <include>Size_Dialog_Pad</include>
+                            <control type="image">
+                                <width>320</width>
+                                <height>320</height>
+                                <aspectratio>keep</aspectratio>
+                                <texture diffuse="diffuse/square_w320_h320.png">special://xbmc/media/qr/games/retroachievements.png</texture>
+                            </control>
+                            <control type="textbox">
+                                <left>360</left>
+                                <font>font_main_plot</font>
+                                <textcolor>dialog_fg_70</textcolor>
+                                <label>$LOCALIZE[35367][CR][CR]$LOCALIZE[35368]</label>
+                            </control>
+                        </control>
+                    </control>
+                </control>
+
+                <!-- Right -->
+                <include content="Part_Button_Grouplist">
+                    <param name="onleft">61</param>
+                    <param name="items">DialogGameControllers_GameAchievements_QRCode_Items</param>
+                </include>
+
+            </control>
+        </control>
+    </include>
+
+    <include name="DialogGameControllers_GameAchievements_QRCode_Items">
+        <definition>
+            <include content="Button_Dialog">
+                <param name="id">9001</param>
+                <param name="groupid">9101</param>
+                <param name="icon">special://skin/extras/icons/circle-check.png</param>
+                <label>$LOCALIZE[186]</label>
+                <onclick>Close</onclick>
+            </include>
+        </definition>
+    </include>
+
+    <include name="DialogGameControllers_GameIndicators_Notification">
+        <param name="minilabel">RetroPlayer Achievements</param>
+        <param name="mainlabel">$INFO[RetroPlayer.AchievementsChallengeTitle]</param>
+        <param name="visible">!String.IsEmpty(RetroPlayer.AchievementsChallengeTitle)</param>
+        <param name="icon">$INFO[RetroPlayer.AchievementsChallengeBadge]</param>
+        <param name="slide_1_condition">false</param>
+        <param name="slide_2_condition">false</param>
+        <param name="slide_3_condition">false</param>
+        <param name="slide_4_condition">false</param>
+        <param name="hasprogress">false</param>
+        <definition>
+            <control type="group">
+                <visible>$PARAM[visible]</visible>
+
+                <animation effect="slide" end="0,-80" time="300" tween="sine" easing="inout" condition="Window.IsVisible(DialogNotification.xml)">Conditional</animation>
+
+                <animation effect="slide" end="0,-80" time="300" tween="sine" easing="inout" condition="$PARAM[slide_1_condition]">Conditional</animation>
+
+                <animation effect="slide" end="0,-80" time="300" tween="sine" easing="inout" condition="$PARAM[slide_2_condition]">Conditional</animation>
+
+                <animation effect="slide" end="0,-80" time="300" tween="sine" easing="inout" condition="$PARAM[slide_3_condition]">Conditional</animation>
+
+                <animation effect="slide" end="0,-80" time="300" tween="sine" easing="inout" condition="$PARAM[slide_4_condition]">Conditional</animation>
+
+                <include content="Furniture_Busy_Main">
+                    <param name="minilabel">$PARAM[minilabel]</param>
+                    <param name="mainlabel">$PARAM[mainlabel]</param>
+                    <param name="visible_condition">$PARAM[visible]</param>
+                    <param name="windowopen_condition">$PARAM[visible]</param>
+                </include>
+
+                <include content="Furniture_ItemIcon">
+                    <param name="icon">$PARAM[icon]</param>
+                    <param name="background">true</param>
+                    <param name="icon_colordiffuse">white</param>
+                    <param name="bordersize">2</param>
+                    <param name="flipped">true</param>
+                    <param name="right">15</param>
+                    <param name="visible">true</param>
+                    <param name="size">50</param>
+                </include>
+
+                <include content="Object_Control" condition="$PARAM[hasprogress]">
+                    <param name="control">group</param>
+                    <width>50</width>
+                    <height>50</height>
+                    <right>15</right>
+                    <centertop>50%</centertop>
+                    <control type="group">
+                        <centerleft>50%</centerleft>
+                        <centertop>50%</centertop>
+                        <width>100</width>
+                        <height>100</height>
+                        <include content="Texture_Progress_Circle">
+                            <param name="progress">$PARAM[progress]</param>
+                        </include>
+                    </control>
+                </include>
+
+            </control>
+        </definition>
+    </include>
+
+    <!-- A Kodi without numbered attempts answers each place with the first one, so a
+         place that repeats the one before isn't shown again -->
+    <expression name="DialogGameControllers_GameIndicators_Challenge2_Expression">!String.IsEmpty(RetroPlayer.AchievementsChallengeTitle(2)) + ![String.IsEqual(RetroPlayer.AchievementsChallengeTitle(2),RetroPlayer.AchievementsChallengeTitle) + String.IsEqual(RetroPlayer.AchievementsChallengeBadge(2),RetroPlayer.AchievementsChallengeBadge)]</expression>
+    <expression name="DialogGameControllers_GameIndicators_Challenge3_Expression">!String.IsEmpty(RetroPlayer.AchievementsChallengeTitle(3)) + ![String.IsEqual(RetroPlayer.AchievementsChallengeTitle(3),RetroPlayer.AchievementsChallengeTitle(2)) + String.IsEqual(RetroPlayer.AchievementsChallengeBadge(3),RetroPlayer.AchievementsChallengeBadge(2))]</expression>
+
+    <!-- The title of the leaderboard being tracked needs Kodi 23. v23 has it -->
+    <variable name="DialogGameControllers_GameIndicators_Leaderboard_Label">
+        <value>$LOCALIZE[35331]</value>
+    </variable>
+
+    <include name="DialogGameControllers_GameIndicators">
+        <include content="DialogGameControllers_GameIndicators_Notification">
+            <param name="minilabel">$LOCALIZE[15312]</param>
+            <param name="mainlabel">$INFO[RetroPlayer.AchievementsChallengeTitle]</param>
+            <param name="visible">!String.IsEmpty(RetroPlayer.AchievementsChallengeTitle)</param>
+            <param name="icon">$INFO[RetroPlayer.AchievementsChallengeBadge]</param>
+        </include>
+        <include content="DialogGameControllers_GameIndicators_Notification">
+            <param name="minilabel">$LOCALIZE[15312]</param>
+            <param name="mainlabel">$INFO[RetroPlayer.AchievementsChallengeTitle(2)]</param>
+            <param name="visible">$EXP[DialogGameControllers_GameIndicators_Challenge2_Expression]</param>
+            <param name="icon">$INFO[RetroPlayer.AchievementsChallengeBadge(2)]</param>
+            <param name="slide_1_condition">!String.IsEmpty(RetroPlayer.AchievementsChallengeTitle)</param>
+        </include>
+        <include content="DialogGameControllers_GameIndicators_Notification">
+            <param name="minilabel">$LOCALIZE[15312]</param>
+            <param name="mainlabel">$INFO[RetroPlayer.AchievementsChallengeTitle(3)]</param>
+            <param name="visible">$EXP[DialogGameControllers_GameIndicators_Challenge3_Expression]</param>
+            <param name="icon">$INFO[RetroPlayer.AchievementsChallengeBadge(3)]</param>
+            <param name="slide_1_condition">!String.IsEmpty(RetroPlayer.AchievementsChallengeTitle)</param>
+            <param name="slide_2_condition">$EXP[DialogGameControllers_GameIndicators_Challenge2_Expression]</param>
+        </include>
+        <include content="DialogGameControllers_GameIndicators_Notification">
+            <param name="minilabel">$INFO[RetroPlayer.AchievementsIndicatorProgress]</param>
+            <param name="mainlabel">$INFO[RetroPlayer.AchievementsIndicatorTitle]</param>
+            <param name="visible">!String.IsEmpty(RetroPlayer.AchievementsIndicatorTitle)</param>
+            <param name="icon">$INFO[RetroPlayer.AchievementsIndicatorBadge]</param>
+            <param name="progress">RetroPlayer.AchievementsIndicatorPercent</param>
+            <param name="hasprogress">true</param>
+            <param name="slide_1_condition">!String.IsEmpty(RetroPlayer.AchievementsChallengeTitle)</param>
+            <param name="slide_2_condition">$EXP[DialogGameControllers_GameIndicators_Challenge2_Expression]</param>
+            <param name="slide_3_condition">$EXP[DialogGameControllers_GameIndicators_Challenge3_Expression]</param>
+        </include>
+        <include content="DialogGameControllers_GameIndicators_Notification">
+            <param name="minilabel">$VAR[DialogGameControllers_GameIndicators_Leaderboard_Label]</param>
+            <param name="mainlabel">$INFO[RetroPlayer.LeaderboardTracker]</param>
+            <param name="visible">!String.IsEmpty(RetroPlayer.LeaderboardTracker)</param>
+            <param name="icon">$INFO[Player.Icon]</param>
+            <param name="slide_1_condition">!String.IsEmpty(RetroPlayer.AchievementsChallengeTitle)</param>
+            <param name="slide_2_condition">!String.IsEmpty(RetroPlayer.AchievementsIndicatorTitle)</param>
+            <param name="slide_3_condition">$EXP[DialogGameControllers_GameIndicators_Challenge2_Expression]</param>
+            <param name="slide_4_condition">$EXP[DialogGameControllers_GameIndicators_Challenge3_Expression]</param>
+        </include>
+    </include>
+
+    <!-- Kodi fills the menu (3) from the items below and the disc list (108321)
+         from the game's discs, and shows one at a time -->
+    <include name="DialogGameControllers_GameDiscManager">
+        <include>Part_Dim_Overlay</include>
+        <control type="group">
+            <include>Animation_BounceIn_Dialog</include>
+            <control type="group">
+                <include>Dimension_DialogWideMenu</include>
+                <include content="Part_Background_Panel">
+                    <param name="dialog_size">Dimension_DialogWideMenu</param>
+                    <param name="topline">false</param>
+                    <param name="subline">false</param>
+                </include>
+            </control>
+            <control type="group">
+                <include>Dimension_DialogWideMenu</include>
+                <control type="group">
+                    <include>Size_Dialog_Pad</include>
+                    <control type="group">
+                        <include>Size_Group_Head</include>
+                        <include content="Part_HeadText">
+                            <param name="label">$LOCALIZE[35272]</param>
+                        </include>
+                        <include>Part_CloseButton</include>
+                    </control>
+                    <control type="group">
+                        <include>Size_Group_Body</include>
+                        <control type="group">
+                            <visible>String.IsEqual(Window.Property(GameDiscManager.ShowMenu),true)</visible>
+                            <include content="List_Dialog">
+                                <param name="id">3</param>
+                                <param name="item_height">128</param>
+                                <param name="itemlayout_include">List_Layout_Dialog_GameDiscs</param>
+                                <param name="detailed">true</param>
+                                <include>Size_Grouplist_Pad</include>
+                                <content>
+                                    <item id="108323">
+                                        <label>$LOCALIZE[35273]</label>
+                                        <label2>$LOCALIZE[35274]</label2>
+                                        <icon>special://skin/extras/icons/compact-disc.png</icon>
+                                        <property name="EnableOnEject">true</property>
+                                    </item>
+                                    <item id="108324">
+                                        <label>$LOCALIZE[35275]</label>
+                                        <icon>special://skin/extras/icons/eject.png</icon>
+                                    </item>
+                                    <item id="108325">
+                                        <label>$LOCALIZE[15019]</label>
+                                        <icon>special://skin/extras/icons/circle-plus.png</icon>
+                                        <property name="EnableOnEject">true</property>
+                                    </item>
+                                    <item id="108326">
+                                        <label>$LOCALIZE[117]</label>
+                                        <icon>special://skin/extras/icons/circle-xmark.png</icon>
+                                        <property name="EnableOnEject">true</property>
+                                    </item>
+                                    <item id="108327">
+                                        <label>$LOCALIZE[35277]</label>
+                                        <icon>special://skin/extras/icons/circle-play.png</icon>
+                                    </item>
+                                </content>
+                            </include>
+                        </control>
+                        <control type="group">
+                            <visible>String.IsEqual(Window.Property(GameDiscManager.ShowDiscList),true)</visible>
+                            <include content="List_Dialog">
+                                <param name="id">108321</param>
+                                <param name="item_height">128</param>
+                                <param name="itemlayout_include">List_Layout_Dialog_GameDiscs</param>
+                                <param name="detailed">true</param>
+                                <include>Size_Grouplist_Pad</include>
+                            </include>
+                        </control>
+                    </control>
+                </control>
+            </control>
+        </control>
+    </include>
+
+    <include name="DialogGameControllers_GameCheats">
+        <include content="Object_Hidden_Button">
+            <param name="control">label</param>
+            <param name="id">1083898</param>
+        </include>
+        <include content="Object_Hidden_Button">
+            <param name="control">label</param>
+            <param name="id">1083902</param>
+        </include>
+        <include content="Settings_Button">
+            <param name="id">1083903</param>
+            <param name="control">button</param>
+            <param name="dialog">true</param>
+            <description>Default Setting Button</description>
+        </include>
+        <include content="Settings_Button">
+            <param name="id">1083904</param>
+            <param name="control">radiobutton</param>
+            <param name="dialog">true</param>
+            <description>Default Setting Button</description>
+        </include>
+        <include>Part_Dim_Overlay</include>
+        <include content="DialogSettings_Main">
+            <param name="items">DialogGameControllers_GameCheats_Items</param>
+            <param name="visible">true</param>
+            <param name="grouplist_id">1083901</param>
+            <param name="header_id">1083900</param>
+            <param name="has_itemline">true</param>
+            <param name="itemline_label">$INFO[Control.GetLabel(1083898)]$INFO[Control.GetLabel(1083902),  •  ,]$INFO[Container(1083901).NumItems, (, $LOCALIZE[31178])]</param>
+        </include>
+    </include>
+
+    <include name="DialogGameControllers_GameCheats_Items">
+        <definition>
+            <include content="Button_Dialog">
+                <param name="id">1083907</param>
+                <param name="groupid">1084907</param>
+                <param name="icon">special://skin/extras/icons/boxes-stacked.png</param>
+            </include>
+            <include content="Button_Dialog">
+                <param name="id">1083905</param>
+                <param name="groupid">1084905</param>
+                <param name="icon">special://skin/extras/icons/circle-xmark.png</param>
+            </include>
+        </definition>
+    </include>
+
+</includes>

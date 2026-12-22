@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+    <include name="List_Layout_Dialog_GameDiscs">
+        <param name="selected">false</param>
+        <param name="detailed">false</param>
+        <definition>
+            <include content="List_Layout_Dialog_DetailedCheckmark">
+                <param name="detailed">$PARAM[detailed]</param>
+                <param name="selected">$PARAM[selected]</param>
+                <param name="misc">$PARAM[misc]</param>
+                <param name="item_h">$PARAM[item_h]</param>
+                <param name="fallback">special://skin/extras/icons/floppy-disk.png</param>
+                <param name="icon">$INFO[ListItem.Icon]</param>
+                <param name="is_defaulticon">[String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</param>
+                <param name="label">$INFO[ListItem.Label]</param>
+                <param name="label2">$INFO[ListItem.Label2]</param>
+                <param name="label2_visible">!String.IsEmpty(ListItem.Label2)</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="List_Layout_Leaderboards">
+        <param name="selected">false</param>
+        <param name="detailed">false</param>
+        <definition>
+            <include condition="$PARAM[selected]">Part_List_Highlight</include>
+            <control type="group">
+                <left>40</left>
+                <right>40</right>
+                <control type="group">
+                    <include content="List_Layout_Dialog_Labels">
+                        <param name="label">$INFO[ListItem.Property(TopScore)]</param>
+                        <param name="label2">$INFO[ListItem.Property(Format)]</param>
+                        <param name="label2_visible">true</param>
+                        <param name="fallback">10006</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="align">left</param>
+                    </include>
+                    <include content="List_Layout_Dialog_FourLabels">
+                        <param name="item_h">200</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="label4">$INFO[ListItem.Property(TotalEntries)]</param>
+                        <param name="label3">$INFO[ListItem.Property(PlayerStanding)]$INFO[ListItem.Property(PlayerScore), · ,]</param>
+                    </include>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <include name="List_Layout_LeaderboardEntries">
+        <param name="selected">false</param>
+        <param name="detailed">false</param>
+        <definition>
+            <include condition="$PARAM[selected]">Part_List_Highlight</include>
+            <control type="group">
+                <left>40</left>
+                <right>40</right>
+                <control type="group">
+                    <height>60</height>
+                    <width>60</width>
+                    <left>-20</left>
+                    <centertop>50%</centertop>
+                    <control type="image">
+                        <texture colordiffuse="$VAR[Color_Medals]">special://skin/extras/icons/trophy.png</texture>
+                        <bordersize>-10</bordersize>
+                        <visible>!String.IsEmpty(ListItem.Property(medal))</visible>
+                    </control>
+                    <control type="label">
+                        <include condition="$PARAM[selected]">Color_SelectedText</include>
+                        <textcolor>dialog_fg_70</textcolor>
+                        <selectedcolor>dialog_fg_70</selectedcolor>
+                        <disabledcolor>dialog_fg_30</disabledcolor>
+                        <font>font_main_bold</font>
+                        <label>$INFO[ListItem.Property(RankLabel)]</label>
+                        <align>center</align>
+                        <aligny>center</aligny>
+                        <visible>String.IsEmpty(ListItem.Property(medal))</visible>
+                    </control>
+                </control>
+                <control type="group">
+                    <left>60</left>
+                    <include content="Part_List_Icon">
+                        <param name="item_h">$PARAM[item_h]</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="fallback">DefaultUser.png</param>
+                    </include>
+                    <include content="List_Layout_Dialog_FourLabels">
+                        <param name="item_h">$PARAM[item_h]</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="label4">$INFO[ListItem.Property(Date)]</param>
+                        <param name="label3">$INFO[ListItem.Property(DateRelative)]</param>
+                    </include>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <variable name="GameAchievement_Attempting_Label">
+        <value condition="!String.IsEmpty(ListItem.Property(achievement.attempting))">$LOCALIZE[35718]</value>
+    </variable>
+
+    <variable name="GameAchievement_Missable_Label">
+        <value condition="!String.IsEmpty(ListItem.Property(achievement.missable))">$LOCALIZE[35710]</value>
+    </variable>
+
+    <include name="List_Layout_GameAchievements">
+        <param name="selected">false</param>
+        <param name="detailed">false</param>
+        <definition>
+            <control type="group">
+                <include condition="$PARAM[selected]">Part_List_Highlight</include>
+            </control>
+            <include content="Object_ProgressBar">
+                <param name="info">ListItem.Property(achievement.measuredpercent)</param>
+                <param name="percent">ListItem.Property(achievement.measuredpercent)</param>
+                <param name="menu">true</param>
+                <param name="background">common/menu.png</param>
+                <param name="border">40,0,40,0</param>
+                <visible>Integer.IsGreater(ListItem.Property(achievement.measuredpercent),1)</visible>
+                <visible>!String.IsEmpty(ListItem.Property(achievement.measured))</visible>
+                <visible>$PARAM[selected]</visible>
+            </include>
+            <control type="group">
+                <left>40</left>
+                <right>40</right>
+                <animation effect="fade" start="100" end="40" time="0" condition="String.IsEmpty(Window.Property(Achievements.SetEnabled))">Conditional</animation>
+                <control type="group">
+                    <height>60</height>
+                    <width>60</width>
+                    <left>-20</left>
+                    <centertop>50%</centertop>
+                    <control type="group">
+                        <height>30</height>
+                        <top>1</top>
+                        <control type="image">
+                            <height>60</height>
+                            <centertop>50%</centertop>
+                            <texture>$VAR[Image_GameAchievementEarned]</texture>
+                            <include condition="$PARAM[selected]">Color_SelectedImage</include>
+                            <colordiffuse>dialog_fg_70</colordiffuse>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <height>30</height>
+                        <bottom>-1</bottom>
+                        <control type="label">
+                            <include condition="$PARAM[selected]">Color_SelectedText</include>
+                            <textcolor>dialog_fg_70</textcolor>
+                            <selectedcolor>dialog_fg_70</selectedcolor>
+                            <disabledcolor>dialog_fg_30</disabledcolor>
+                            <font>font_tiny</font>
+                            <label>$INFO[ListItem.Property(achievement.raritystars)]</label>
+                            <align>center</align>
+                            <left>-20</left>
+                            <right>-20</right>
+                        </control>
+                    </control>
+                </control>
+                <control type="group">
+                    <left>60</left>
+                    <control type="group">
+                        <description>RetroAchievements frames a badge earned in hardcore in gold</description>
+                        <width>$PARAM[item_h]</width>
+                        <visible>!String.IsEmpty(ListItem.Property(achievement.hardcore))</visible>
+                        <control type="group">
+                            <include>Part_List_Icon_Padding</include>
+                            <control type="image">
+                                <bordersize>-3</bordersize>
+                                <aspectratio>keep</aspectratio>
+                                <texture colordiffuse="gold" border="20">common/box.png</texture>
+                            </control>
+                        </control>
+                    </control>
+                    <include content="Part_List_Icon">
+                        <param name="item_h">$PARAM[item_h]</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="fallback">DefaultPicture.png</param>
+                    </include>
+                    <control type="group">
+                        <description>Marks what beating the game takes</description>
+                        <width>$PARAM[item_h]</width>
+                        <visible>!String.IsEmpty(ListItem.Property(achievement.progression)) | !String.IsEmpty(ListItem.Property(achievement.win))</visible>
+                        <control type="group">
+                            <include>Part_List_Icon_Padding</include>
+                            <control type="group">
+                                <right>-20</right>
+                                <bottom>-20</bottom>
+                                <width>64</width>
+                                <height>64</height>
+                                <include content="Object_Control" condition="$PARAM[selected]">
+                                    <param name="control">image</param>
+                                    <include content="Dimension_Padding"><param name="pad">4</param></include>
+                                    <include>Texture_Indicator_Highlight</include>
+                                </include>
+                                <control type="image">
+                                    <texture colordiffuse="ff333333">indicator/circle-colordiffuse.png</texture>
+                                </control>
+                                <control type="image">
+                                    <bordersize>20</bordersize>
+                                    <texture>$VAR[Image_GameAchievementType]</texture>
+                                </control>
+                            </control>
+                        </control>
+                    </control>
+                    <include content="List_Layout_Dialog_FourLabels">
+                        <param name="item_h">$PARAM[item_h]</param>
+                        <param name="selected">$PARAM[selected]</param>
+                        <param name="label">$INFO[ListItem.Label]$INFO[ListItem.Property(achievement.measuredprogress), (,)]</param>
+                        <param name="label4">$VAR[GameAchievement_Attempting_Label,, - ]$INFO[ListItem.Property(achievement.unlockeddate),, - ]$INFO[ListItem.Property(achievement.raritycategory)]$VAR[GameAchievement_Missable_Label, - ,]</param>
+                        <param name="label3">$INFO[ListItem.Property(achievement.points)]</param>
+                    </include>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+</includes>
