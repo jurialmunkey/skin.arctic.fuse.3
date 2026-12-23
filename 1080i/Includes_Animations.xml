@@ -25,24 +25,25 @@
     </include>
 
     <include name="Animation_OSD_HideForInfoDialog">
-        <visible>!Window.IsActive(1193)</visible>
+        <visible>!$EXP[Exp_OSD_InfoLoading]</visible>
         <visible>!$EXP[Exp_InfoDialogs]</visible>
-        <include content="Animation_Zoom_Out">
+        <include content="Animation_Fade_Out">
             <param name="type">Hidden</param>
         </include>
-        <include content="Animation_Zoom_In">
+        <include content="Animation_Fade_In">
             <param name="type">Visible</param>
             <param name="delay">200</param>
+            <param name="time">300</param>
         </include>
     </include>
 
     <!-- Slide Expansions for Seekbar -->
     <include name="Animation_OSD_Seekbar_Slide">
         <animation effect="slide" start="0" end="0,80" time="300" tween="sine" easing="inout" condition="![Window.IsVisible(videoosd) | Window.IsVisible(musicosd) | $EXP[Exp_OSD_HideControls]]">Conditional</animation>
-        <!-- Rises when the info overlay closes, matching the 70px slide in Furniture_Reposition so notifications and volume move in tandem.
-             When the overlay opens the seekbar stays in place, and the Hidden animation only holds it while its parent fades out -->
+        <!-- When the OSD controls replace the info overlay, the seekbar rises a further 70px to move in tandem with notifications and volume (see Furniture_Reposition).
+             Otherwise it stays in place and fades with its parent. The Hidden animation only holds it while its parent fades out -->
         <visible>!Window.IsActive(1152)</visible>
-        <animation type="Visible" reversible="false">
+        <animation type="Visible" reversible="false" condition="Window.IsVisible(videoosd)">
             <effect type="slide" start="0,70" end="0" time="300" tween="sine" easing="inout"/>
         </animation>
         <animation type="Hidden" reversible="false">

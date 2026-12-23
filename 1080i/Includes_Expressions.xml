@@ -228,6 +228,8 @@
     <expression name="Exp_PVRWindows">[Window.IsVisible(MyPVRGuide.xml) | Window.IsVisible(MyPVRChannels.xml) | Window.IsVisible(MyPVRTimers.xml) | Window.IsVisible(MyPVRRecordings.xml) | Window.IsVisible(MyPVRSearch.xml)]</expression>
     <expression name="Exp_PVRViewWindows">[Window.IsVisible(MyPVRGuide.xml) | Window.IsVisible(MyPVRChannels.xml)]</expression>
 
+    <!-- 1193 loads the info dialog. The info button closes the OSD just before opening it, so wait for the OSD to finish closing as usual -->
+    <expression name="Exp_OSD_InfoLoading">[Window.IsActive(1193) + ![Window.IsVisible(videoosd) + !Window.IsActive(videoosd)]]</expression>
     <expression name="Exp_InfoDialogs">[Window.IsVisible(DialogVideoInfo.xml) | Window.IsVisible(DialogMusicInfo.xml)]</expression>
 
     <!-- The info dialog opens over a view already showing its poster in the same place (View_549_Tall_Poster) -->
@@ -324,11 +326,13 @@
     <expression name="Exp_OSD_StreamCovered">[Window.IsVisible(DialogSettings.xml) | Window.IsVisible(DialogSubtitles.xml) | [Window.IsVisible(DialogSelect.xml) + $EXP[Exp_DialogSelect_Standard]]]</expression>
     <!-- Switching between the info and stream list dialogs: buttons 6005-6008 open them once the previous one has closed -->
     <expression name="Exp_OSD_ListSwitch">Integer.IsGreater(Window(Home).Property(OSD.FocusOnClose),6004)</expression>
-    <!-- Visible rather than active so it covers the close animation -->
-    <expression name="Exp_OSD_ListDialog">[Window.IsVisible(1145) | Window.IsVisible(1146) | Window.IsVisible(1147) | Window.IsVisible(1148) | Window.IsVisible(DialogPlayerProcessInfo.xml) | $EXP[Exp_OSD_ListSwitch]]</expression>
+    <!-- Process info is checked as active so the side fade starts fading out together with it -->
+    <expression name="Exp_OSD_ListDialog">[Window.IsVisible(1145) | Window.IsVisible(1146) | Window.IsVisible(1147) | Window.IsVisible(1148) | Window.IsActive(DialogPlayerProcessInfo.xml) | $EXP[Exp_OSD_ListSwitch]]</expression>
     <expression name="Exp_PlayerProcess_Deinterlacing">[!String.IsEmpty(Player.Process(deintmethod)) + !String.IsEqual(Player.Process(deintmethod),none) + !String.IsEqual(Player.Process(deintmethod),unknown)]</expression>
     <expression name="Exp_PlayerProcess_Lossless">[String.Contains(VideoPlayer.AudioCodec,truehd) | String.Contains(VideoPlayer.AudioCodec,dtshd_ma) | String.Contains(VideoPlayer.AudioCodec,flac) | String.Contains(VideoPlayer.AudioCodec,alac) | String.Contains(VideoPlayer.AudioCodec,pcm) | String.Contains(VideoPlayer.AudioCodec,mlp) | String.Contains(VideoPlayer.AudioCodec,wavpack)]</expression>
     <expression name="Exp_StreamRow_IsStream">!String.IsEmpty(ListItem.Property(isfolder))</expression>
+    <!-- Panels with a row of cards below the video: playlist, cast, bookmarks, guide and channels -->
+    <expression name="Exp_OSD_CardPanel">[Window.IsActive(1140) | Window.IsActive(1141) | Window.IsActive(videobookmarks) | Window.IsActive(pvrosdguide) | Window.IsActive(pvrosdchannels)]</expression>
     <expression name="Exp_OSD_HideControls">[Window.IsActive(1140) | Window.IsActive(1141) | Window.IsActive(1142) | Window.IsActive(videobookmarks) | Window.IsActive(pvrosdguide) | Window.IsActive(pvrosdchannels) | Window.IsActive(script-upnext-stillwatching.xml) | Window.IsActive(script-upnext-upnext.xml) | Window.IsActive(script-jellyfin-skip.xml)]</expression>
 
     <!-- ==== -->
