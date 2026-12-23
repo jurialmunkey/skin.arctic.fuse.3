@@ -5,6 +5,13 @@
     <include>Animation_OSD_Dialog_WindowChange</include>
     <controls>
 
+        <!-- Plays the selected track. A button is used because PlayMedia in a list onclick plays the list item instead of the path in v22+ -->
+        <include content="Object_Hidden_Button">
+            <param name="id">9803</param>
+            <onclick>SetFocus(9801)</onclick>
+            <onclick>PlayMedia($ESCVAR[Path_MusicOSD_TrackList],isdir,1,playoffset=$INFO[Container(9802).CurrentItem])</onclick>
+        </include>
+
         <control type="group">
             <height>720</height>
             <bottom>200</bottom>
@@ -33,14 +40,9 @@
                     </item>
                 </content>
                 <content>musicdb://albums/?xsp={"rules":{"and":[{"field":"artist","operator":"is","value":["$INFO[MusicPlayer.Artist]"]}]},"type":"albums"}</content>
-                <onclick condition="String.IsEmpty(Container(9801).ListItem.Property(folderpath)) + String.IsEmpty(Window(Home).Property(OSDTrackClick))">SetProperty(OSDAlbumPath,$ESCINFO[Container(9801).ListItem.FolderPath],Home)</onclick>
-                <onclick condition="String.IsEmpty(Container(9801).ListItem.Property(folderpath)) + String.IsEmpty(Window(Home).Property(OSDTrackClick))">Dialog.Close(all,true)</onclick>
-                <onclick condition="String.IsEmpty(Container(9801).ListItem.Property(folderpath)) + String.IsEmpty(Window(Home).Property(OSDTrackClick))">ActivateWindow(Music,$ESCINFO[Window(Home).Property(OSDAlbumPath)],return)</onclick>
-                <onclick condition="String.IsEmpty(Container(9801).ListItem.Property(folderpath)) + !String.IsEmpty(Window(Home).Property(OSDTrackClick))">PlayMedia($ESCINFO[Container(9801).ListItem.FolderPath],isdir,1,playoffset=$INFO[Window(Home).Property(OSDRelaunchFullscreen)])</onclick>
-                <onclick condition="!String.IsEmpty(Container(9801).ListItem.Property(folderpath)) + String.IsEmpty(Window(Home).Property(OSDTrackClick))">Dialog.Close(all,true)</onclick>
-                <onclick condition="!String.IsEmpty(Container(9801).ListItem.Property(folderpath)) + String.IsEmpty(Window(Home).Property(OSDTrackClick))">ActivateWindow(MusicPlaylist)</onclick>
-                <onclick condition="!String.IsEmpty(Container(9801).ListItem.Property(folderpath)) + !String.IsEmpty(Window(Home).Property(OSDTrackClick))">PlayMedia($ESCINFO[Container(9801).ListItem.Property(folderpath)],isdir,1,playoffset=$INFO[Window(Home).Property(OSDRelaunchFullscreen)])</onclick>
-                <onclick>ClearProperty(OSDTrackClick,Home)</onclick>
+                <onclick>Dialog.Close(all,true)</onclick>
+                <onclick condition="!String.IsEmpty(ListItem.Property(folderpath))">ActivateWindow(MusicPlaylist)</onclick>
+                <onclick condition="String.IsEmpty(ListItem.Property(folderpath))">ActivateWindow(Music,$ESCINFO[ListItem.FolderPath],return)</onclick>
                 <onup>Close</onup>
                 <ondown>SetFocus(9802,0)</ondown>
                 <movement>7</movement>
@@ -62,9 +64,7 @@
                     <param name="control">panel</param>
                     <param name="detailed">true</param>
                     <content>$VAR[Path_MusicOSD_TrackList]</content>
-                    <onclick>SetProperty(OSDRelaunchFullscreen,$INFO[Container(9802).CurrentItem],Home)</onclick>
-                    <onclick>SetProperty(OSDTrackClick,1,Home)</onclick>
-                    <onclick>SetFocus(9801)</onclick>
+                    <onclick>SetFocus(9803)</onclick>
                     <onclick>Action(Select)</onclick>
                     <onup>9801</onup>
                     <ondown>Close</ondown>
