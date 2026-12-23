@@ -1,29 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-    <defaultcontrol always="true">6205</defaultcontrol>
+    <defaultcontrol always="true">6211</defaultcontrol>
+    <!-- Start on the section of the row clicked in the OSD info list, or on audio when there is no video.
+         Kodi checks every onload condition before running any of them, so the property can be cleared here -->
+    <onload condition="!String.IsEmpty(Window(Home).Property(PlayerProcess.Focus))">SetFocus($INFO[Window(Home).Property(PlayerProcess.Focus)])</onload>
+    <onload condition="String.IsEmpty(Window(Home).Property(PlayerProcess.Focus)) + !Player.HasVideo">SetFocus(6212)</onload>
+    <onload>ClearProperty(PlayerProcess.Focus,Home)</onload>
     <onload>CancelAlarm(osd_timeout,true)</onload>
-    <include content="Animation_Fade_Out">
-        <param name="type">WindowClose</param>
-    </include>
+    <!-- Same fades as DialogSeekBar, so both open and close together. Opening is delayed when the OSD info list has to fade out first -->
+    <animation effect="fade" start="0" end="100" time="300" delay="200" condition="Window.IsVisible(1145)">WindowOpen</animation>
+    <animation effect="fade" start="0" end="100" time="300" condition="!Window.IsVisible(1145)">WindowOpen</animation>
+    <animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
     <controls>
         <control type="group">
             <visible>!Window.IsActive(1141)</visible>
             <include>Animation_OSD_Dialog_VisibleChange</include>
             <left>view_pad</left>
             <right>view_pad</right>
-            <control type="group">
-                <visible>!$EXP[Exp_PlayerProcess_Details]</visible>
-                <include>Animation_OSD_Dialog_VisibleChange</include>
-                <include content="OSD_Stream_List">
-                    <param name="label">$LOCALIZE[19033]</param>
-                    <param name="id">6205</param>
-                    <param name="buttonid">noop</param>
-                    <param name="hint">&#9650;&#9660;  $LOCALIZE[424]</param>
-                    <onleft>noop</onleft>
-                    <onright>noop</onright>
-                    <include>Process_Rows</include>
-                </include>
-            </control>
             <include>Process_Details</include>
         </control>
     </controls>

@@ -2,7 +2,7 @@
 <includes>
 
     <!-- One row of the player process list: the name over its value, with tags on the right. Hidden while Kodi reports nothing or unknown for its info.
-         Selecting a row opens the floating details of its category -->
+         Selecting a row opens the player process window at the details of its category -->
     <include name="Process_Row">
         <param name="tags" />
         <definition>
@@ -12,7 +12,8 @@
                 <icon>special://skin/extras/icons/$PARAM[icon].png</icon>
                 <property name="detail">$PARAM[detail]</property>
                 <property name="tags">$PARAM[tags]</property>
-                <onclick>SetFocus($PARAM[details])</onclick>
+                <onclick>SetProperty(PlayerProcess.Focus,$PARAM[details],Home)</onclick>
+                <onclick>ActivateWindow(playerprocessinfo)</onclick>
                 <visible>!String.IsEmpty($PARAM[info])</visible>
                 <visible>!String.IsEqual($PARAM[info],$LOCALIZE[13205])</visible>
             </item>
@@ -119,7 +120,7 @@
     <!-- Floating details for one category at a time: 6211 video, 6212 audio, 6213 live TV and 6214 system. The focused button decides which one shows -->
     <include name="Process_Details">
         <definition>
-            <control type="group" id="6210">
+            <control type="group">
                 <include content="Process_Details_Button">
                     <param name="id">6211</param>
                     <onleft>6214</onleft>
@@ -127,7 +128,8 @@
                 </include>
                 <include content="Process_Details_Button">
                     <param name="id">6212</param>
-                    <onleft>6211</onleft>
+                    <onleft condition="Player.HasVideo">6211</onleft>
+                    <onleft condition="!Player.HasVideo">6214</onleft>
                     <onright condition="VideoPlayer.Content(livetv)">6213</onright>
                     <onright condition="!VideoPlayer.Content(livetv)">6214</onright>
                 </include>
@@ -140,7 +142,8 @@
                     <param name="id">6214</param>
                     <onleft condition="VideoPlayer.Content(livetv)">6213</onleft>
                     <onleft condition="!VideoPlayer.Content(livetv)">6212</onleft>
-                    <onright>6211</onright>
+                    <onright condition="Player.HasVideo">6211</onright>
+                    <onright condition="!Player.HasVideo">6212</onright>
                 </include>
             </control>
             <include>Process_Details_Video</include>
@@ -150,20 +153,18 @@
         </definition>
     </include>
 
-    <!-- The button has no textures and is only visible while it has focus, so it never covers the list.
-         Going back uses the raw id of the list, otherwise Kodi also closes the window -->
+    <!-- The button has no textures and is only visible while it has focus, so the mouse can't reach the other categories' buttons -->
     <include name="Process_Details_Button">
         <definition>
             <control type="button" id="$PARAM[id]">
                 <right>0</right>
                 <width>osd_streamrow_w</width>
-                <top>120</top>
+                <top>110</top>
                 <bottom>300</bottom>
                 <texturefocus />
                 <texturenofocus />
                 <visible allowhiddenfocus="true">Control.HasFocus($PARAM[id])</visible>
-                <onclick>SetFocus(6205)</onclick>
-                <onback>6205</onback>
+                <onclick>Close</onclick>
                 <onup>noop</onup>
                 <ondown>noop</ondown>
                 <nested />
@@ -171,30 +172,29 @@
         </definition>
     </include>
 
-    <!-- One category: its title with details below, and nested content above -->
+    <!-- One category: its title with the key hint below, and nested content above -->
     <include name="Process_Details_Category">
         <definition>
             <control type="group">
                 <visible>Control.HasFocus($PARAM[id])</visible>
-                <include>Animation_OSD_Dialog_VisibleChange</include>
                 <include content="OSD_Spotlight">
                     <param name="id">0</param>
                     <param name="label">$PARAM[title]</param>
-                    <param name="hint">$PARAM[hint]</param>
+                    <param name="hint">&#9664; &#9654;  $LOCALIZE[31941]</param>
                 </include>
                 <nested />
             </control>
         </definition>
     </include>
 
-    <!-- The drawing's 720x298 frame, as wide as the rows of the list. Everything below it is placed from the same edges. The image also holds the measuring lines, which overhang to the left and below -->
+    <!-- The drawing's 720x298 frame, as wide as the rows of the list, with its top edge level with the line under the clock. Everything below it is placed from the same edges. The image also holds the measuring lines, which overhang to the left and below -->
     <include name="Process_Drawing">
         <param name="fallback" />
         <definition>
             <control type="group">
                 <right>0</right>
                 <width>720</width>
-                <top>120</top>
+                <top>110</top>
                 <height>520</height>
                 <control type="image">
                     <left>-50</left>
@@ -359,20 +359,22 @@
 
     <!-- Name on the left and value on the right -->
     <include name="Process_Label_Pair">
+        <param name="label_width">240</param>
+        <param name="value_left">200</param>
         <param name="value_font">font_tiny_bold</param>
         <param name="value_color">main_fg_100</param>
         <definition>
             <control type="group">
                 <nested />
                 <control type="label">
-                    <width>240</width>
+                    <width>$PARAM[label_width]</width>
                     <aligny>center</aligny>
                     <font>font_tiny</font>
                     <textcolor>main_fg_50</textcolor>
                     <label>$PARAM[label]</label>
                 </control>
                 <control type="label">
-                    <left>200</left>
+                    <left>$PARAM[value_left]</left>
                     <right>0</right>
                     <align>right</align>
                     <aligny>center</aligny>
@@ -383,29 +385,43 @@
             </control>
         </definition>
     </include>
-    <include name="Process_Detail">
+    <!-- Half width column of two details with a line between them, below the status lights. Nest left or right to pick the side -->
+    <include name="Process_Detail_Column">
         <definition>
-            <include content="Process_Label_Pair">
-                <param name="label">$PARAM[label]</param>
-                <param name="value">$PARAM[value]</param>
-                <top>$PARAM[top]</top>
-                <height>40</height>
-            </include>
+            <control type="group">
+                <nested />
+                <width>340</width>
+                <top>436</top>
+                <height>80</height>
+                <include content="Process_Label_Pair">
+                    <param name="label">$PARAM[label_1]</param>
+                    <param name="value">$PARAM[value_1]</param>
+                    <param name="label_width">150</param>
+                    <param name="value_left">160</param>
+                    <top>0</top>
+                    <height>40</height>
+                </include>
+                <control type="image">
+                    <top>40</top>
+                    <height>1</height>
+                    <texture colordiffuse="main_fg_30">common/white.png</texture>
+                </control>
+                <include content="Process_Label_Pair">
+                    <param name="label">$PARAM[label_2]</param>
+                    <param name="value">$PARAM[value_2]</param>
+                    <param name="label_width">150</param>
+                    <param name="value_left">160</param>
+                    <top>40</top>
+                    <height>40</height>
+                </include>
+            </control>
         </definition>
-    </include>
-    <include name="Process_Detail_Line">
-        <control type="image">
-            <top>476</top>
-            <height>1</height>
-            <texture colordiffuse="main_fg_30">common/white.png</texture>
-        </control>
     </include>
 
     <include name="Process_Details_Video">
         <include content="Process_Details_Category">
             <param name="id">6211</param>
             <param name="title">$LOCALIZE[291]</param>
-            <param name="hint">$INFO[Player.Process(pixformat)]$VAR[Label_PlayerProcess_AmlogicPixFormat, ,]$VAR[Label_PlayerProcess_AmlogicEOTF, • ,]</param>
             <include content="Process_Drawing">
                 <param name="image">$INFO[VideoPlayer.VideoAspect,osd/process/video-,.png]</param>
                 <param name="fallback">osd/process/video-2.40.png</param>
@@ -436,7 +452,7 @@
                     <aligny>center</aligny>
                     <font>font_mini</font>
                     <textcolor>main_fg_70</textcolor>
-                    <label>$INFO[Player.Process(videofps),, $LOCALIZE[31259]]</label>
+                    <label>$INFO[Player.Process(videodecoder)]</label>
                 </control>
                 <control type="group">
                     <centerleft>50%</centerleft>
@@ -481,17 +497,20 @@
                     <param name="label">3D</param>
                     <param name="on">VideoPlayer.IsStereoscopic</param>
                 </include>
-                <include content="Process_Detail">
-                    <param name="top">436</param>
-                    <param name="label">$LOCALIZE[623]</param>
-                    <param name="value">$INFO[VideoPlayer.VideoBitrate,, kb/s]</param>
+                <include content="Process_Detail_Column">
+                    <param name="label_1">$LOCALIZE[623]</param>
+                    <param name="value_1">$INFO[VideoPlayer.VideoBitrate,, kb/s]</param>
+                    <param name="label_2">$LOCALIZE[31259]</param>
+                    <param name="value_2">$INFO[Player.Process(videofps)]</param>
+                    <left>0</left>
                 </include>
-                <include content="Process_Detail">
-                    <param name="top">476</param>
-                    <param name="label">$LOCALIZE[31878]</param>
-                    <param name="value">$INFO[Player.Process(videodecoder)]</param>
+                <include content="Process_Detail_Column">
+                    <param name="label_1">$LOCALIZE[31217]</param>
+                    <param name="value_1">$INFO[Player.Process(pixformat)]$VAR[Label_PlayerProcess_AmlogicPixFormat, ,]</param>
+                    <param name="label_2">$LOCALIZE[20474]</param>
+                    <param name="value_2">$VAR[Label_PlayerProcess_HDRType]</param>
+                    <right>0</right>
                 </include>
-                <include>Process_Detail_Line</include>
             </include>
         </include>
     </include>
@@ -500,7 +519,6 @@
         <include content="Process_Details_Category">
             <param name="id">6212</param>
             <param name="title">$LOCALIZE[292]</param>
-            <param name="hint">$INFO[VideoPlayer.AudioLanguage,[UPPERCASE],[/UPPERCASE]]</param>
             <include content="Process_Drawing">
                 <param name="image">osd/process/audio.png</param>
                 <control type="image">
@@ -616,17 +634,20 @@
                     <param name="label">Atmos</param>
                     <param name="on">String.Contains(VideoPlayer.AudioCodec,atmos)</param>
                 </include>
-                <include content="Process_Detail">
-                    <param name="top">436</param>
-                    <param name="label">$LOCALIZE[623]</param>
-                    <param name="value">$INFO[VideoPlayer.AudioBitrate,, kb/s]</param>
+                <include content="Process_Detail_Column">
+                    <param name="label_1">$LOCALIZE[623]</param>
+                    <param name="value_1">$INFO[VideoPlayer.AudioBitrate,, kb/s]</param>
+                    <param name="label_2">$LOCALIZE[613]</param>
+                    <param name="value_2">$INFO[Player.Process(audiosamplerate),, Hz]</param>
+                    <left>0</left>
                 </include>
-                <include content="Process_Detail">
-                    <param name="top">476</param>
-                    <param name="label">$LOCALIZE[613]</param>
-                    <param name="value">$INFO[Player.Process(audiosamplerate),, Hz]</param>
+                <include content="Process_Detail_Column">
+                    <param name="label_1">$LOCALIZE[304]</param>
+                    <param name="value_1">$INFO[VideoPlayer.AudioLanguage,[UPPERCASE],[/UPPERCASE]]</param>
+                    <param name="label_2">$LOCALIZE[31878]</param>
+                    <param name="value_2">$INFO[Player.Process(audiodecoder)]</param>
+                    <right>0</right>
                 </include>
-                <include>Process_Detail_Line</include>
             </include>
         </include>
     </include>
@@ -635,7 +656,6 @@
         <include content="Process_Details_Category">
             <param name="id">6213</param>
             <param name="title">$LOCALIZE[31085]</param>
-            <param name="hint">$VAR[Label_PlayerProcess_Mux]</param>
             <include content="Process_Drawing">
                 <param name="image">osd/process/livetv.png</param>
                 <!-- Programme times with the timeshift buffer behind the playing position -->
@@ -712,17 +732,20 @@
                     <param name="label">$LOCALIZE[19069]</param>
                     <param name="on">VideoPlayer.HasEpg</param>
                 </include>
-                <include content="Process_Detail">
-                    <param name="top">436</param>
-                    <param name="label">$LOCALIZE[19029]</param>
-                    <param name="value">$INFO[VideoPlayer.ChannelNumberLabel,, ]$INFO[VideoPlayer.ChannelName]</param>
+                <include content="Process_Detail_Column">
+                    <param name="label_1">$LOCALIZE[19029]</param>
+                    <param name="value_1">$INFO[VideoPlayer.ChannelNumberLabel,, ]$INFO[VideoPlayer.ChannelName]</param>
+                    <param name="label_2">$LOCALIZE[15225]</param>
+                    <param name="value_2">$INFO[PVR.ActStreamProviderName]</param>
+                    <left>0</left>
                 </include>
-                <include content="Process_Detail">
-                    <param name="top">476</param>
-                    <param name="label">$LOCALIZE[15225]</param>
-                    <param name="value">$INFO[PVR.ActStreamProviderName]</param>
+                <include content="Process_Detail_Column">
+                    <param name="label_1">$LOCALIZE[19100]</param>
+                    <param name="value_1">$INFO[PVR.ActStreamMux]</param>
+                    <param name="label_2">$LOCALIZE[19099]</param>
+                    <param name="value_2">$INFO[PVR.ActStreamServiceName]</param>
+                    <right>0</right>
                 </include>
-                <include>Process_Detail_Line</include>
             </include>
         </include>
     </include>
@@ -748,7 +771,6 @@
         <include content="Process_Details_Category">
             <param name="id">6214</param>
             <param name="title">$LOCALIZE[13000]</param>
-            <param name="hint">$LOCALIZE[158] $INFO[System.Memory(free)] • $INFO[System.ScreenWidth]×$INFO[System.ScreenHeight]</param>
             <include content="Process_Drawing">
                 <param name="image">osd/process/system.png</param>
                 <include content="Process_Scale">
@@ -811,17 +833,20 @@
                     <param name="label">$LOCALIZE[31935]</param>
                     <param name="on">System.HasAlarm(shutdowntimer)</param>
                 </include>
-                <include content="Process_Detail">
-                    <param name="top">436</param>
-                    <param name="label">$LOCALIZE[12390]</param>
-                    <param name="value">$INFO[System.Uptime]</param>
+                <include content="Process_Detail_Column">
+                    <param name="label_1">$LOCALIZE[31259]</param>
+                    <param name="value_1">$INFO[System.FPS]</param>
+                    <param name="label_2">$LOCALIZE[1375]</param>
+                    <param name="value_2">$VAR[Label_System_Temp]</param>
+                    <left>0</left>
                 </include>
-                <include content="Process_Detail">
-                    <param name="top">476</param>
-                    <param name="label">$LOCALIZE[1375]</param>
-                    <param name="value">$VAR[Label_System_Temp]</param>
+                <include content="Process_Detail_Column">
+                    <param name="label_1">$LOCALIZE[158]</param>
+                    <param name="value_1">$INFO[System.Memory(free)]</param>
+                    <param name="label_2">$LOCALIZE[14220]</param>
+                    <param name="value_2">$INFO[System.ScreenWidth] × $INFO[System.ScreenHeight]</param>
+                    <right>0</right>
                 </include>
-                <include>Process_Detail_Line</include>
             </include>
         </include>
     </include>
