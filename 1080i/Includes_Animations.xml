@@ -357,14 +357,17 @@
     </include>
 
     <include name="Animation_FadeIn_Delay">
-        <include content="Animation_Fade_In">
-            <param name="type">Visible</param>
-            <param name="delay">400</param>
-        </include>
-        <include content="Animation_Fade_In">
-            <param name="type">WindowOpen</param>
-            <param name="delay">400</param>
-        </include>
+        <param name="delay">400</param>
+        <definition>
+            <include content="Animation_Fade_In">
+                <param name="type">Visible</param>
+                <param name="delay">$PARAM[delay]</param>
+            </include>
+            <include content="Animation_Fade_In">
+                <param name="type">WindowOpen</param>
+                <param name="delay">$PARAM[delay]</param>
+            </include>
+        </definition>
     </include>
 
     <include name="Animation_FadeOut">
@@ -451,11 +454,19 @@
         </definition>
     </include>
 
-    <!-- Right aligns a four item horizontal list anchored on its right edge: each missing item slides the list one item width right -->
-    <include name="Animation_List_AlignRight">
-        <animation effect="slide" start="0" end="$PARAM[item_w],0" time="0" condition="Integer.IsLess(Container($PARAM[id]).NumItems,4)">Conditional</animation>
-        <animation effect="slide" start="0" end="$PARAM[item_w],0" time="0" condition="Integer.IsLess(Container($PARAM[id]).NumItems,3)">Conditional</animation>
-        <animation effect="slide" start="0" end="$PARAM[item_w],0" time="0" condition="Integer.IsLess(Container($PARAM[id]).NumItems,2)">Conditional</animation>
+    <!-- Keeps a control above a short five row vertical list next to its first item: each missing item slides it one item height down -->
+    <include name="Animation_List_AlignBottom_Heading">
+        <animation effect="slide" start="0" end="0,$PARAM[item_h]" time="0" condition="Integer.IsLess(Container($PARAM[id]).NumItems,5)">Conditional</animation>
+        <animation effect="slide" start="0" end="0,$PARAM[item_h]" time="0" condition="Integer.IsLess(Container($PARAM[id]).NumItems,4)">Conditional</animation>
+        <animation effect="slide" start="0" end="0,$PARAM[item_h]" time="0" condition="Integer.IsLess(Container($PARAM[id]).NumItems,3)">Conditional</animation>
+        <animation effect="slide" start="0" end="0,$PARAM[item_h]" time="0" condition="Integer.IsLess(Container($PARAM[id]).NumItems,2)">Conditional</animation>
+    </include>
+
+    <!-- Keeps a short five row vertical fixedlist, with focusposition and movement 2, against its bottom edge.
+         Kodi centres short lists on the focus position, so four items already end at the bottom, two or three end one row above it and one ends two rows above it -->
+    <include name="Animation_List_AlignBottom">
+        <animation effect="slide" start="0" end="0,$PARAM[item_h]" time="0" condition="Integer.IsLess(Container($PARAM[id]).NumItems,4)">Conditional</animation>
+        <animation effect="slide" start="0" end="0,$PARAM[item_h]" time="0" condition="Integer.IsLess(Container($PARAM[id]).NumItems,2)">Conditional</animation>
     </include>
 
     <include name="Animation_Group_Bumper">

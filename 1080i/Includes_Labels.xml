@@ -853,15 +853,8 @@
         <value>$LOCALIZE[31134]</value>
     </variable>
 
-    <variable name="Label_VideoHDRCodec">
-        <value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">Dolby Vision</value>
-        <value condition="String.IsEqual(VideoPlayer.HdrType,hdr10)">HDR</value>
-        <value condition="String.IsEqual(VideoPlayer.HdrType,hlg)">HLG</value>
-        <value>SDR</value>
-    </variable>
-
     <variable name="Label_PlayerProcess_Resolution">
-        <value condition="!String.IsEmpty(Player.Process(videowidth)) + !String.IsEmpty(Player.Process(videoheight))">$INFO[Player.Process(videowidth)] × $INFO[Player.Process(videoheight)]</value>
+        <value condition="!String.IsEmpty(Player.Process(videowidth)) + !String.IsEmpty(Player.Process(videoheight))">$INFO[Player.Process(videowidth)] × $INFO[Player.Process(videoheight)]$INFO[Player.Process(videoscantype)]</value>
         <value>$INFO[VideoPlayer.VideoResolution]</value>
     </variable>
 
@@ -900,18 +893,21 @@
         <value condition="!String.IsEmpty(PVR.ActStreamMux)">$INFO[PVR.ActStreamMux,$LOCALIZE[19100] ,]$INFO[PVR.ActStreamEncryptionName, • ,]</value>
         <value>$INFO[PVR.ActStreamEncryptionName]</value>
     </variable>
+    <variable name="Label_PlayerProcess_VideoStream">
+        <value condition="!String.IsEmpty(Player.Process(pixformat))">$INFO[Player.Process(pixformat)]$VAR[Label_PlayerProcess_AmlogicPixFormat, ,]$VAR[Label_PlayerProcess_AmlogicEOTF, • ,]$INFO[VideoPlayer.VideoBitrate, • , kb/s]</value>
+        <value>$INFO[VideoPlayer.VideoBitrate,, kb/s]</value>
+    </variable>
+    <variable name="Label_PlayerProcess_AudioStream">
+        <value condition="!String.IsEmpty(Player.Process(audiochannels))">$INFO[Player.Process(audiochannels)]$INFO[VideoPlayer.AudioBitrate, • , kb/s]</value>
+        <value>$INFO[VideoPlayer.AudioBitrate,, kb/s]</value>
+    </variable>
     <variable name="Label_PlayerProcess_HDR">
         <value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">Dolby Vision</value>
         <value condition="!String.IsEmpty(VideoPlayer.HdrType)">[UPPERCASE]$INFO[VideoPlayer.HdrType][/UPPERCASE]</value>
         <value condition="!String.IsEmpty(VideoPlayer.VideoCodec)">SDR</value>
     </variable>
 
-    <variable name="Label_PlayerProcess_HDRTag">
-        <value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">DV</value>
-        <value>$VAR[Label_PlayerProcess_HDR]</value>
-    </variable>
-
-    <!-- One OK message per card. Keep related values together and omit unavailable fields. -->
+    <!-- One OK message per player process category. Keep related values together and omit unavailable fields. -->
     <variable name="Label_PlayerProcess_Video">
         <value>$INFO[VideoPlayer.VideoCodec,[B]$LOCALIZE[21870][/B] [UPPERCASE],[/UPPERCASE]]$INFO[VideoPlayer.VideoBitrate, • , kb/s]$INFO[Player.Process(videodecoder),[CR][B]$LOCALIZE[31878][/B] ,]$VAR[Label_VideoHWDecoder, • $LOCALIZE[31031] ,]$VAR[Label_PlayerProcess_Resolution,[CR][B]$LOCALIZE[169][/B] ,]$INFO[Player.Process(videodar), • , $LOCALIZE[31260]]$INFO[Player.Process(videofps), • , $LOCALIZE[31259]]$VAR[Label_PlayerProcess_HDR, • ,]$INFO[Player.Process(pixformat),[CR][B]$LOCALIZE[31217][/B] ,]$VAR[Label_PlayerProcess_AmlogicPixFormat, ,]$INFO[Player.Process(deintmethod),[CR][B]$LOCALIZE[16020][/B] ,]$VAR[Label_PlayerProcess_AmlogicDisplayMode,[CR],]$VAR[Label_PlayerProcess_AmlogicEOTF, • ,]</value>
     </variable>
@@ -919,14 +915,14 @@
         <value>$INFO[VideoPlayer.AudioCodec,[B]$LOCALIZE[21870][/B] [UPPERCASE],[/UPPERCASE]]$INFO[VideoPlayer.AudioBitrate, • , kb/s]$INFO[VideoPlayer.AudioLanguage, • ,]$INFO[Player.Process(audiodecoder),[CR][B]$LOCALIZE[31878][/B] ,]$VAR[Label_VideoPlayer_AudioChannels,[CR][B]$LOCALIZE[21444][/B] ,]$INFO[Player.Process(audiochannels), • ,]$INFO[Player.Process(audiosamplerate),[CR][B]$LOCALIZE[613][/B] , Hz]$INFO[Player.Process(audiobitspersample),[CR][B]$LOCALIZE[31066][/B] , $LOCALIZE[31263]]</value>
     </variable>
     <variable name="Label_PlayerProcess_System">
-        <value>$VAR[Label_PlayerProcess_CPU,[B]$LOCALIZE[31258][/B] ,]$INFO[System.Memory(used),[CR][B]$LOCALIZE[31149][/B] ,]$INFO[System.Memory(used.percent), • ,]$INFO[System.Memory(free),[CR][B]$LOCALIZE[158][/B] ,]$INFO[System.Memory(total),[CR][B]$LOCALIZE[22012][/B] ,]$VAR[Label_PlayerProcess_Channel,[CR],]$INFO[Player.FileNameAndPath,[CR][B]$LOCALIZE[561][/B][CR],]</value>
+        <value>$VAR[Label_PlayerProcess_CPU,[B]$LOCALIZE[31258][/B] ,]$INFO[System.Memory(used),[CR][B]$LOCALIZE[31149][/B] ,]$INFO[System.Memory(used.percent), • ,]$INFO[System.Memory(free),[CR][B]$LOCALIZE[158][/B] ,]$INFO[System.Memory(total),[CR][B]$LOCALIZE[22012][/B] ,]$INFO[Player.CacheLevel,[CR][B]$LOCALIZE[439][/B] ,%]$INFO[System.ScreenResolution,[CR][B]$LOCALIZE[14220][/B] ,]$INFO[System.FPS, • , $LOCALIZE[31259]]$VAR[Label_PlayerProcess_Channel,[CR],]$INFO[Player.FileNameAndPath,[CR][B]$LOCALIZE[561][/B][CR],]</value>
     </variable>
     <variable name="Label_PlayerProcess_LiveTV">
         <value>$VAR[Label_PlayerProcess_Channel]$INFO[PVR.ActStreamDevice,[CR][B]$LOCALIZE[19006][/B] ,]$VAR[Label_PlayerProcess_PVRDevice, • ,]$INFO[PVR.ActStreamSignal,[CR][B]$LOCALIZE[19008][/B] ,]$INFO[PVR.ActStreamSNR, • [B]$LOCALIZE[19009][/B] ,]$INFO[PVR.ActStreamBer,[CR][B]$LOCALIZE[19010][/B] ,]$INFO[PVR.ActStreamUnc, • [B]$LOCALIZE[19011][/B] ,]$INFO[PVR.ActStreamServiceName,[CR][B]$LOCALIZE[19099][/B] ,]$VAR[Label_PlayerProcess_PVRService,[CR],]</value>
     </variable>
 
-    <!-- Stream cards show the language code. Custom items show their name, with their value in the stats -->
-    <variable name="Label_StreamCard_Title">
+    <!-- Stream rows show the language code. Custom rows show their name -->
+    <variable name="Label_StreamRow_Title">
         <value condition="!$EXP[Exp_StreamRow_IsStream]">$INFO[ListItem.Label2]</value>
         <value condition="!String.IsEmpty(ListItem.Label)">$INFO[ListItem.Label,[UPPERCASE],[/UPPERCASE]]</value>
         <value>UNK</value>
@@ -1280,6 +1276,20 @@
         <value>$INFO[Control.GetLabel(12)]</value>
     </variable>
 
+    <!-- The current view mode in the video list (1148), from Kodi's names for the modes -->
+    <variable name="Label_OSD_ViewMode">
+        <value condition="String.IsEqual(Container(62081).ListItem.Property(viewmode),normal)">$LOCALIZE[630]</value>
+        <value condition="String.IsEqual(Container(62081).ListItem.Property(viewmode),zoom)">$LOCALIZE[631]</value>
+        <value condition="String.IsEqual(Container(62081).ListItem.Property(viewmode),zoom120width)">$LOCALIZE[39008]</value>
+        <value condition="String.IsEqual(Container(62081).ListItem.Property(viewmode),zoom110width)">$LOCALIZE[39009]</value>
+        <value condition="String.IsEqual(Container(62081).ListItem.Property(viewmode),stretch4x3)">$LOCALIZE[632]</value>
+        <value condition="String.IsEqual(Container(62081).ListItem.Property(viewmode),widezoom)">$LOCALIZE[633]</value>
+        <value condition="String.IsEqual(Container(62081).ListItem.Property(viewmode),stretch16x9)">$LOCALIZE[634]</value>
+        <value condition="String.IsEqual(Container(62081).ListItem.Property(viewmode),original)">$LOCALIZE[635]</value>
+        <value condition="String.IsEqual(Container(62081).ListItem.Property(viewmode),stretch16x9nonlin)">$LOCALIZE[644]</value>
+        <value condition="String.IsEqual(Container(62081).ListItem.Property(viewmode),custom)">$LOCALIZE[636]</value>
+    </variable>
+
     <!-- Playback speed (1149): tempo 0.80 to 1.50 when tempo is enabled, otherwise rewind and fast forward speeds. Normal speed reads Default -->
     <variable name="Label_OSD_PlaybackSpeed">
         <value condition="Player.Forwarding | Player.Rewinding">$VAR[Label_OSD_SeekSpeed]</value>
@@ -1463,8 +1473,24 @@
         <value condition="$EXP[Exp_DialogSlider_ToneMap]">5.0</value>
     </variable>
 
+    <variable name="Label_StreamRow_Detail">
+        <value condition="$EXP[Exp_StreamRow_IsStream]">$INFO[ListItem.Label2]</value>
+        <value>$INFO[ListItem.Property(detail)]</value>
+    </variable>
+
+    <variable name="Label_StreamRow_Tags">
+        <value condition="!$EXP[Exp_StreamRow_IsStream]">$INFO[ListItem.Property(tags)]</value>
+        <value condition="!String.IsEmpty(ListItem.Property(codec))">$VAR[Label_StreamRow_Status]$VAR[Label_ListItem_StreamCodec,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]$VAR[Label_ListItem_StreamChannels,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]$VAR[Label_PlayerStream_IsDefault,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]</value>
+        <value>$VAR[Label_PlayerStream_SubtitleCodec,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]$VAR[Label_StreamRow_Status]$VAR[Label_PlayerStream_IsDefault,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]</value>
+    </variable>
+
+    <!-- The codec of the current subtitle stream. Kodi 21 does not support it. See v22 -->
+    <variable name="Label_PlayerStream_SubtitleCodec">
+        <value />
+    </variable>
+
     <variable name="Label_StreamRow_Status">
-        <value>$VAR[Label_PlayerStream_IsImpaired,&#x2002;,&#x2000;]$VAR[Label_PlayerStream_IsForced,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]$VAR[Label_PlayerStream_IsDefault,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]$VAR[Label_PlayerStream_IsOriginal,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]</value>
+        <value>$VAR[Label_PlayerStream_IsImpaired,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]$VAR[Label_PlayerStream_IsForced,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]$VAR[Label_PlayerStream_IsOriginal,&#x2005;&#x2005;&#x2005;&#x2002;,&#x2000;]</value>
     </variable>
 
     <variable name="Label_OSD_SubtitlesLanguage">

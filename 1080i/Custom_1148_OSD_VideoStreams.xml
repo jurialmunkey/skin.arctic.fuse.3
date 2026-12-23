@@ -3,6 +3,9 @@
 
     <defaultcontrol always="true">6008</defaultcontrol>
     <include>OSD_CustomDialog_FocusHandover</include>
+    <include content="OSD_Stream_List_OnLoad">
+        <param name="id">6208</param>
+    </include>
 
     <controls>
 
@@ -15,34 +18,55 @@
             <left>view_pad</left>
             <right>view_pad</right>
 
-            <visible>!Window.IsActive(DialogPlayerProcessInfo.xml)</visible>
-
             <control type="group">
-                <include content="OSD_Stream_Cards">
+                <visible>!Window.IsActive(DialogPlayerProcessInfo.xml)</visible>
+                <include content="OSD_Stream_List">
                     <param name="label">$LOCALIZE[291]</param>
                     <param name="id">6208</param>
                     <param name="buttonid">6008</param>
+                    <onback>6008</onback>
+                    <include content="OSD_Stream_List_OnLeft">
+                        <param name="id">6007</param>
+                    </include>
+                    <include content="OSD_Stream_List_OnRight">
+                        <param name="id">6005</param>
+                    </include>
                     <content>
-                        <!-- Speed card: laid out like the offset cards (slider property), opening the playback speed ruler -->
+                        <!-- Opens the playback speed ruler -->
                         <item>
                             <label>$VAR[Label_OSD_PlaybackSpeed]</label>
                             <label2>$LOCALIZE[31071]</label2>
                             <icon>special://skin/extras/icons/gauge.png</icon>
-                            <property name="slider">true</property>
-                            <property name="valuelabel">$LOCALIZE[224]</property>
-                            <property name="detaillabel">$LOCALIZE[31259]</property>
-                            <property name="detail">$INFO[Player.Process(videofps)]</property>
+                            <property name="detail">$INFO[Player.Process(videofps),, $LOCALIZE[31259]]</property>
                             <onclick>ActivateWindow(1149)</onclick>
                         </item>
                         <item>
-                            <label>$INFO[VideoPlayer.VideoResolution]</label>
-                            <label2>$LOCALIZE[31207]</label2>
-                            <icon>special://skin/extras/icons/video.png</icon>
-                            <property name="valuelabel">$LOCALIZE[169]</property>
-                            <property name="tags">$INFO[VideoPlayer.VideoCodec,&#x2002;,&#x2000;&#x2005;&#x2005;&#x2005;]$VAR[Label_VideoHDRCodec,&#x2002;,&#x2000;&#x2005;&#x2005;&#x2005;]$INFO[VideoPlayer.VideoAspect,&#x2002;,:1&#x2000;]</property>
-                            <onclick>Action(PlayerProcessInfo)</onclick>
+                            <label>$VAR[Label_OSD_ViewMode]</label>
+                            <label2>$LOCALIZE[629]</label2>
+                            <icon>special://skin/extras/icons/expand.png</icon>
+                            <onclick>RunScript(script.skinvariables,run_dialog=select,"heading=$LOCALIZE[629]",separator=||,"list=$LOCALIZE[630]||$LOCALIZE[631]||$LOCALIZE[39008]||$LOCALIZE[39009]||$LOCALIZE[632]||$LOCALIZE[633]||$LOCALIZE[634]||$LOCALIZE[635]","preselect=$VAR[Label_OSD_ViewMode]",executebuiltin_0=route=set_player_viewmode=normal,executebuiltin_1=route=set_player_viewmode=zoom,executebuiltin_2=route=set_player_viewmode=zoom120width,executebuiltin_3=route=set_player_viewmode=zoom110width,executebuiltin_4=route=set_player_viewmode=stretch4x3,executebuiltin_5=route=set_player_viewmode=widezoom,executebuiltin_6=route=set_player_viewmode=stretch16x9,executebuiltin_7=route=set_player_viewmode=original)</onclick>
                         </item>
                     </content>
+                    <include content="OSD_Stream_SettingRow">
+                        <param name="label">$LOCALIZE[216]</param>
+                        <param name="icon">magnifying-glass-plus</param>
+                        <param name="value">$INFO[Container(62081).ListItem.Property(zoom)]</param>
+                    </include>
+                    <include content="OSD_Stream_SettingRow">
+                        <param name="label">$LOCALIZE[464]</param>
+                        <param name="icon">brightness</param>
+                        <param name="visible">$EXP[Exp_OSD_HasPictureAdjustment]</param>
+                    </include>
+                    <include content="OSD_Stream_SettingRow">
+                        <param name="label">$LOCALIZE[465]</param>
+                        <param name="icon">contrast</param>
+                        <param name="visible">$EXP[Exp_OSD_HasPictureAdjustment]</param>
+                    </include>
+                </include>
+                <!-- The current view mode and zoom amount -->
+                <include content="Object_Hidden_List">
+                    <param name="id">62081</param>
+                    <content>$VAR[Path_OSD_ViewMode]</content>
                 </include>
             </control>
 

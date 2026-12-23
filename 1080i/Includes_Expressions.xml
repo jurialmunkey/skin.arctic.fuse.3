@@ -314,16 +314,20 @@
          The speed ruler has no heading, so the heading scales are excluded there -->
     <expression name="Exp_DialogSlider_RulerDecimal">[[!Window.IsVisible(1149) + [$EXP[Exp_DialogSlider_CentreScale] | $EXP[Exp_DialogSlider_Zoom]]] | [Window.IsVisible(1149) + Player.TempoEnabled]]</expression>
     <expression name="Exp_DialogSlider_RulerSpeed">[[!Window.IsVisible(1149) + $EXP[Exp_DialogSlider_LeftScale]] | [Window.IsVisible(1149) + !Player.TempoEnabled]]</expression>
-    <expression name="Exp_OSD_StreamRows">[Window.IsVisible(1146) | Window.IsVisible(1147) | Window.IsVisible(1148)]</expression>
+    <!-- Where Kodi's video renderer can change brightness and contrast. Kodi also counts Android and webOS as Linux, and their hardware renderers can not.
+         On Linux neither can direct hardware output, which is only used with the drm_prime decoders -->
+    <expression name="Exp_OSD_HasPictureAdjustment">[System.Platform.Windows | System.Platform.Darwin | [System.Platform.Linux + !System.Platform.Android + !System.Platform.WebOS + !String.Contains(Player.Process(videodecoder),drm_prime)]]</expression>
+    <!-- SkinVariables has the settings dialog open to reach one of its sliders -->
+    <expression name="Exp_DialogSettings_SliderOnly">!String.IsEmpty(Window(Home).Property(SkinVariables.SettingSlider))</expression>
     <expression name="Exp_DialogSelect_Standard">[!Window.IsActive(12015) + ![Window.IsDialogTopMost(gamevideofilter) | Window.IsDialogTopMost(gamestretchmode) | Window.IsDialogTopMost(gamesaves) | Window.IsDialogTopMost(gamevideorotation) | Window.IsDialogTopMost(ingamesaves)]]</expression>
     <expression name="Exp_DialogSubtitles_NoResults">Integer.IsEqual(Container(120).NumItems,0)</expression>
     <expression name="Exp_OSD_StreamCovered">[Window.IsVisible(DialogSettings.xml) | Window.IsVisible(DialogSubtitles.xml) | [Window.IsVisible(DialogSelect.xml) + $EXP[Exp_DialogSelect_Standard]]]</expression>
-    <!-- Switching between the info and stream card dialogs: buttons 6005-6008 open them once the previous one has closed -->
-    <expression name="Exp_OSD_CardSwitch">Integer.IsGreater(Window(Home).Property(OSD.FocusOnClose),6004)</expression>
+    <!-- Switching between the info and stream list dialogs: buttons 6005-6008 open them once the previous one has closed -->
+    <expression name="Exp_OSD_ListSwitch">Integer.IsGreater(Window(Home).Property(OSD.FocusOnClose),6004)</expression>
     <!-- Visible rather than active so it covers the close animation -->
-    <expression name="Exp_OSD_CardDialog">[Window.IsVisible(1145) | Window.IsVisible(1146) | Window.IsVisible(1147) | Window.IsVisible(1148) | $EXP[Exp_OSD_CardSwitch]]</expression>
+    <expression name="Exp_OSD_ListDialog">[Window.IsVisible(1145) | Window.IsVisible(1146) | Window.IsVisible(1147) | Window.IsVisible(1148) | Window.IsVisible(DialogPlayerProcessInfo.xml) | $EXP[Exp_OSD_ListSwitch]]</expression>
     <expression name="Exp_StreamRow_IsStream">!String.IsEmpty(ListItem.Property(isfolder))</expression>
-    <expression name="Exp_OSD_HideControls">[Window.IsActive(1140) | Window.IsActive(1141) | Window.IsActive(1142) | Window.IsActive(videobookmarks) | Window.IsVisible(DialogPlayerProcessInfo.xml) | Window.IsActive(pvrosdguide) | Window.IsActive(pvrosdchannels) | Window.IsActive(script-upnext-stillwatching.xml) | Window.IsActive(script-upnext-upnext.xml) | Window.IsActive(script-jellyfin-skip.xml)]</expression>
+    <expression name="Exp_OSD_HideControls">[Window.IsActive(1140) | Window.IsActive(1141) | Window.IsActive(1142) | Window.IsActive(videobookmarks) | Window.IsActive(pvrosdguide) | Window.IsActive(pvrosdchannels) | Window.IsActive(script-upnext-stillwatching.xml) | Window.IsActive(script-upnext-upnext.xml) | Window.IsActive(script-jellyfin-skip.xml)]</expression>
 
     <!-- ==== -->
     <!-- Misc -->

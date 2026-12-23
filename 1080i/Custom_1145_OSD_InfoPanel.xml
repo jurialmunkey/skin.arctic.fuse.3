@@ -3,29 +3,35 @@
 
     <defaultcontrol always="true">6005</defaultcontrol>
     <include>OSD_CustomDialog_FocusHandover</include>
+    <include content="OSD_Stream_List_OnLoad">
+        <param name="id">6205</param>
+    </include>
 
     <controls>
 
-        <include>OSD_CloseOnMouseOver</include>
+        <include content="OSD_CloseOnMouseOver">
+            <param name="right">920</param>
+        </include>
 
         <control type="group">
             <include>OSD_HideControls</include>
-            <visible>!Window.IsActive(DialogPlayerProcessInfo.xml)</visible>
-
             <left>view_pad</left>
             <right>view_pad</right>
 
             <control type="group">
-                <left>-view_pad</left>
-                <right>-view_pad</right>
-                <visible>!$EXP[Exp_OSD_StreamCovered] + !$EXP[Exp_OSD_SliderVisible]</visible>
-                <include content="Animation_SlideIn_Dialog">
-                    <param name="posy">48</param>
-                    <param name="windowopen_condition">!$EXP[Exp_OSD_CardSwitch]</param>
-                </include>
-                <include content="Process_View">
-                    <param name="tray">false</param>
-                    <param name="ondown">6005</param>
+                <visible>!Window.IsActive(DialogPlayerProcessInfo.xml)</visible>
+                <include content="OSD_Stream_List">
+                    <param name="label">$LOCALIZE[19033]</param>
+                    <param name="id">6205</param>
+                    <param name="buttonid">6005</param>
+                    <onback>6005</onback>
+                    <include content="OSD_Stream_List_OnLeft">
+                        <param name="id">6008</param>
+                    </include>
+                    <include content="OSD_Stream_List_OnRight">
+                        <param name="id">6006</param>
+                    </include>
+                    <include>Process_Rows</include>
                 </include>
             </control>
 
@@ -36,7 +42,7 @@
                     <param name="icon">special://skin/extras/icons/info2.png</param>
                     <param name="iconoffset_condition">false</param>
                     <param name="button_5">true</param>
-                    <param name="onup">14</param>
+                    <param name="onup">SetFocus(6205)</param>
                 </include>
             </control>
         </control>
