@@ -136,9 +136,9 @@
                             <param name="itemlayout_w">280</param>
                             <param name="itemlayout_include">Layout_DialogSimple</param>
                             <param name="orientation">vertical</param>
-                            <content>plugin://plugin.program.autocompletion?info=autocomplete&amp;&amp;id=$INFO[Control.GetLabel(312).index(1)]</content>
-                            <visible>!Control.IsViible(313)</visible>
-                            <visible>!Control.IsViible(314)</visible>
+                            <content>$VAR[DialogKeyboard_Suggestions_Path]</content>
+                            <visible>!Control.IsVisible(313)</visible>
+                            <visible>!Control.IsVisible(314)</visible>
                             <onup>9000</onup>
                             <onleft>8000</onleft>
                             <top>230</top>
@@ -149,6 +149,10 @@
             </control>
         </control>
     </include>
+
+    <variable name="DialogKeyboard_Suggestions_Path">
+        <value condition="System.AddonIsEnabled(plugin.program.autocompletion) + !Control.IsVisible(313) + !Control.IsVisible(314)">plugin://plugin.program.autocompletion?info=autocomplete&amp;&amp;id=$INFO[Control.GetLabel(312).index(1)]</value>
+    </variable>
 
     <include name="DialogKeyboard_Items">
         <definition>
@@ -166,8 +170,8 @@
             <orientation>horizontal</orientation>
             <itemgap>keyboard_pad</itemgap>
             <height>80</height>
-            <onright condition="!Integer.IsEqual(Container(3).NumItems,0)">3</onright>
-            <onright condition="Integer.IsEqual(Container(3).NumItems,0)">9000</onright>
+            <onright condition="Control.IsVisible(3) + !Integer.IsEqual(Container(3).NumItems,0)">3</onright>
+            <onright condition="!Control.IsVisible(3) | Integer.IsEqual(Container(3).NumItems,0)">9000</onright>
             <nested />
         </control>
     </include>
