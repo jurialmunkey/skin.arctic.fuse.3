@@ -178,30 +178,22 @@
         <content>$INFO[Window(Home).Property(PlayTrailerItems)]</content>
     </include>
 
-    <!-- Reopens the dialog (and the setup wizard behind it) so Kodi reloads them with changed conditional includes, without reloading the skin -->
+    <!-- Reopens the dialog (and the setup wizard behind it) so Kodi reloads them with changed conditional includes, without reloading the skin.
+         Skipped while a skin reload waits for the wizard to close, which shows the change then. See Action_SetupWizard_Reload -->
     <include name="DialogCustom_Reopen">
         <param name="condition">true</param>
         <definition>
-            <onclick condition="$PARAM[condition] + Window.IsVisible(1130)">AlarmClock(dialogreopena,ActivateWindow(1130),00:00,silent)</onclick>
-            <onclick condition="$PARAM[condition]">AlarmClock(dialogreopenb,ActivateWindow($PARAM[window]),00:00,silent)</onclick>
-            <onclick condition="$PARAM[condition]">Dialog.Close($PARAM[window],true)</onclick>
-            <onclick condition="$PARAM[condition] + Window.IsVisible(1130)">Dialog.Close(1130,true)</onclick>
+            <onclick condition="String.IsEmpty(Window(Home).Property(SetupWizard.Reload)) + $PARAM[condition] + Window.IsVisible(1130)">AlarmClock(dialogreopena,ActivateWindow(1130),00:00,silent)</onclick>
+            <onclick condition="String.IsEmpty(Window(Home).Property(SetupWizard.Reload)) + $PARAM[condition]">AlarmClock(dialogreopenb,ActivateWindow($PARAM[window]),00:00,silent)</onclick>
+            <onclick condition="String.IsEmpty(Window(Home).Property(SetupWizard.Reload)) + $PARAM[condition]">Dialog.Close($PARAM[window],true)</onclick>
+            <onclick condition="String.IsEmpty(Window(Home).Property(SetupWizard.Reload)) + $PARAM[condition] + Window.IsVisible(1130)">Dialog.Close(1130,true)</onclick>
         </definition>
     </include>
 
-    <include name="DialogCustom_Reload_1118">
-        <param name="condition_service">false</param>
-        <param name="condition">true</param>
-        <param name="window">1118</param>
-        <definition>
-            <!-- Alarms are set before the reload: list items queue their actions, and the reload discards anything still queued behind it -->
-            <onclick condition="$PARAM[condition]">AlarmClock(refocusblura,SetFocus(10011),00:00,silent)</onclick>
-            <onclick condition="$PARAM[condition]">AlarmClock(refocusblurb,SetFocus(10001),00:00,silent)</onclick>
-            <onclick condition="$PARAM[condition] + Window.IsVisible(1130)">AlarmClock(refocusblurbwizard,ActivateWindow(1130),00:00,silent)</onclick>
-            <onclick condition="$PARAM[condition]">AlarmClock(refocusblurc,ActivateWindow($PARAM[window]),00:00,silent)</onclick>
-            <onclick condition="$PARAM[condition] + $PARAM[condition_service]">AlarmClock(refocusblurd,RunScript(plugin.video.themoviedb.helper,restart_service),00:01,silent)</onclick>
-            <onclick condition="$PARAM[condition]">ReloadSkin()</onclick>
-        </definition>
+    <!-- Restarts the TMDbHelper service with the changed blur settings -->
+    <include name="DialogCustom_Reload_Blur">
+        <onclick>AlarmClock(restart_tmdbhelper,RunScript(plugin.video.themoviedb.helper,restart_service),00:01,silent)</onclick>
+        <include>Action_SetupWizard_Reload</include>
     </include>
 
 
@@ -317,7 +309,7 @@
                 <param name="has_label2">$PARAM[has_label2]</param>
                 <onclick>$PARAM[action]</onclick>
                 <onclick>Dialog.Close(1119,true)</onclick>
-                <include>DialogCustom_Reload_1118</include>
+                <include>Action_SetupWizard_Reload</include>
             </include>
         </definition>
     </include>
@@ -337,9 +329,7 @@
             <onclick>Skin.SetString(TMDbHelper.Blur.Radius,90)</onclick>
             <onclick>Skin.SetBool(TMDbHelper.EnableBlur)</onclick>
             <onclick>Skin.SetBool(TMDbHelper.EnableCrop)</onclick>
-            <include content="DialogCustom_Reload_1118">
-                <param name="condition_service">true</param>
-            </include>
+            <include>DialogCustom_Reload_Blur</include>
         </include>
 
         <include content="Button_Dialog_Setting">
@@ -356,9 +346,7 @@
             <onclick>Skin.SetString(TMDbHelper.Blur.Radius,60)</onclick>
             <onclick>Skin.SetBool(TMDbHelper.EnableBlur)</onclick>
             <onclick>Skin.SetBool(TMDbHelper.EnableCrop)</onclick>
-            <include content="DialogCustom_Reload_1118">
-                <param name="condition_service">true</param>
-            </include>
+            <include>DialogCustom_Reload_Blur</include>
         </include>
 
         <include content="Button_Dialog_Setting">
@@ -375,9 +363,7 @@
             <onclick>Skin.SetString(TMDbHelper.Blur.Radius,30)</onclick>
             <onclick>Skin.SetBool(TMDbHelper.EnableBlur)</onclick>
             <onclick>Skin.SetBool(TMDbHelper.EnableCrop)</onclick>
-            <include content="DialogCustom_Reload_1118">
-                <param name="condition_service">true</param>
-            </include>
+            <include>DialogCustom_Reload_Blur</include>
         </include>
 
         <include content="Button_Dialog_Setting">
@@ -392,9 +378,7 @@
             <param name="has_label2">true</param>
             <onclick>Skin.Reset(TMDbHelper.EnableBlur)</onclick>
             <onclick>Skin.Reset(TMDbHelper.EnableCrop)</onclick>
-            <include content="DialogCustom_Reload_1118">
-                <param name="condition_service">true</param>
-            </include>
+            <include>DialogCustom_Reload_Blur</include>
         </include>
 
         <include content="Button_Divider_Label">
@@ -422,14 +406,15 @@
             <onclick>ActivateWindow(1119)</onclick>
         </include>
 
-        <include content="Settings_Button" condition="$EXP[Exp_TMDbHelper_IsBlur]">
+        <include content="Settings_Button">
             <param name="dialog">true</param>
             <param name="id">8009</param>
             <param name="control">radiobutton</param>
+            <visible>$EXP[Exp_TMDbHelper_IsBlur]</visible>
             <label>$LOCALIZE[31297]</label>
             <selected>Skin.HasSetting(Background.ExtraFanart)</selected>
             <onclick>Skin.ToggleSetting(Background.ExtraFanart)</onclick>
-            <include>DialogCustom_Reload_1118</include>
+            <include>Action_SetupWizard_Reload</include>
         </include>
     </include>
 

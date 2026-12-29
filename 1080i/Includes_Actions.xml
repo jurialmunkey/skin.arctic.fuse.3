@@ -257,9 +257,30 @@
 
     <include name="Action_SetupWizard_Finish">
         <include>Action_Shortcuts_Rebuild</include>
-        <onclick>Dialog.Close(1130,true)</onclick>
         <!-- If shortcuts changed, the rebuild on dialog close already reloads the skin. -->
-        <onclick condition="!$EXP[Exp_Shortcuts_EditedSinceOpen]">AlarmClock(setupwizardfinish,ReloadSkin(),00:00,silent)</onclick>
+        <include content="Action_SetupWizard_Reload">
+            <param name="condition">!$EXP[Exp_Shortcuts_EditedSinceOpen]</param>
+        </include>
+        <onclick>Dialog.Close(1130,true)</onclick>
+    </include>
+
+    <!-- Reloads the skin once the setup wizard (1130) closes, for settings used by conditional includes. Nothing may reopen
+         the wizard or a dialog over it for the reload: skin settings restores its own view then and locks up under a dialog.
+         SetupWizard.Reload is "close" when closing the wizard starts the reload, or "queued" when a gradient change
+         has already requested one, which covers the other changes too. -->
+    <include name="Action_SetupWizard_Reload">
+        <param name="condition">true</param>
+        <definition>
+            <onclick condition="String.IsEmpty(Window(Home).Property(SetupWizard.Reload)) + $PARAM[condition]">SetProperty(SetupWizard.Reload,close,Home)</onclick>
+        </definition>
+    </include>
+
+    <include name="Action_SetupWizard_Reload_OnUnLoad">
+        <param name="condition">true</param>
+        <definition>
+            <onload>ClearProperty(SetupWizard.Reload,Home)</onload>
+            <onunload condition="String.IsEqual(Window(Home).Property(SetupWizard.Reload),close) + $PARAM[condition]">AlarmClock(setupwizardreload,ReloadSkin(),00:00,silent)</onunload>
+        </definition>
     </include>
 
     <include name="Action_View_Movement_OnDown">

@@ -6,6 +6,9 @@
         <defaultcontrol always="true">3</defaultcontrol>
         <!-- Presets are saved on confirmation, so closing with Back must also rebuild the shortcuts. -->
         <include>Action_BuildShortcuts_Dialog_OnUnLoad</include>
+        <include content="Action_SetupWizard_Reload_OnUnLoad">
+            <param name="condition">!$EXP[Exp_Shortcuts_EditedSinceOpen]</param>
+        </include>
         <onload>SetFocus(3,$INFO[Window(Home).Property(SetupWizard.Index)],absolute)</onload>
         <onunload>SetProperty(SetupWizard.Index,$INFO[Container(3).ListItem.Property(index)],Home)</onunload>
         <controls>
@@ -17,6 +20,7 @@
     <include name="DialogSetupWizard_Window_Page">
         <definition>
             <defaultcontrol always="true">$PARAM[focus]</defaultcontrol>
+            <include>Action_SetupWizard_Reload_OnUnLoad</include>
             <controls>
                 <include content="DialogSetupWizard">
                     <param name="rail">false</param>
@@ -922,11 +926,8 @@
                     <param name="id">5412</param>
                     <label>$VAR[Label_Setting_FocusStyle]</label>
                     <onclick>Skin.ToggleSetting(OutlinedFocusedStyle)</onclick>
-                    <!-- Focus textures are conditional includes, so reload the skin and reopen the wizard on this button -->
-                    <onclick>SetProperty(SetupWizard.Index,$INFO[Container(3).ListItem.Property(index)],Home)</onclick>
-                    <onclick>AlarmClock(focusstylewizard,ActivateWindow(1130),00:00,silent)</onclick>
-                    <onclick>AlarmClock(focusstylebutton,SetFocus(5412),00:00,silent)</onclick>
-                    <onclick>ReloadSkin()</onclick>
+                    <!-- Focus textures are conditional includes, so they change once the wizard closes. The button previews the style. -->
+                    <include>Action_SetupWizard_Reload</include>
                     <onleft>54</onleft>
                     <onup>53</onup>
                     <align>center</align>
