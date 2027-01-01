@@ -19,8 +19,28 @@
                 <left>view_pad</left>
                 <visible>!Window.IsVisible(1142)</visible>
                 <control type="group">
-                    <animation effect="zoom" start="0,0,280,280" end="0,-400,480,480" time="400" tween="cubic" easing="out" reversible="false" condition="[Window.IsVisible(script-cu-lrclyrics-main.xml) | [!String.IsEmpty(Window(Home).Property(OSDArtistDetails)) + !Window.IsVisible(1142)]]">Conditional</animation>
-                    <animation effect="zoom" end="0,0,280,280" start="0,-400,480,480" time="400" tween="cubic" easing="out" reversible="false" condition="![Window.IsVisible(script-cu-lrclyrics-main.xml) | [!String.IsEmpty(Window(Home).Property(OSDArtistDetails)) + !Window.IsVisible(1142)]]">Conditional</animation>
+                    <animation effect="zoom" start="0,0,280,280" end="0,-400,480,480" time="400" tween="cubic" easing="out" reversible="false" condition="$EXP[Exp_OSD_MusicDetails]">Conditional</animation>
+                    <animation effect="zoom" end="0,0,280,280" start="0,-400,480,480" time="400" tween="cubic" easing="out" reversible="false" condition="!$EXP[Exp_OSD_MusicDetails]">Conditional</animation>
+                    <!-- Disc slides out of the top of the small cover and back behind it as the cover zooms. It opens once the cover has faded in so it doesn't show through -->
+                    <control type="group">
+                        <include content="Animation_Slide_In">
+                            <param name="type">WindowOpen</param>
+                            <param name="condition">!$EXP[Exp_OSD_MusicDetails]</param>
+                            <param name="posy">140</param>
+                            <param name="delay">300</param>
+                        </include>
+                        <animation effect="slide" start="0,-140" end="0" time="400" tween="cubic" easing="out" reversible="false" condition="$EXP[Exp_OSD_MusicDetails]">Conditional</animation>
+                        <animation effect="slide" start="0" end="0,-140" time="400" tween="cubic" easing="out" reversible="false" condition="!$EXP[Exp_OSD_MusicDetails]">Conditional</animation>
+                        <control type="image">
+                            <left>10</left>
+                            <right>10</right>
+                            <top>10</top>
+                            <bottom>10</bottom>
+                            <fadetime>background_fadetime</fadetime>
+                            <texture background="true">$VAR[Image_Player_DiscArt]</texture>
+                            <animation effect="rotate" start="0" end="-360" time="30000" loop="true" center="auto" condition="!Player.Paused">Conditional</animation>
+                        </control>
+                    </control>
                     <include content="Object_BigPoster">
                         <param name="diffuse">diffuse/square_w280_h280.png</param>
                         <param name="icon">$INFO[Player.Icon]</param>
@@ -33,7 +53,7 @@
                     <bottom>-20</bottom>
                     <control type="group">
                         <width>460</width>
-                        <visible>[Window.IsVisible(script-cu-lrclyrics-main.xml) | [!String.IsEmpty(Window(Home).Property(OSDArtistDetails)) + !Window.IsVisible(1142)]]</visible>
+                        <visible>$EXP[Exp_OSD_MusicDetails]</visible>
                         <animation effect="slide" start="340" end="0" time="400" tween="cubic" easing="out" reversible="false">Visible</animation>
                         <animation type="Hidden" reversible="false">
                             <effect type="slide" end="340" start="0" time="400" tween="cubic" easing="out" reversible="false" />
@@ -48,7 +68,7 @@
                     <control type="group">
                         <left>340</left>
                         <width>1080</width>
-                        <visible>![Window.IsVisible(script-cu-lrclyrics-main.xml) | [!String.IsEmpty(Window(Home).Property(OSDArtistDetails)) + !Window.IsVisible(1142)]]</visible>
+                        <visible>!$EXP[Exp_OSD_MusicDetails]</visible>
                         <animation type="Visible" reversible="false">
                             <effect type="slide" end="0" start="-340" time="400" tween="cubic" easing="out" reversible="false" />
                             <effect type="fade" start="0" end="100" delay="400" time="0" reversible="false" />
