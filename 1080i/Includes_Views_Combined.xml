@@ -308,12 +308,16 @@
     <include name="View_ComboList_Loading_Item">
         <param name="height">133.33</param>
         <param name="width">237.037</param>
+        <param name="detailed">!Window.IsVisible(videos)</param>
         <definition>
             <control type="group">
                 <top>40</top>
                 <left>40</left>
                 <height>$PARAM[height]</height>
                 <control type="group">
+                    <include content="Object_Width" condition="$PARAM[detailed]">
+                        <param name="width">$PARAM[height]</param>
+                    </include>
                     <width>$PARAM[width]</width>
                     <include content="Object_ItemBack">
                         <param name="shadow_colordiffuse">shadow_soft</param>
@@ -322,6 +326,9 @@
                 </control>
 
                 <control type="group">
+                    <include content="Object_Left" condition="$PARAM[detailed]">
+                        <param name="left">$PARAM[height]</param>
+                    </include>
                     <left>$PARAM[width]</left>
                     <top>-10</top>
                     <control type="group">
@@ -457,12 +464,14 @@
         <param name="variation">-4</param>
         <param name="misc">237.037</param>
         <param name="diffuse">diffuse/landscape_w237_h133.png</param>
+        <param name="detailed">!Window.IsVisible(videos)</param>
         <definition>
             <include content="List_DialogSelect">
                 <param name="id">53$PARAM[id]</param>
                 <param name="textcolor">main_fg</param>
                 <param name="control">$PARAM[control]</param>
                 <param name="itemlayout_include">$PARAM[itemlayout_include]</param>
+                <param name="detailed">$PARAM[detailed]</param>
                 <param name="variation">$PARAM[variation]</param>
                 <param name="item_height">$PARAM[item_height]</param>
                 <param name="misc">$PARAM[misc]</param>
@@ -554,73 +563,101 @@
 
     <!-- Combined List -->
     <include name="View_528_List_Combined">
-        <control type="group">
-            <left>20</left>
-            <right>460</right>
-            <top>330</top>
-            <bottom>140</bottom>
-            <visible>Control.IsVisible(528)</visible>
-            <include content="View_ComboList_Expanded">
-                <param name="id">8</param>
-                <onup>528</onup>
-                <ondown>SetFocus(538,0,absolute)</ondown>
-                <ondown>528</ondown>
-                <onfocus>SetProperty(InfoPanel.FullSwitch,List,Home)</onfocus>
-            </include>
-            <control type="grouplist">
-                <top>-20</top>
+        <include content="View_ComboExpanded_Include" condition="Window.IsVisible(videos)">
+            <param name="right">460</param>
+            <param name="artwork">Art(poster)</param>
+            <param name="width">400</param>
+            <param name="diffuse">diffuse/poster_w400_h570.png</param>
+            <param name="aspectratio">stretch</param>
+        </include>
+        <include content="View_ComboExpanded_Include" condition="!Window.IsVisible(videos)">
+            <param name="right">630</param>
+            <param name="artwork">Art(thumb)</param>
+            <param name="width">570</param>
+            <param name="diffuse">diffuse/square_w570_h570.png</param>
+            <param name="aspectratio">scale</param>
+        </include>
+    </include>
+
+    <include name="View_ComboExpanded_Include">
+        <definition>
+            <control type="group">
                 <left>20</left>
-                <right>-80</right>
-                <orientation>vertical</orientation>
-
-                <animation type="Conditional" reversible="false" condition="Container(538).IsUpdating">
-                    <effect type="fade" start="0" end="100" time="200" delay="600" />
-                </animation>
-                <animation type="Conditional" reversible="false" condition="!Container(538).IsUpdating">
-                    <effect type="fade" start="100" end="0" time="0" delay="0" />
-                </animation>
-
-                <itemgap>25</itemgap>
-
-                <include>View_ComboList_Loading_Item</include>
-                <include>View_ComboList_Loading_Item</include>
-                <include>View_ComboList_Loading_Item</include>
-            </control>
-        </control>
-        <control type="group">
-            <bottom>180</bottom>
-            <right>80</right>
-            <control type="group">
-                <visible>!Container(538).IsUpdating</visible>
-                <animation type="Hidden" reversible="false">
-                    <effect type="fade" start="100" end="0" time="200" delay="600" />
-                </animation>
-                <control type="group">
-                    <visible>!String.IsEmpty(Container(538).ListItem.Art(poster))</visible>
-                    <include content="View_Media_Poster_Static">
-                        <param name="image">$INFO[Container(538).ListItem.Art(poster)]</param>
-                    </include>
-                </control>
-                <control type="group">
-                    <visible>String.IsEmpty(Container(538).ListItem.Art(poster))</visible>
-                    <include content="View_Media_Poster_Static">
-                        <param name="image">$INFO[Container(528).ListItem.Art(poster)]</param>
-                    </include>
-                </control>
-            </control>
-            <control type="group">
-                <animation type="Conditional" reversible="false" condition="Container(538).IsUpdating">
-                    <effect type="fade" start="0" end="100" time="200" delay="600" />
-                </animation>
-                <animation type="Conditional" reversible="false" condition="!Container(538).IsUpdating">
-                    <effect type="fade" start="100" end="0" time="0" delay="0" />
-                </animation>
-                <include content="View_Media_Poster_Static">
-                    <param name="image">noop</param>
+                <right>$PARAM[right]</right>
+                <top>330</top>
+                <bottom>140</bottom>
+                <visible>Control.IsVisible(528)</visible>
+                <include content="View_ComboList_Expanded">
+                    <param name="id">8</param>
+                    <onup>528</onup>
+                    <ondown>SetFocus(538,0,absolute)</ondown>
+                    <ondown>528</ondown>
+                    <onfocus>SetProperty(InfoPanel.FullSwitch,List,Home)</onfocus>
                 </include>
+                <control type="grouplist">
+                    <top>-20</top>
+                    <left>20</left>
+                    <right>-80</right>
+                    <orientation>vertical</orientation>
+
+                    <animation type="Conditional" reversible="false" condition="Container(538).IsUpdating">
+                        <effect type="fade" start="0" end="100" time="200" delay="600" />
+                    </animation>
+                    <animation type="Conditional" reversible="false" condition="!Container(538).IsUpdating">
+                        <effect type="fade" start="100" end="0" time="0" delay="0" />
+                    </animation>
+
+                    <itemgap>25</itemgap>
+
+                    <include>View_ComboList_Loading_Item</include>
+                    <include>View_ComboList_Loading_Item</include>
+                    <include>View_ComboList_Loading_Item</include>
+                </control>
             </control>
-            <visible>Control.IsVisible(528)</visible>
-        </control>
+            <control type="group">
+                <bottom>180</bottom>
+                <right>80</right>
+                <control type="group">
+                    <visible>!Container(538).IsUpdating</visible>
+                    <animation type="Hidden" reversible="false">
+                        <effect type="fade" start="100" end="0" time="200" delay="600" />
+                    </animation>
+                    <control type="group">
+                        <visible>!String.IsEmpty(Container(538).ListItem.$PARAM[artwork])</visible>
+                        <include content="View_Media_Static">
+                            <param name="width">$PARAM[width]</param>
+                            <param name="diffuse">$PARAM[diffuse]</param>
+                            <param name="aspectratio">$PARAM[aspectratio]</param>
+                            <param name="image">$INFO[Container(538).ListItem.$PARAM[artwork]]</param>
+                        </include>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEmpty(Container(538).ListItem.$PARAM[artwork])</visible>
+                        <include content="View_Media_Static">
+                            <param name="width">$PARAM[width]</param>
+                            <param name="diffuse">$PARAM[diffuse]</param>
+                            <param name="aspectratio">$PARAM[aspectratio]</param>
+                            <param name="image">$INFO[Container(528).ListItem.$PARAM[artwork]]</param>
+                        </include>
+                    </control>
+                </control>
+                <control type="group">
+                    <animation type="Conditional" reversible="false" condition="Container(538).IsUpdating">
+                        <effect type="fade" start="0" end="100" time="200" delay="600" />
+                    </animation>
+                    <animation type="Conditional" reversible="false" condition="!Container(538).IsUpdating">
+                        <effect type="fade" start="100" end="0" time="0" delay="0" />
+                    </animation>
+                    <include content="View_Media_Static">
+                        <param name="width">$PARAM[width]</param>
+                        <param name="diffuse">$PARAM[diffuse]</param>
+                        <param name="aspectratio">$PARAM[aspectratio]</param>
+                        <param name="image">noop</param>
+                    </include>
+                </control>
+                <visible>Control.IsVisible(528)</visible>
+            </control>
+        </definition>
     </include>
 
     <include name="View_Combined_Row_Horz_Selector">

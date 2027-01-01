@@ -1251,7 +1251,10 @@
     </include>
 
     <include name="Layout_MediaList_Detailed">
+        <!-- detailed: square artwork instead of landscape, as wide as the artwork of a 198.33 row is high -->
         <param name="detailed">false</param>
+        <param name="square_w">133.33</param>
+        <param name="square_diffuse">diffuse/square_w133_h133.png</param>
         <param name="selected">false</param>
         <param name="variation">false</param>
         <param name="icon">$VAR[Image_Landscape]</param>
@@ -1276,6 +1279,9 @@
                         <visible>$PARAM[selected]</visible>
                     </control>
                     <control type="group">
+                        <include content="Object_Width" condition="$PARAM[detailed]">
+                            <param name="width">$PARAM[square_w]</param>
+                        </include>
                         <width>$PARAM[misc]</width>
                         <top>20</top>
                         <bottom>20</bottom>
@@ -1284,10 +1290,17 @@
                             <param name="selected">$PARAM[selected]</param>
                             <param name="shadow_colordiffuse">$PARAM[shadow_colordiffuse]</param>
                         </include>
-                        <include content="Object_Layout_Image_Icon">
+                        <include content="Object_Layout_Image_Icon" condition="![$PARAM[detailed]]">
                             <param name="diffuse">$PARAM[diffuse]</param>
                             <param name="icon">$PARAM[icon]</param>
                             <param name="main_artwork">Art(fanart)</param>
+                            <param name="selected">$PARAM[selected]</param>
+                            <param name="aspectratio">scale</param>
+                        </include>
+                        <include content="Object_Layout_Image_Icon" condition="$PARAM[detailed]">
+                            <param name="diffuse">$PARAM[square_diffuse]</param>
+                            <param name="icon">$VAR[Image_Square]</param>
+                            <param name="main_artwork">Art(poster)</param>
                             <param name="selected">$PARAM[selected]</param>
                             <param name="aspectratio">scale</param>
                         </include>
@@ -1301,6 +1314,9 @@
                     <control type="group">
                         <top>-5</top>
                         <bottom>25</bottom>
+                        <include content="Object_Left" condition="$PARAM[detailed]">
+                            <param name="left">$PARAM[square_w]</param>
+                        </include>
                         <left>$PARAM[misc]</left>
                         <control type="group">
                             <top>$PARAM[variation]</top>
