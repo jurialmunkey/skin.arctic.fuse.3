@@ -616,11 +616,34 @@
         </control>
     </include>
 
+    <include name="Layout_PVRGuide_Channels_Text">
+        <param name="selected">false</param>
+        <param name="visible">true</param>
+        <param name="right">0</param>
+        <definition>
+            <include content="Object_InfoCircle_Text_Top">
+                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                <label>$INFO[ListItem.ChannelName]</label>
+                <left>80</left>
+                <right>$PARAM[right]</right>
+                <visible>$PARAM[visible]</visible>
+            </include>
+            <include content="Object_InfoCircle_Text_Sub">
+                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                <label>$INFO[ListItem.ChannelNumberLabel,$LOCALIZE[19029] ,]</label>
+                <left>80</left>
+                <right>$PARAM[right]</right>
+                <visible>$PARAM[visible]</visible>
+            </include>
+        </definition>
+    </include>
+
     <include name="Layout_PVRGuide_Channels">
         <param name="detailed">false</param>
         <param name="selected">false</param>
         <param name="bottom">0</param>
         <param name="right">20</param>
+        <param name="indicator">ListItem.IsRecording | [ListItem.HasArchive + !Skin.HasSetting(Indicator.DisablePVRGuideCatchUp)]</param>
         <definition>
             <control type="group">
                 <right>$PARAM[right]</right>
@@ -635,19 +658,9 @@
                     <centertop>50%</centertop>
                     <left>-20</left>
                     <right>40</right>
-                    <control type="image">
-                        <right>0</right>
-                        <top>17</top>
-                        <width>18</width>
-                        <height>18</height>
-                        <aspectratio align="center" aligny="center">keep</aspectratio>
-                        <texture colordiffuse="ff6dbb9b">indicator/catchup.png</texture>
-                        <visible>ListItem.HasArchive + !Skin.HasSetting(Indicator.DisablePVRGuideCatchUp)</visible>
-                    </control>
                     <control type="group">
-                        <include content="Object_InfoCircle" condition="!$PARAM[selected]">
-                            <param name="name">$INFO[ListItem.ChannelNumberLabel,$LOCALIZE[19029] ,]</param>
-                            <param name="role">$INFO[ListItem.ChannelName]</param>
+                        <include content="Object_InfoCircle">
+                            <param name="include_labels">false</param>
                             <include content="Object_InfoCircle_Image">
                                 <param name="colordiffuse">main_bg_90</param>
                                 <param name="icon">common/white.png</param>
@@ -659,25 +672,30 @@
                                 <param name="aspectratio">keep</param>
                                 <param name="bordersize">5</param>
                             </include>
-                        </include>
-                        <include content="Object_InfoCircle" condition="$PARAM[selected]">
-                            <param name="name">$INFO[ListItem.ChannelNumberLabel,$LOCALIZE[19029] ,]</param>
-                            <param name="role">$INFO[ListItem.ChannelName]</param>
-                            <param name="textcolor_top">$VAR[ColorSelected]</param>
-                            <param name="textcolor_sub">$VAR[ColorSelected]</param>
-                            <include content="Object_InfoCircle_Image">
-                                <param name="colordiffuse">main_bg_90</param>
-                                <param name="icon">common/white.png</param>
-                                <param name="background">false</param>
+                            <include content="Layout_PVRGuide_Channels_Text">
+                                <param name="selected">$PARAM[selected]</param>
+                                <param name="visible">![$PARAM[indicator]]</param>
                             </include>
-                            <include content="Object_InfoCircle_Image">
-                                <param name="colordiffuse">white</param>
-                                <param name="icon">$VAR[Image_Poster]</param>
-                                <param name="aspectratio">keep</param>
-                                <param name="bordersize">5</param>
+                            <include content="Layout_PVRGuide_Channels_Text">
+                                <param name="selected">$PARAM[selected]</param>
+                                <param name="visible">[$PARAM[indicator]]</param>
+                                <param name="right">30</param>
                             </include>
                         </include>
                     </control>
+                </control>
+                <control type="image">
+                    <centerright>40</centerright>
+                    <centertop>50%</centertop>
+                    <width>24</width>
+                    <height>24</height>
+                    <aspectratio align="center" aligny="center">keep</aspectratio>
+                    <include content="Color_SelectedImage" condition="$PARAM[selected]">
+                        <param name="variant">_PVRIndicator</param>
+                    </include>
+                    <colordiffuse>main_fg_70</colordiffuse>
+                    <texture>$VAR[Image_PVRGuide_Indicator]</texture>
+                    <visible>$PARAM[indicator]</visible>
                 </control>
             </control>
         </definition>
@@ -693,14 +711,8 @@
                 <include content="Layout_PVRGuide_Channels">
                     <param name="detailed">$PARAM[detailed]</param>
                     <param name="selected">$PARAM[selected]</param>
+                    <param name="indicator">ListItem.IsRecording</param>
                 </include>
-                <control type="image">
-                    <right>50</right>
-                    <centertop>50%</centertop>
-                    <aspectratio align="right">keep</aspectratio>
-                    <height>32</height>
-                    <texture>$VAR[Image_PVRGuide_Indicator]</texture>
-                </control>
             </control>
             <control type="group">
                 <left>$PARAM[channelwidth]</left>
@@ -881,16 +893,6 @@
                     </include>
                     <colordiffuse>main_fg_70</colordiffuse>
                     <texture>$VAR[Image_PVRGuide_Indicator]</texture>
-                    <visible>ListItem.IsRecording | ListItem.HasTimer</visible>
-                </control>
-                <control type="image">
-                    <centerleft>0</centerleft>
-                    <centertop>40</centertop>
-                    <aspectratio align="center" aligny="center">keep</aspectratio>
-                    <width>30</width>
-                    <height>30</height>
-                    <texture colordiffuse="ff6dbb9b">indicator/catchup.png</texture>
-                    <visible>ListItem.IsPlayable + !ListItem.IsRecording + !ListItem.HasTimer + !Skin.HasSetting(Indicator.DisablePVRGuideCatchUp)</visible>
                 </control>
             </control>
 
