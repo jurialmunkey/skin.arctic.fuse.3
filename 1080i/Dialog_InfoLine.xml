@@ -28,29 +28,16 @@
                         <control type="group">
                             <include>Size_Group_Head</include>
                             <include content="Part_HeadText">
-                                <param name="label">$INFO[Window(Home).Property(CustomDialogSettingsTitle)]</param>
+                                <param name="label">$LOCALIZE[31938]: $VAR[Label_InfoLine_Type]</param>
                             </include>
-                            <control type="group">
-                                <top>80</top>
-                                <include content="Part_ItemLine">
-                                    <param name="label">$INFO[Container(7001).NumItems] $LOCALIZE[31939]</param>
-                                </include>
-                            </control>
-                        </control>
-                        <control type="group">
-                            <top>90</top>
-                            <include content="Info_Line">
-                                <param name="left">constant_dialog_pad</param>
-                                <param name="container">Container(7000).</param>
-                                <param name="colordiffuse">dialog_fg</param>
-                                <!-- The preview item is a plain video item without a channel -->
-                                <param name="preview_pvr">String.IsEqual(Window(Home).Property(InfoLine.Type),pvr)</param>
+                            <include content="Part_ItemLine">
+                                <param name="label">$INFO[Container(7001).NumItems] $LOCALIZE[31939]</param>
                             </include>
                         </control>
                         <control type="group">
                             <include>Size_Group_Body</include>
                             <control type="group">
-                                <top>80</top>
+                                <bottom>80</bottom>
                                 <control type="group">
                                     <include>Size_Grouplist_Pad</include>
                                     <!-- Items with shared global flags on the left, the type's own items on the right -->
@@ -76,6 +63,15 @@
                                     </include>
                                 </control>
                             </control>
+                            <include content="Part_BottomStrip">
+                                <include content="Info_Line">
+                                    <param name="left">0</param>
+                                    <param name="container">Container(7000).</param>
+                                    <param name="colordiffuse">dialog_fg</param>
+                                    <!-- The preview item is a plain video item without a channel -->
+                                    <param name="preview_pvr">String.IsEqual(Window(Home).Property(InfoLine.Type),pvr)</param>
+                                </include>
+                            </include>
                         </control>
                     </control>
                     <include content="Part_Button_Grouplist">
@@ -87,7 +83,7 @@
         </definition>
     </include>
 
-    <!-- Right panel of the info line editor. Info lines pick their styles when windows load, so switching a style reopens the editor to rebuild its includes -->
+    <!-- Right panel of the info line editor. Info lines pick their styles and the editor its type when windows load, so switching either reopens the editor to rebuild its includes -->
 
     <include name="InfoLine_Editor_Buttons">
         <include content="Button_Dialog">
@@ -98,11 +94,33 @@
             <onclick>Close</onclick>
         </include>
         <include content="Button_Dialog">
+            <param name="id">9006</param>
+            <param name="groupid">9106</param>
+            <param name="icon">special://skin/extras/icons/shapes.png</param>
+            <label>$LOCALIZE[467][CR]$VAR[Label_InfoLine_Type]</label>
+            <onclick condition="String.IsEqual(Window(Home).Property(InfoLine.Type),movie)">SetProperty(InfoLine.Type,tvshow,Home)</onclick>
+            <onclick condition="String.IsEqual(Window(Home).Property(InfoLine.Type),tvshow)">SetProperty(InfoLine.Type,season,Home)</onclick>
+            <onclick condition="String.IsEqual(Window(Home).Property(InfoLine.Type),season)">SetProperty(InfoLine.Type,set,Home)</onclick>
+            <onclick condition="String.IsEqual(Window(Home).Property(InfoLine.Type),set)">SetProperty(InfoLine.Type,episode,Home)</onclick>
+            <onclick condition="String.IsEqual(Window(Home).Property(InfoLine.Type),episode)">SetProperty(InfoLine.Type,pvr,Home)</onclick>
+            <onclick condition="String.IsEqual(Window(Home).Property(InfoLine.Type),pvr)">SetProperty(InfoLine.Type,movie,Home)</onclick>
+            <include content="InfoLine_Editor_Reopen">
+                <param name="id">9006</param>
+            </include>
+        </include>
+        <include content="Button_Dialog">
             <param name="id">9002</param>
             <param name="groupid">9102</param>
             <param name="icon">special://skin/extras/icons/triangle-exclamation.png</param>
             <label>$LOCALIZE[13007]</label>
-            <include>InfoLine_Reset</include>
+            <onclick>RunScript(script.skinvariables,run_dialog=yesnocustom,"heading=$LOCALIZE[13007]","message=$LOCALIZE[31811]",yeslabel=$LOCALIZE[35511],nolabel=$LOCALIZE[593],customlabel=$LOCALIZE[222],"executebuiltin_0=route=run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-reset.json&amp;use_rules=True&amp;scope=all","executebuiltin_1=route=run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-reset.json&amp;use_rules=True")</onclick>
+        </include>
+        <include content="Button_Dialog">
+            <param name="id">9005</param>
+            <param name="groupid">9105</param>
+            <param name="icon">special://skin/extras/icons/clone.png</param>
+            <label>$LOCALIZE[31795]</label>
+            <onclick>RunScript(script.skinvariables,run_dialog=yesno,"heading=$LOCALIZE[31795]","message=$LOCALIZE[31807]",yeslabel=$LOCALIZE[107],nolabel=$LOCALIZE[106],"executebuiltin=route=run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-default.json&amp;use_rules=True")</onclick>
         </include>
         <include content="Button_Dialog">
             <param name="id">9003</param>
@@ -134,6 +152,15 @@
     <include name="InfoLine_Editor_Restyle">
         <definition>
             <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-infoline-budget.json,use_rules=True,layout=All,reserved=None,room=9,enable_item=)</onclick>
+            <include content="InfoLine_Editor_Reopen">
+                <param name="id">$PARAM[id]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- Onclick that reopens the editor focused on the button, to rebuild includes picked when the window loads -->
+    <include name="InfoLine_Editor_Reopen">
+        <definition>
             <onclick>RunScript(script.skinvariables,run_executebuiltin=Dialog.Close(1162,true)||SetProperty(InfoLine.Reopen,true,Home)||ActivateWindow(1162)||SetFocus($PARAM[id])||ClearProperty(InfoLine.Reopen,Home))</onclick>
         </definition>
     </include>
