@@ -1343,18 +1343,12 @@
             <param name="widget_showoverlay">true</param>
             <param name="altvisible">true</param>
             <onfocus>SetProperty(CurrentID,$INFO[Window.Property(BaseID)])</onfocus>
-            <onclick condition="!System.AddonIsEnabled(script.playalbum) + System.HasAddon(script.playalbum)">EnableAddon(script.playalbum)</onclick>
-            <onclick condition="!System.HasAddon(script.playalbum)">InstallAddon(script.playalbum)</onclick>
-
-            <!-- Album / Song Play -->
-            <onclick condition="System.AddonIsEnabled(script.playalbum) + String.IsEmpty(Container(5008).ListItem.DBID) + !String.IsEqual(Container(5008).ListItem.DBType,artist)">PlayMedia($ESCINFO[Container(5008).ListItem.FilenameAndPath])</onclick>
-            <onclick condition="System.AddonIsEnabled(script.playalbum) + String.IsEqual(Container(5008).ListItem.DBType,album)">RunScript(script.playalbum,albumid=$INFO[Container(5008).ListItem.DBID])</onclick>
-            <onclick condition="System.AddonIsEnabled(script.playalbum) + String.IsEqual(Container(5008).ListItem.DBType,song)">RunScript(script.playalbum,songid=$INFO[Container(5008).ListItem.DBID])</onclick>
+            <onclick>RunScript(script.skinvariables,set_player_musictrack,albumid=$INFO[ListItem.DBID])</onclick>
 
             <content target="music">musicdb://albums/?xsp={"rules":{"and":[{"field":"artist","operator":"contains","value":["$INFO[Window.Property(Encoded.ListItem.Artist)]"]}]},"type":"albums"}</content>
         </include>
 
-        <include content="Widget_Info_Row" condition="String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)">
+        <include content="Widget_Info_Row" condition="String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song) | [String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.DBID)]">
             <param name="id">50</param>
             <param name="baseid">50</param>
             <param name="basegroupid">51</param>
@@ -1368,6 +1362,7 @@
             <param name="widget_showoverlay">true</param>
             <param name="altvisible">!String.IsEqual(Window.Property(CurrentID),Window.Property(BaseID))</param>
             <onfocus>SetProperty(CurrentID,$INFO[Window.Property(BaseID)])</onfocus>
+            <onclick>RunScript(script.skinvariables,set_player_musictrack,songid=$INFO[ListItem.DBID])</onclick>
             <include content="Object_ContentDynamic" condition="String.IsEqual(ListItem.DBType,artist)">
                 <param name="target">music</param>
                 <param name="sortby">playcount</param>
@@ -1380,8 +1375,16 @@
                 <param name="sortorder">ascending</param>
                 <param name="content">$INFO[Window.Property(Encoded.ListItem.Album),musicdb://songs/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22sorttitle%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22album%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%5B%22,%22%5D%7D%5D%7D%2C%22type%22%3A%22songs%22%7D]</param>
             </include>
+            <include content="Object_ContentDynamic" condition="String.IsEqual(ListItem.DBType,album)">
+                <param name="target">music</param>
+                <param name="sortby">track</param>
+                <param name="sortorder">ascending</param>
+                <param name="content">musicdb://albums/$INFO[ListItem.DBID]/-1/</param>
+            </include>
         </include>
-        <include content="Widget_Info_Row" condition="String.IsEqual(ListItem.DBType,album)">
+
+        <!-- Kodi fills this list with the online details of albums that are not in the library. It ignores onclick here -->
+        <include content="Widget_Info_Row" condition="String.IsEqual(ListItem.DBType,album) + String.IsEmpty(ListItem.DBID)">
             <param name="id">50</param>
             <param name="baseid" />
             <param name="basegroupid">51</param>
@@ -2229,11 +2232,6 @@
                         <usealttexture>false</usealttexture>
                         <onfocus>ClearProperty(Background.DialogInfo.HideArtwork,Home)</onfocus>
 
-                        <!-- Addon Not Installed -->
-                        <onclick condition="!String.IsEqual(ListItem.DBType,artist) + !System.AddonIsEnabled(script.playalbum) + System.HasAddon(script.playalbum)">EnableAddon(script.playalbum)</onclick>
-                        <onclick condition="!String.IsEqual(ListItem.DBType,artist) + !System.HasAddon(script.playalbum)">InstallAddon(script.playalbum)</onclick>
-
-                        <!-- Addon Installed -->
                         <onclick condition="String.IsEqual(ListItem.DBType,artist)">Dialog.Close(musicinformation)</onclick>
                         <onclick condition="String.IsEqual(ListItem.DBType,artist)">Dialog.Close(songinformation)</onclick>
 
@@ -2242,9 +2240,9 @@
                         <onclick condition="String.IsEqual(ListItem.DBType,artist) + !Window.IsVisible(music)">ActivateWindow(music,$VAR[Path_MusicInfo_ArtistFolder],return)</onclick>
 
                         <!-- Album / Song Play -->
-                        <onclick condition="!String.IsEqual(ListItem.DBType,artist) + System.AddonIsEnabled(script.playalbum) + String.IsEmpty(ListItem.DBID) + !String.IsEqual(ListItem.DBType,artist)">PlayMedia($ESCINFO[ListItem.FilenameAndPath])</onclick>
-                        <onclick condition="!String.IsEqual(ListItem.DBType,artist) + System.AddonIsEnabled(script.playalbum) + String.IsEqual(ListItem.DBType,album)">RunScript(script.playalbum,albumid=$INFO[ListItem.DBID])</onclick>
-                        <onclick condition="!String.IsEqual(ListItem.DBType,artist) + System.AddonIsEnabled(script.playalbum) + String.IsEqual(ListItem.DBType,song)">RunScript(script.playalbum,songid=$INFO[ListItem.DBID])</onclick>
+                        <onclick condition="!String.IsEqual(ListItem.DBType,artist) + String.IsEmpty(ListItem.DBID)">PlayMedia($ESCINFO[ListItem.FilenameAndPath])</onclick>
+                        <onclick condition="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.DBID)">RunScript(script.skinvariables,set_player_musictrack,albumid=$INFO[ListItem.DBID])</onclick>
+                        <onclick condition="String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.DBID)">RunScript(script.skinvariables,set_player_musictrack,songid=$INFO[ListItem.DBID])</onclick>
                     </include>
 
                     <include content="Button_Underline_Switcher">
