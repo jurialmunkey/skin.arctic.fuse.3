@@ -1207,6 +1207,7 @@
                         </include>
                         <include content="Layout_MediaList_Text">
                             <param name="selected">$PARAM[selected]</param>
+                            <param name="right">60</param>
                             <param name="visible">![$EXP[Exp_ListItem_HasMediaListColumns]]</param>
                         </include>
                         <control type="label">
@@ -1246,6 +1247,20 @@
 
 
 
+            </control>
+        </definition>
+    </include>
+
+    <include name="Layout_MediaList_Detailed_Title">
+        <param name="selected">false</param>
+        <definition>
+            <control type="label">
+                <label>$INFO[ListItem.Label]</label>
+                <font>font_main_bold</font>
+                <include condition="$PARAM[selected]">Color_SelectedText</include>
+                <textcolor>main_fg_90</textcolor>
+                <right>$PARAM[right]</right>
+                <visible>$PARAM[visible]</visible>
             </control>
         </definition>
     </include>
@@ -1327,13 +1342,17 @@
                                 <top>10</top>
                                 <height>80</height>
 
-                                <control type="label">
-                                    <label>$INFO[ListItem.Label]</label>
-                                    <font>font_main_bold</font>
-                                    <include condition="$PARAM[selected]">Color_SelectedText</include>
-                                    <textcolor>main_fg_90</textcolor>
-                                    <right>320</right>
-                                </control>
+                                <include content="Layout_MediaList_Detailed_Title">
+                                    <param name="selected">$PARAM[selected]</param>
+                                    <param name="right">320</param>
+                                    <param name="visible">$EXP[Exp_ListItem_HasExpandedDetails]</param>
+                                </include>
+                                <!-- Only the indicator beside the title -->
+                                <include content="Layout_MediaList_Detailed_Title">
+                                    <param name="selected">$PARAM[selected]</param>
+                                    <param name="right">60</param>
+                                    <param name="visible">!$EXP[Exp_ListItem_HasExpandedDetails]</param>
+                                </include>
 
                                 <control type="group">
                                     <visible>![$EXP[Exp_IsGenre] | $EXP[Exp_IsStudio] | $EXP[Exp_IsCountry]]</visible>
