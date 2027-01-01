@@ -291,6 +291,17 @@
         <value>track</value>
     </variable>
 
+    <!-- The opened album, or the album of the opened song, comes before the other albums of the artist -->
+    <variable name="Path_MusicInfo_Album">
+        <value condition="$EXP[Exp_MusicInfo_HasAlbum]">musicdb://albums/?xsp={"rules":{"and":[{"field":"album","operator":"is","value":["$INFO[Window.Property(Encoded.ListItem.Album)]"]},{"field":"artist","operator":"contains","value":["$INFO[Window.Property(Encoded.ListItem.Artist)]"]}]},"type":"albums"}</value>
+        <value>-</value>
+    </variable>
+    <variable name="Path_MusicInfo_ArtistAlbums">
+        <value condition="$EXP[Exp_MusicInfo_HasAlbum]">musicdb://albums/?xsp={"rules":{"and":[{"field":"album","operator":"isnot","value":["$INFO[Window.Property(Encoded.ListItem.Album)]"]},{"field":"artist","operator":"contains","value":["$INFO[Window.Property(Encoded.ListItem.Artist)]"]}]},"type":"albums"}</value>
+        <value condition="!String.IsEmpty(Window.Property(Encoded.ListItem.Artist))">musicdb://albums/?xsp={"rules":{"and":[{"field":"artist","operator":"contains","value":["$INFO[Window.Property(Encoded.ListItem.Artist)]"]}]},"type":"albums"}</value>
+        <value>-</value>
+    </variable>
+
     <variable name="Path_VideoInfo_Trailers">
         <value condition="String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Monitor.TMDb_ID))">special://skin/extras/playlists/Null.xsp</value>
         <value condition="String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Monitor.TMDb_Type))">special://skin/extras/playlists/Null.xsp</value>

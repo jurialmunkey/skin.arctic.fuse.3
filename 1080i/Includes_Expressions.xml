@@ -233,6 +233,8 @@
     <!-- 1193 loads the info dialog. The info button closes the OSD just before opening it, so wait for the OSD to finish closing as usual -->
     <expression name="Exp_OSD_InfoLoading">[Window.IsActive(1193) + ![Window.IsVisible(videoosd) + !Window.IsActive(videoosd)]]</expression>
     <expression name="Exp_InfoDialogs">[Window.IsVisible(DialogVideoInfo.xml) | Window.IsVisible(DialogMusicInfo.xml)]</expression>
+    <!-- A double quote in the title breaks the album rule -->
+    <expression name="Exp_MusicInfo_HasAlbum">!String.IsEqual(ListItem.DBType,artist) + !String.IsEmpty(Window.Property(Encoded.ListItem.Artist)) + !String.IsEmpty(Window.Property(Encoded.ListItem.Album)) + !String.Contains(Window.Property(Encoded.ListItem.Album),%22)</expression>
 
     <!-- The info dialog opens over a view already showing its poster in the same place (View_549_Tall_Poster) -->
     <expression name="Exp_InfoDialogs_PosterInPlace">[String.IsEqual(Window(Home).Property(InfoPanel.FullSwitch),Poster) + ![$EXP[Exp_ListItem_IsPerson] | Window.IsVisible(1190) | Window.IsVisible(1193) | Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)]]</expression>
