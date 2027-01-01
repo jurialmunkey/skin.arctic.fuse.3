@@ -1659,7 +1659,25 @@
         <value condition="Window.IsMedia">$LOCALIZE[14022]</value>
     </variable>
 
+    <!-- Sorting of the combined list's items (537), as Container.SortMethod only gives the sorting of the view itself.
+         Keep the conditions the same as View_Combined_SortBy, which sorts them -->
+    <variable name="Label_Combined_SortMethod">
+        <value condition="String.StartsWith(ListItem.FolderPath,plugin://)">$LOCALIZE[571]</value>
+        <value condition="String.Contains(ListItem.FolderPath,recently) | String.Contains(ListItem.FolderPath,.xsp)">$LOCALIZE[571]</value>
+        <value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[562]$INFO[Container(537).ListItem.Year, [COLOR=main_fg_30]&gt;[/COLOR] ,]</value>
+        <value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[20373]$INFO[Container(537).ListItem.Season, [COLOR=main_fg_30]&gt;[/COLOR] ,]</value>
+        <value condition="String.IsEqual(ListItem.DBType,season)">$LOCALIZE[20359]$INFO[Container(537).ListItem.Episode, [COLOR=main_fg_30]&gt;[/COLOR] ,]</value>
+        <value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[558]$INFO[Container(537).ListItem.SortLetter, [COLOR=main_fg_30]&gt;[/COLOR] ,]</value>
+        <value condition="String.IsEqual(ListItem.DBType,album)">$LOCALIZE[554]$INFO[Container(537).ListItem.TrackNumber, [COLOR=main_fg_30]&gt;[/COLOR] ,]</value>
+        <value condition="!String.IsEmpty(ListItem.DBType) + Window.IsVisible(MyMusicNav.xml)">$LOCALIZE[551]$INFO[Container(537).ListItem.SortLetter, [COLOR=main_fg_30]&gt;[/COLOR] ,]</value>
+        <value condition="!String.IsEmpty(ListItem.DBType)">$LOCALIZE[556]$INFO[Container(537).ListItem.SortLetter, [COLOR=main_fg_30]&gt;[/COLOR] ,]</value>
+        <value condition="Container.Content(seasons)">$LOCALIZE[20359]$INFO[Container(537).ListItem.Episode, [COLOR=main_fg_30]&gt;[/COLOR] ,]</value>
+        <value condition="Container.Content(artists) | Container.Content(albums)">$LOCALIZE[558]$INFO[Container(537).ListItem.SortLetter, [COLOR=main_fg_30]&gt;[/COLOR] ,]</value>
+        <value>$LOCALIZE[551]$INFO[Container(537).ListItem.SortLetter, [COLOR=main_fg_30]&gt;[/COLOR] ,]</value>
+    </variable>
+
     <variable name="Label_Section_SortMethod">
+        <value condition="Control.IsVisible(527) + Control.HasFocus(64)">$LOCALIZE[31016] $VAR[Label_Combined_SortMethod]</value>
         <value condition="Control.HasFocus(60) | Control.HasFocus(610) | Control.HasFocus(611) | Control.HasFocus(64) | Control.HasFocus(65)">$INFO[Container.SortMethod,$LOCALIZE[31016] ,]$VAR[Label_SortLetter, [COLOR=main_fg_30]&gt;[/COLOR] ,]</value>
         <value condition="!String.IsEmpty(Control.GetLabel(19).index(1)) | Container.Filtered">$LOCALIZE[587][CAPITALIZE]$INFO[Control.GetLabel(19).index(1), [COLOR=main_fg_30]&gt;[/COLOR] ,][/CAPITALIZE]</value>
     </variable>
