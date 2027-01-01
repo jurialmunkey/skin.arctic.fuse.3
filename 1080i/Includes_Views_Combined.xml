@@ -10,7 +10,7 @@
     </include>
 
     <!-- Kodi does not apply a folder's default sort to content tags, so match its defaults from the type of the selected item.
-         Keep the conditions the same as Label_Combined_SortMethod, which labels the sorting -->
+         Keep the conditions the same as Label_Combined_SortMethod and Label_Combined_Mirrored_SortMethod, which label the sorting -->
     <variable name="View_Combined_SortBy">
         <!-- Selected item: paths that supply their own order -->
         <value condition="String.StartsWith(ListItem.FolderPath,plugin://)">none</value>
@@ -63,6 +63,10 @@
         <value condition="String.IsEqual(Window.Property(ViewCombined.528.Directory),Container.FolderPath) + !String.IsEmpty(Window.Property(ViewCombined.528.Path))">$INFO[Window.Property(ViewCombined.528.Path)]</value>
         <value condition="Container(528).ListItem.IsFolder">$INFO[Container(528).ListItem.FolderPath]</value>
     </variable>
+    <variable name="View_539_Content">
+        <value condition="String.IsEqual(Window.Property(ViewCombined.529.Directory),Container.FolderPath) + !String.IsEmpty(Window.Property(ViewCombined.529.Path))">$INFO[Window.Property(ViewCombined.529.Path)]</value>
+        <value condition="Container(529).ListItem.IsFolder">$INFO[Container(529).ListItem.FolderPath]</value>
+    </variable>
 
     <include name="View_Combined_OnUnload">
         <!-- Clear the current library window's saved selections before it closes. -->
@@ -82,6 +86,8 @@
         <onunload>ClearProperty(ViewCombined.527.Directory)</onunload>
         <onunload>ClearProperty(ViewCombined.528.Path)</onunload>
         <onunload>ClearProperty(ViewCombined.528.Directory)</onunload>
+        <onunload>ClearProperty(ViewCombined.529.Path)</onunload>
+        <onunload>ClearProperty(ViewCombined.529.Directory)</onunload>
         <onunload>ClearProperty(ViewCombined.550.Path)</onunload>
         <onunload>ClearProperty(ViewCombined.550.Directory)</onunload>
         <onunload>ClearProperty(ViewCombined.551.Path)</onunload>
@@ -152,6 +158,10 @@
         </include>
         <include content="View_Combined_Info">
             <param name="id">8</param>
+            <param name="include_details">false</param>
+        </include>
+        <include content="View_Combined_Info">
+            <param name="id">9</param>
             <param name="include_details">false</param>
         </include>
     </include>
@@ -306,6 +316,46 @@
     </include>
 
     <!-- List Layout -->
+    <include name="View_ComboList_Loading_Text">
+        <control type="image">
+            <include content="Dimension_Padding">
+                <param name="pad">-20</param>
+            </include>
+            <bordersize>20</bordersize>
+            <bordertexture colordiffuse="shadow_soft" border="32">common/widget_text_shadow_20.png</bordertexture>
+            <texture colordiffuse="main_fg_12" border="12">common/widget_text.png</texture>
+        </control>
+    </include>
+
+    <!-- Placeholder for a basic list row (Layout_MediaList) -->
+    <include name="View_ComboList_Loading_Row">
+        <control type="group">
+            <height>80</height>
+            <control type="group">
+                <left>20</left>
+                <centertop>50%</centertop>
+                <width>50</width>
+                <height>50</height>
+                <control type="image">
+                    <include content="Dimension_Padding">
+                        <param name="pad">-40</param>
+                    </include>
+                    <bordersize>40</bordersize>
+                    <bordertexture colordiffuse="shadow_soft">shadows/circle_50-shadow-40.png</bordertexture>
+                    <texture colordiffuse="main_fg_12">diffuse/circle/circle_50.png</texture>
+                </control>
+            </control>
+            <control type="group">
+                <left>100</left>
+                <centertop>50%</centertop>
+                <width>40%</width>
+                <height>24</height>
+                <include>View_ComboList_Loading_Text</include>
+            </control>
+        </control>
+    </include>
+
+    <!-- Placeholder for an expanded list row (Layout_MediaList_Detailed) -->
     <include name="View_ComboList_Loading_Item">
         <param name="height">133.33</param>
         <param name="width">237.037</param>
@@ -337,38 +387,73 @@
                         <top>20</top>
                         <height>24</height>
                         <width>40%</width>
-                        <include content="Object_Control">
-                            <param name="control">image</param>
-                            <include content="Dimension_Padding">
-                                <param name="pad">-20</param>
-                            </include>
-                            <bordersize>20</bordersize>
-                            <bordertexture colordiffuse="shadow_soft" border="32">common/widget_text_shadow_20.png</bordertexture>
-                            <texture colordiffuse="main_fg_12" border="12">common/widget_text.png</texture>
-                        </include>
+                        <include>View_ComboList_Loading_Text</include>
                     </control>
                     <control type="group">
                         <left>40</left>
                         <top>70</top>
                         <bottom>0</bottom>
                         <width>80%</width>
-                        <include content="Object_Control">
-                            <param name="control">image</param>
-                            <include content="Dimension_Padding">
-                                <param name="pad">-20</param>
-                            </include>
-                            <bordersize>20</bordersize>
-                            <bordertexture colordiffuse="shadow_soft" border="32">common/widget_text_shadow_20.png</bordertexture>
-                            <texture colordiffuse="main_fg_12" border="12">common/widget_text.png</texture>
-                        </include>
+                        <include>View_ComboList_Loading_Text</include>
                     </control>
                 </control>
             </control>
         </definition>
     </include>
 
+    <!-- Placeholder rows shown while the right list (53x) loads its items -->
+    <include name="View_ComboList_Loading">
+        <control type="grouplist">
+            <nested />
+            <orientation>vertical</orientation>
+            <animation type="Conditional" reversible="false" condition="Container(53$PARAM[id]).IsUpdating">
+                <effect type="fade" start="0" end="100" time="200" delay="600" />
+            </animation>
+            <animation type="Conditional" reversible="false" condition="!Container(53$PARAM[id]).IsUpdating">
+                <effect type="fade" start="100" end="0" time="0" delay="0" />
+            </animation>
+        </control>
+    </include>
+
+    <include name="View_ComboList_Loading_Expanded">
+        <include content="View_ComboList_Loading">
+            <param name="id">$PARAM[id]</param>
+            <top>-20</top>
+            <left>20</left>
+            <itemgap>25</itemgap>
+            <include>View_ComboList_Loading_Item</include>
+            <include>View_ComboList_Loading_Item</include>
+            <include>View_ComboList_Loading_Item</include>
+        </include>
+    </include>
+
+    <include name="View_ComboList_Loading_Basic">
+        <include content="View_ComboList_Loading">
+            <param name="id">$PARAM[id]</param>
+            <itemgap>1.67</itemgap>
+            <include>View_ComboList_Loading_Row</include>
+            <include>View_ComboList_Loading_Row</include>
+            <include>View_ComboList_Loading_Row</include>
+            <include>View_ComboList_Loading_Row</include>
+            <include>View_ComboList_Loading_Row</include>
+            <include>View_ComboList_Loading_Row</include>
+            <include>View_ComboList_Loading_Row</include>
+        </include>
+    </include>
+
+    <!-- left_ params style the view's own list (52x) and right_ params the list of the selected item's contents (53x).
+         The defaults are a basic list beside an expanded list -->
     <include name="View_ComboList_Include">
         <param name="width">647</param>
+        <param name="left_control">list</param>
+        <param name="left_include">Layout_MediaList</param>
+        <param name="left_item_height">81.67</param>
+        <param name="left_left">-20</param>
+        <param name="left_right">-80</param>
+        <param name="right_left">40</param>
+        <param name="right_right">-100</param>
+        <param name="right_bottom">0</param>
+        <param name="right_loading">View_ComboList_Loading_Expanded</param>
         <definition>
 
             <control type="group">
@@ -387,12 +472,20 @@
                         <param name="hidden_button">View_Combined_List_HiddenButton</param>
                         <param name="hidden_button_enabled">true</param>
                         <param name="textcolor">main_fg</param>
-                        <param name="control">list</param>
-                        <param name="itemlayout_include">Layout_MediaList</param>
-                        <param name="item_height">81.67</param>
+                        <param name="control">$PARAM[left_control]</param>
+                        <param name="itemlayout_include">$PARAM[left_include]</param>
+                        <param name="item_height">$PARAM[left_item_height]</param>
+                        <param name="detailed">$PARAM[left_detailed]</param>
+                        <param name="variation">$PARAM[left_variation]</param>
+                        <param name="misc">$PARAM[left_misc]</param>
+                        <param name="diffuse">$PARAM[left_diffuse]</param>
 
-                        <left>-20</left>
-                        <right>-80</right>
+                        <left>$PARAM[left_left]</left>
+                        <right>$PARAM[left_right]</right>
+
+                        <!-- Only used by a fixedlist -->
+                        <focusposition>1</focusposition>
+                        <movement>1</movement>
 
                         <onleft>600</onleft>
                         <onright condition="Container(52$PARAM[id]).ListItem.IsFolder">SetProperty(ViewCombined.52$PARAM[id].Path,$ESCINFO[Container(52$PARAM[id]).ListItem.FolderPath])</onright>
@@ -418,33 +511,23 @@
                     <control type="group">
 
                         <top>150</top>
-                        <bottom>0</bottom>
-                        <left>40</left>
-                        <right>-100</right>
-                        <include content="View_ComboList_Expanded">
+                        <bottom>$PARAM[right_bottom]</bottom>
+                        <left>$PARAM[right_left]</left>
+                        <right>$PARAM[right_right]</right>
+                        <include content="View_ComboList_Items">
                             <param name="id">$PARAM[id]</param>
+                            <param name="itemlayout_include">$PARAM[right_include]</param>
+                            <param name="item_height">$PARAM[right_item_height]</param>
+                            <param name="movement">$PARAM[right_movement]</param>
+                            <param name="detailed">$PARAM[right_detailed]</param>
+                            <param name="misc">$PARAM[right_misc]</param>
                             <onleft>52$PARAM[id]</onleft>
                             <onfocus>SetProperty(InfoPanel.FullSwitch,List,Home)</onfocus>
                         </include>
 
-                        <control type="grouplist">
-                            <top>-20</top>
-                            <left>20</left>
-                            <orientation>vertical</orientation>
-
-                            <animation type="Conditional" reversible="false" condition="Container(53$PARAM[id]).IsUpdating">
-                                <effect type="fade" start="0" end="100" time="200" delay="600" />
-                            </animation>
-                            <animation type="Conditional" reversible="false" condition="!Container(53$PARAM[id]).IsUpdating">
-                                <effect type="fade" start="100" end="0" time="0" delay="0" />
-                            </animation>
-
-                            <itemgap>25</itemgap>
-
-                            <include>View_ComboList_Loading_Item</include>
-                            <include>View_ComboList_Loading_Item</include>
-                            <include>View_ComboList_Loading_Item</include>
-                        </control>
+                        <include content="$PARAM[right_loading]">
+                            <param name="id">$PARAM[id]</param>
+                        </include>
                     </control>
 
 
@@ -456,7 +539,8 @@
         </definition>
     </include>
 
-    <include name="View_ComboList_Expanded">
+    <!-- The list of the selected item's contents (53x), with expanded rows by default -->
+    <include name="View_ComboList_Items">
         <param name="control">fixedlist</param>
         <param name="itemlayout_include">Layout_MediaList_Detailed</param>
         <param name="movement">1</param>
@@ -562,6 +646,37 @@
         </include>
     </include>
 
+    <!-- Combined Mirrored: Combined List with its two lists swapped. Each list keeps its own width, so the expanded list
+         on the left takes the wide side -->
+    <include name="View_529_List_Combined_Mirrored">
+        <include content="View_ComboList_Include">
+            <param name="id">9</param>
+            <param name="viewtype_label">$LOCALIZE[31325]</param>
+            <param name="visible">$EXP[Exp_View_529]</param>
+            <param name="width">993</param>
+
+            <param name="left_control">fixedlist</param>
+            <param name="left_include">Layout_MediaList_Detailed</param>
+            <param name="left_item_height">198.33</param>
+            <param name="left_left">-60</param>
+            <param name="left_right">-120</param>
+            <param name="left_detailed">!Window.IsVisible(videos)</param>
+            <param name="left_variation">-4</param>
+            <param name="left_misc">237.037</param>
+            <param name="left_diffuse">diffuse/landscape_w237_h133.png</param>
+
+            <param name="right_include">Layout_MediaList</param>
+            <param name="right_item_height">81.67</param>
+            <param name="right_movement">5</param>
+            <param name="right_left">80</param>
+            <param name="right_right">-60</param>
+            <param name="right_bottom">-2</param>
+            <param name="right_detailed">false</param>
+            <param name="right_misc">0</param>
+            <param name="right_loading">View_ComboList_Loading_Basic</param>
+        </include>
+    </include>
+
     <!-- Combined List -->
     <include name="View_528_List_Combined">
         <include content="View_ComboExpanded_Include" condition="Window.IsVisible(videos)">
@@ -588,7 +703,7 @@
                 <top>330</top>
                 <bottom>140</bottom>
                 <visible>Control.IsVisible(528)</visible>
-                <include content="View_ComboList_Expanded">
+                <include content="View_ComboList_Items">
                     <param name="id">8</param>
                     <onup>528</onup>
                     <ondown>SetFocus(538,0,absolute)</ondown>
